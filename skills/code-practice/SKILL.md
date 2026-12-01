@@ -115,6 +115,29 @@ Run it by hand on a file or a tree; it is kept out of CI, because the codebase i
 lines, 131 bare opens on the 97-file audit) — a backlog to work down, not a build to break. `py_style_test.py` pins
 each rule.
 
+## Plain code, no scaffolding
+
+What reads as embarrassing in coauthored code is rarely a logic bug — tests and review take those — it is slop: the
+fingerprint of code written fast and left unread, which a reader clocks in two seconds. A pass to clear it comes before
+anyone else sees the diff.
+
+- **A comment earns its line or goes.** It says why, never what the code already says (`i += 1  # increment i` is
+  noise); a docstring states the job rather than retyping the signature.
+- **One abstraction per real need.** A function, class or layer exists because a second call site wants it or a boundary
+  is real, not because a pattern felt tidy; a factory for one caller is scaffolding (grug-brain holds the line).
+- **Names carry the thing they hold**, so `result`, `data`, `temp`, `foo` and `x2` give way to what they are.
+- **The code that ships is the code that runs.** A `breakpoint()`, a `pdb` import, a stray `debugger;`, a commented-out
+  block or a `TODO` with no issue behind it comes out first; git keeps whatever you cut.
+
+`scripts/slop_check.py` gates the part a program can judge — debug leftovers across Python, JS and shell, and with
+`--todo` a TODO that names no issue — while `print()` and the output glyphs stay. The rest is a reviewer lens, a
+fourth question beside review-by-three's schools: would a careful engineer have written this line, or an autocomplete?
+`slop_check_test.py` pins each rule.
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
+```
+
 ## Refactors that keep behaviour
 
 - **Pin the behaviour first**: a golden output, a hash of the rendered file or a test on fixed random inputs, run
@@ -228,3 +251,5 @@ from the lessons inbox. 2026-11-21: review by three, `review3.py` and the `revie
 the `review-3` commit status, the hook, near-twin merging and built pages left out. 2026-12-01: "make sure PEP is in
 skills ... python best practice"; the Python section, from an audit of 97 `.py` files (22k lines) — 120 not 79, the
 density and the hand-formatting kept, black and stock pycodestyle off, and the real smells named as what to catch.
+2026-12-01: "biggest additions ... to prevent embarrassing code"; the Plain code section and `slop_check.py` — debug
+leftovers a gate, the rest a review lens.

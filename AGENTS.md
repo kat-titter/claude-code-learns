@@ -79,7 +79,8 @@ skills/prompt-practice/       a terse request becomes a brief; has a hook
 skills/workflow-design/       loops inside a graph; check-repair.js template
 skills/code-practice/         clean code and repo layout; code_audit.py reads
                               page-design rules as code; py_style.py checks the
-                              Python house style (with its test); review3.py and
+                              Python house style and slop_check.py the debug
+                              leftovers (each with a test); review3.py and
                               review-3.js (each with its test) and
                               review3-hook.py run review by three
 skills/*/                     34 example skills, installed with --examples:
