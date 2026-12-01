@@ -24,7 +24,7 @@ first, then the graph, then the step that writes each failure down as a rule. (A
 - Rerunning a whole workflow rewrites the units that passed. Resume (`resumeFromRunId`) or send back the failing unit.
 - A recurring workflow drawn fresh each time splits the work differently each run, so nothing it learns carries over.
 
-- Case, one person's harness (measured 2026-11-05, 103 workflows Oct 15 to Nov 4, 138 runs): 85 fanned out and 79 used
+- Case, Claude Code (measured 2026-11-05, 103 workflows Oct 15 to Nov 4, 138 runs): 85 fanned out and 79 used
   schemas, so the graphs were good; 0 read an exit code, 0 had a bounded repair cycle, 17 runs were resumes, one
   workflow ran six times whole, 21 reviews and audits were drawn fresh, none saved. The loops closed through the person.
   The weekly skills watch proposed 5 on 2026-11-02 and 0 of 4 drafts had landed three days later.
