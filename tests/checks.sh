@@ -24,6 +24,7 @@ one() {
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
+    python3 skills/code-practice/scripts/py_style_test.py >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
     A=skills/code-practice/scripts/code_audit.py
     r=$(mktemp -d); git init -q "$r"
