@@ -81,6 +81,14 @@ Every push copies history to places you cannot clean later, so what is private s
 - **Secrets, tokens, personal emails, home paths and private URLs live outside the repo**: read them from the
   environment or an ignored config file. A secret that reached a pushed commit gets rotated first; rotation may be
   all a credential needs (GitHub docs, "Removing sensitive data").
+- **A scan backs that rule.** `scripts/secret-scan.py` flags API keys, tokens, private-key blocks and high-entropy
+  values behind a secret-ish name, while leaving commit SHAs, placeholders and env reads alone. Run it on the staged
+  diff before a commit (`secret-scan.py --staged`) and on the tree in CI; a hit holds the commit until the value moves
+  to the environment, and the credential rotates if it was ever pushed. `--test` pins the patterns.
+- **Commit as coauthors, and keep the log clean of us both.** Every commit carries an accurate `Co-Authored-By`
+  trailer, and the message, PR body and code comments stay free of a model id (`claude-...`): a scanner cannot tell a
+  leak from a pricing table, so this one is a rule read before `git commit`, not a gate. It is both a small identity
+  leak and the giveaway that a diff was dashed off.
 - **Binaries, renders, PDFs and datasets** stay out, with a `.gitignore` from the first commit; ship them as release
   assets or keep them local, and commit the source that rebuilds them.
 - **A Pages site's pictures: masters out, web copies in**, by the rule in code-practice.
@@ -164,3 +172,6 @@ Cases: a DJ-set repo's publish audit (2026-10-17), the skill-library rewrite (20
 html-slide-deck.
 2026-10-26, mid-audit: "github, version control best practices": undo and recover (git's own reflog defaults), tags for
 what ships, sessions sharing a checkout; and the push-guard hook (`scripts/push-guard.py`, 17 cases in `--test`).
+2026-12-01: "biggest additions to ... prevent embarrassing code and repo history"; `secret-scan.py` turns the
+secrets-out rule into a check (patterns plus entropy, SHAs and placeholders spared), and the coauthor rule: an accurate
+`Co-Authored-By` trailer and no model id anywhere in the log.
