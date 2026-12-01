@@ -328,7 +328,7 @@
     // panel is the repeat. Panels are split at the panel-lettered headings, top to bottom.
     // A block is the smallest self-contained unit the reader takes in on its own: a callout, a panel. Each one
     // has to name its subject, so a cell map with four callouts about MOTS-c names it four times by design
-    // (a peptide explainer's cell map, 2026-11-22). Blocks are the identified groups in the drawing, or the panels when it has none.
+    // (Peptide Atlas's cell map, 2026-11-22). Blocks are the identified groups in the drawing, or the panels when it has none.
     const panels = {};
     drawings(f).forEach((svg, si) => {
       const unit = t => {

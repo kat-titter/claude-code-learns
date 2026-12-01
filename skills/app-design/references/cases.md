@@ -24,7 +24,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   tags "almost like buttons".
 - **The marks themselves are the way in** (§2). a DJ tool, 2026-10-27: "transition legend why are these buttons?
   individual transition circle > see renders"; "2 kept 8 to review seems unnecessary, this is shown".
-- **Let the real control show itself** (§2). an art doc, 2026-10-26: "touch the water → it follows ... telling, not
+- **Let the real control show itself** (§2). Vanitas Veritas, 2026-10-26: "touch the water → it follows ... telling, not
   showing", then "line and bubble icons not helpful". The 2 minutes of a loop became a dot that runs the ring in two
   real minutes, "2 min" written only at its centre.
 - **Show rather than tell** (§2). a DJ tool, 2026-10-27: "press or drag to play from there: unnecessary text, please
@@ -35,7 +35,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P3. A control takes the shape of its job and sits on its object
 
-- **Class honesty** (§2). an essay's Figure 1, 2026-11-19: a line-to-loop slider in an essay whose point is
+- **Class honesty** (§2). Every line is a loop's Figure 1, 2026-11-19: a line-to-loop slider in an essay whose point is
   that closing is all or nothing. "line> loop is portrayed as continuous, should be discrete switch"; "class honesty.
   use discrete where discrete, continuous where continuous". A slider over a two-state choice claims states that do
   not exist, and a stepper over a real continuum hides them.
@@ -111,7 +111,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   "why two buttons classes? ... each unique"; an ordered class became one gradient dot, not three dots and "1 to 13".
 - **A control with nothing to choose goes** (P1 there; §2). A versions menu holding one version: "no user interaction,
   element not necessary".
-- **An interaction's note beside it** (P5 there; §2). an art doc, 2026-10-26: the handle's note next to the handle, the
+- **An interaction's note beside it** (P5 there; §2). Vanitas Veritas, 2026-10-26: the handle's note next to the handle, the
   water's note under the live water, rather than in a strip below; an icon at the start of each headline line beat a
   detached key row ("this is a little unclear").
 - **Two controls, two names** (P2 there; §2). The faucet handle (the power symbol, rests the GPU while held) and the

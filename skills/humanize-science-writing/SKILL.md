@@ -40,11 +40,11 @@ Reference points measured with this script (2026-10-20). They show a feel for ra
 | text | words | mean sentence | spread | grade | linked | evidence | hedges /100 | passives /100 | lists /100 |
 |---|---|---|---|---|---|---|---|---|---|
 | Karpathy, *Unreasonable Effectiveness of RNNs* (2015, went viral, human) | 5,902 | 19.8 | 12.3 | 10.9 | 70% | 18% | 8.7 | 10 | 1.7 |
-| an essay essay | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
-| an essay main read, before rewrite | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
+| Every line is a loop | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
+| Every line is a loop main read, before rewrite | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
 | Same post after a first rewrite (author: "feels a bit boring/stale") | 1,504 | 14.3 | 7.1 | 7.1 | 56% | 41% | 1.9 | 7 | 7.6 |
 
-**Let the numbers guide, and the reader decide.** The first rewrite of an essay cut passives and grade level, and the author found it flat. Its sentence-length spread fell from 9.9 to 7.1. Clarity and flair pull against each other only when every sentence is trimmed to the same size. Keep long, rolling sentences beside the short beats, and keep a few vivid specifics and asides in each section. When the grade level and the spread both drop, read it aloud for flatness.
+**Let the numbers guide, and the reader decide.** The first rewrite of Every line is a loop cut passives and grade level, and the author found it flat. Its sentence-length spread fell from 9.9 to 7.1. Clarity and flair pull against each other only when every sentence is trimmed to the same size. Keep long, rolling sentences beside the short beats, and keep a few vivid specifics and asides in each section. When the grade level and the spread both drop, read it aloud for flatness.
 
 Human prose trips the signals too: Karpathy has a "not only ... but" and a "without further ado". Machine-made prose shows up as a cluster: many signals in one paragraph, a flat rhythm, one punctuation mark doing all the work, and claims with no specifics.
 
@@ -74,7 +74,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - **Vary the structure, not only the length.** Prose reads alike when one shape repeats, most often "X: a, b and c".
   Mix the shapes instead: a question and its answer, a short beat after a long line of reasoning, a conditional, a
   turn on "but" or "so", and an ending that puts the news last. Count colons per 100 sentences as a quick signal.
-  The essay's rewrite took them from 27 to 15 and semicolons from 8 to 2. Its length spread fell at the same
+  Every line is a loop's rewrite took them from 27 to 15 and semicolons from 8 to 2. Its length spread fell at the same
   time, because the 50-word run-ons were the old spread: judge the shapes as well as the number. Case:
   2026-10-25: "more varied sentence structure, re-write for human reasoning and flow of emphasis".
 - **Vary sentence length.** A short sentence after two long ones lands like a beat. Runs of same-length sentences are the clearest mechanical tell there is.
@@ -102,7 +102,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - Keep the writer's quirks. If there is a sample of their writing (a blog, posts, memory notes), match its rhythm, grammatical person and humour.
 - Earn opinions with specifics, and then state them without hedging.
 - Replace the generic with the particular: a name, a date, a number, an object the reader can picture.
-- Let real people carry the argument: a scientist, chemist, physicist or philosopher whose verified act or short line does a step's work, one per chapter at most (an essay, 2026-10-26, on "text does not feel very human ... warm, cleverness": Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi naming chapters after elements, Heraclitus's circle to close; each checked that session).
+- Let real people carry the argument: a scientist, chemist, physicist or philosopher whose verified act or short line does a step's work, one per chapter at most (Every line is a loop, 2026-10-26, on "text does not feel very human ... warm, cleverness": Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi naming chapters after elements, Heraclitus's circle to close; each checked that session).
 
 ## 3 · Moves that help science writing travel
 
@@ -122,7 +122,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
   the mechanism, hand the reader the control, then read it three ways in one line each: shape, pattern, function.
   One everyday metaphor per chapter (a thermostat with a long hallway) and at most one dry joke, placed where the
   point lands ("a bacterium cannot afford to be a flip-flopper"). A frame chapter before the examples names the three
-  readings so each example can be short. Case: an essay's examples sat as three traces in one figure and read as
+  readings so each example can be short. Case: Every line is a loop's examples sat as three traces in one figure and read as
   "dry, stale, boring"; as three chapters with live figures the same facts carry the argument (2026-10-25:
   "storytelling, key points should arise naturally and land solidly. a bit of humor even. playful, but still
   professional and technical").
@@ -136,7 +136,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - **To cut by a third, cut structure before sentences.** Merge chapters that tell one story (disease and early
   diagnosis), move a point to where its evidence already sits (aging beside the reset it depends on), let a contents
   block grouped into parts replace any preview of the argument, and drop paragraphs that restate a figure or a
-  scorecard. Then tighten what is left, and keep every fact by leaving detail in folds. Case: an essay went from
+  scorecard. Then tighten what is left, and keep every fact by leaving detail in folds. Case: Every line is a loop went from
   sixteen chapters to fourteen in five parts and its main read from 7,153 words to 3,875 with no citation lost
   (2026-10-25: "want better organization and flow, reduce length word count by at least 30%"). The structural cut is
   often a whole section that another page already owns: a README lost its design theory and twelve footnotes to its
@@ -146,7 +146,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
   instead tempts you to stitch clauses with colons and dashes, which reads shorter and lands harder: one interim draft
   cut 16% of its words while its grade went 8.4 to 9.3 and its colons 54 to 72 per 100 sentences. Breaking those back
   into short sentences is what moved the grade to 7.1.
-- **Balance breadth and depth.** Aim for a 5 to 12 minute main read with about 5 or 6 figures. Put methods, extra figures and caveats one click away. Budget all three layers and measure each: main read, with folds open, with supplements (an essay, 2026-11-19: "15 min without drop downs, up to 30 min with drop downs and up to 1 hr with all supplemental data and methods").
+- **Balance breadth and depth.** Aim for a 5 to 12 minute main read with about 5 or 6 figures. Put methods, extra figures and caveats one click away. Budget all three layers and measure each: main read, with folds open, with supplements (Every line is a loop, 2026-11-19: "15 min without drop downs, up to 30 min with drop downs and up to 1 hr with all supplemental data and methods").
 - **Use the field's own words.** Practitioners' vocabulary over names you coined while building (a DJ says playlist and transition, not crate and seam); keep coined terms in code, or define one once in plain words. The field-vocabulary skill has a checker.
 - **Say each fact once,** where it does the most work. A title, a lede and a caption that repeat each other cost the reader three reads for one fact.
 - **Story first, methods in an appendix.** For a system or pipeline page: a short plain story in steps (what goes in, what happens, how a person judges, what comes out), one figure per step, no formulas; every full method in folded sections below, each with a one-line plain summary.
@@ -171,14 +171,14 @@ screen asks for every term at once. The fix is structural:
 - **Follow the field's order.** In biology, structure before function, and a familiar example (the chemistry table)
   before the biology. The data before the finding: what the data are, their structure, the hypothesis, the test and
   the unexpected result, told as the scientific method, with the pipeline drawn as a flow diagram and the method as a
-  hypothesis > test > result loop (essay, 2026-11-19: "remember in biology structure > function"; "remember devil
+  hypothesis > test > result loop (Every line is a loop, 2026-11-19: "remember in biology structure > function"; "remember devil
   is in data details! introduce data, describe structure, hypothesis, test, and any unexpected result(s)"; "add a data
   processing figure, pipeline as flow diagram").
 - **Surprise and correction as beats**: one circuit that lands in four places; one bug found and fixed.
 - **Write the post as clearly as you would say it to a friend.** If a plain spoken summary lands and the page does
   not, rewrite the page from the summary: one everyday picture per idea (a thermostat for negative feedback, cruise
   control for integral feedback, a nudge going once round the loop for loop gain), the field's name after it, one name
-  per thing, formulas and side cases in folds. Case: an essay, 2026-10-25; a findings list in its own
+  per thing, formulas and side cases in folds. Case: Every line is a loop, 2026-10-25; a findings list in its own
   jargon drew "i dont know what any of that really means?", the plain version "this clarity is awesome! the html blog
   post should be just as clear"; the rewrite took the grade level from 7.6 to 6.7 at the same read time.
 - **Introduce An Acronym (AA), then use AA.** The convention in biology writing: the first time a short form appears
@@ -190,18 +190,18 @@ screen asks for every term at once. The fix is structural:
   And pick one spelling and keep it (DPP-4 or DPP-IV, not both) except inside a quotation, which keeps the source's.
   Use only short forms the field already uses: an acronym that is not standard costs the reader a lookup that
   fails, and may collide (PoP would sit on "proof of principle"). `scripts/review_prose.py` lists a page's short
-  forms and whether each was expanded at its first use in prose. Case: a peptide explainer, 2026-11-19, where GPCR, RCT,
+  forms and whether each was expanded at its first use in prose. Case: Peptide Atlas, 2026-11-19, where GPCR, RCT,
   DPP-4, GMP, API and CDMO were all first met inside a figure and never expanded anywhere.
 - **One governing metaphor carries the arc** (here: a map with blank regions, surveyed), with one small analogy per
   hard idea inside it.
 
-Case: an essay. Let's count them.* The manuscript-shaped version (abstract, H1 to H3, scorecard first)
+Case: Every line is a loop. Let's count them.* The manuscript-shaped version (abstract, H1 to H3, scorecard first)
 drew "very shiny-surface level and confusing to general human audience"; the retold version builds the three counts
 by play, moves the scorecard after the findings, and cuts the term count in half at the same length.
 
 ## 4 · Reading passes
 
-0. **Scale:** a "thorough check" asks for a revision. Before editing, set targets that can fail: which paragraphs get rewritten, a word budget for the main read, the structural change (beats, order, a figure). Draft in one pass, then measure the word count and the size of the word diff, and cut again (work-practice §1, per-item measures). (an essay, 2026-10-26: a long think, then about 20 sentence tweaks, and the main read grew 190 words under "concise"; then "changes very minimal for amount of time spent thinking". The rewrite touched every paragraph: 5,060 to 4,569 words.)
+0. **Scale:** a "thorough check" asks for a revision. Before editing, set targets that can fail: which paragraphs get rewritten, a word budget for the main read, the structural change (beats, order, a figure). Draft in one pass, then measure the word count and the size of the word diff, and cut again (work-practice §1, per-item measures). (Every line is a loop, 2026-10-26: a long think, then about 20 sentence tweaks, and the main read grew 190 words under "concise"; then "changes very minimal for amount of time spent thinking". The rewrite touched every paragraph: 5,060 to 4,569 words.)
 1. **Argument:** the one-sentence argument, the reverse outline, and the question each paragraph serves.
 2. **Cohesion:** go through every cold start the reviewer lists. Keep the deliberate turns; bridge the rest with a word the reader already has.
 3. **Legibility:** split the longest sentences, wake zombie nouns, define each term at first use (picture, then name, then formal term), and break flat runs.
@@ -218,7 +218,7 @@ These come from Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and c
 - negative parallelism ("not just X, but Y");
 - reflexive lists of three;
 - count-pair headlines ("One cell, nine addresses", "Two peptides, one receptor family"): say the finding in plain
-  words instead (a peptide explainer, 2026-11-05: "avoid n of this, n of that phrases");
+  words instead (Peptide Atlas, 2026-11-05: "avoid n of this, n of that phrases");
 - vague attribution ("experts say");
 - "-ing" tails ("highlighting its importance");
 - bolded inline headers and emoji as formatting;
@@ -234,7 +234,7 @@ When one of these turns up, fix what is underneath, which is usually a missing s
 
 ## Provenance
 
-Built 2026-10-20 while revising an essay (an essay repo). The author asked how to humanize scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument checks. Later that day the author said "some em dashes ok, remember no hard rules ... synthesize best human writing practices". That message led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check.
+Built 2026-10-20 while revising Every line is a loop. The author asked how to humanize scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument checks. Later that day the author said "some em dashes ok, remember no hard rules ... synthesize best human writing practices". That message led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check.
 
 Sources:
 
