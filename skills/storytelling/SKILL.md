@@ -19,14 +19,14 @@ skills apply them.
 ## 1. Find the one sentence
 
 - **Say the whole piece as And, But, Therefore** (Olson 2015): what we know, *and*; the problem or surprise, *but*;
-  what follows, *therefore*. a pitch deck: "Every result is a difference from a control, and labs check controls
+  what follows, *therefore*. Datum Line: "Every result is a difference from a control, and labs check controls
   locally, but a plate can pass local QC and still look like another lab's, therefore put every lab's controls on one
   map." No *but* means no story yet; three *ands* before it means the opening starts too early.
 
 - **Rounds of notes erode the spine; when the verdict turns global, rebuild the outline.** Each round of local fixes
   (a figure here, a cut there) leaves the order the page grew in. When a reader says "long, confusing, no movement"
   while the content is all there, stop patching: measure words and figures per section, say the piece as And, But,
-  Therefore, and rebuild the order from that sentence before touching another element (a peptide explainer, 2026-11-06:
+  Therefore, and rebuild the order from that sentence before touching another element (Peptide Atlas, 2026-11-06:
   "all the content is there but doc is long, confusing, lacks clarity, structure, and movement through the piece",
   after five builds, a splice and six review rounds; the market story sat in three places, 38% of the words).
 
@@ -37,7 +37,7 @@ skills apply them.
 - **Given, then new** (Clark & Haviland 1977). Start each sentence from what the reader already holds and end on the
   new, important part, where the stress falls (Gopen & Swan 1990). The same holds for marks: a code, glyph or colour
   scale appears only after the page has explained it. An opening figure uses only what a newcomer can read cold
-  (a peptide explainer hook, 2026-11-17: green proof squares sat above the chapter that explains them, "I don't know what
+  (Peptide Atlas hook, 2026-11-17: green proof squares sat above the chapter that explains them, "I don't know what
   these green squares mean ... we're starting from scratch").
 - **State the main point, then check the chain arrives at it.** Say the point plainly where the reader looks first (a
   headline, a lead sentence), then walk the steps under it and confirm each one leads to the next and the last one lands
@@ -48,7 +48,7 @@ skills apply them.
   2026-10-26: "always say what you mean... maximize Truth".)
 - **One chain of because.** Each step follows from the last ("so", "but", "which means"); a step that does not
   connect moves or goes. Order every element the same way: a figure, fold or term comes after the text that explains
-  it, and each section opens on the idea the last one closed with (an essay: chapter 10 ends on time's counter,
+  it, and each section opens on the idea the last one closed with (Every line is a loop: chapter 10 ends on time's counter,
   11 opens on "a count that never comes back"; 2026-10-25: "i still dont understand how this connects?").
 - **Show the reasoning with the verdict**: the evidence a reader can check, how sure you are, the strongest objection
   and why it does not hold, and what would change your mind. People judge arguments better than they produce them (Mercier & Sperber
@@ -56,11 +56,11 @@ skills apply them.
 - **One question the reader carries** from the opening to the close; detours are fine while it stays open. Each
   section opens on, or turns on, a smaller question of the reader's own that leads into it ("Can a peptide skip the
   needle?"), and the big question comes back near the end ("So how would you know?"); a page with one question in
-  its whole main read reads as a lecture (a peptide explainer, 2026-11-17: "more leading questions, humanize text";
+  its whole main read reads as a lecture (Peptide Atlas, 2026-11-17: "more leading questions, humanize text";
   1.6 to 8.9 questions per 100 sentences).
 - **Group sections by one axis, the subject; a shared rating is a column, not a chapter.** Two things that share
   a chapter only because both score low on the same measure belong apart, each in its own chapter, with the rating
-  shown once in the table that ranks everything (and chapter order may follow it). a peptide explainer, 2026-11-17: "why
+  shown once in the table that ranks everything (and chapter order may follow it). Peptide Atlas, 2026-11-17: "why
   BPC157 and motc together? maybe they should be separate?" They had shared a chapter for thin human proof, though
   one is a stomach fragment tested in rats and the other a mitochondrial hormone, so they were split and the chapters
   now run in descending order of proof.
@@ -86,7 +86,7 @@ Earn the second sentence with the first. Pick the opening that fits the reader:
 - **The payoff, for readers who scan** (READMEs, reports, emails): the answer in one line ("Correct it once. It
   remembers."), then the story.
 - **The why, right after the hook**: the reason the subject exists comes before its machinery, so every later
-  section answers a question the reader already holds (an essay, 2026-10-26: "why a cell carries a copy
+  section answers a question the reader already holds (Every line is a loop, 2026-10-26: "why a cell carries a copy
   of its world ... should come at beginning"; it had sat in chapter 06, after the table it explains).
 Drafts often begin a paragraph late; try deleting the first one.
 
@@ -102,7 +102,7 @@ Drafts often begin a paragraph late; try deleting the first one.
 - **A lead paragraph is the build before the drop**, like a DJ track: context, the pull between pro and con, a
   question left open, then the figure is the payoff, so the text moves the reader into it. Show the page's structure
   rather than describe it ("each name under the drawing opens the chapter" is a description). A section title names the experience
-  ("Peptides acting in the cell, a tour"), not the content type (a peptide explainer, 2026-11-06: "robotic writing ...
+  ("Peptides acting in the cell, a tour"), not the content type (Peptide Atlas, 2026-11-06: "robotic writing ...
   storytelling with text: context, pro/con, suspense, payoff, like a DJ song! The text should move you into the figure").
 - **Rhythm**: a short sentence after a long one lands the point. A little dry humour where the point lands is welcome.
 
@@ -140,7 +140,7 @@ doi:10.1111/j.1467-9280.1993.tb00589.x.
 
 - **Make the punchline a reveal the reader performs, and state it as the thesis.** When a piece's deepest claim is a
   change of geometry (a periodic table is a loop, not a grid), build the figure so the familiar shape winds into the true
-  one under the reader's hand, and say in the lead that this is the point. Case: an essay's chapter 11, both tables
+  one under the reader's hand, and say in the lead that this is the point. Case: Every line is a loop's chapter 11, both tables
   dragged from grid to spiral (2026-10-25: "this periodic table is actually loop very important reveal true geometry.
   thats the whole punchline").
 

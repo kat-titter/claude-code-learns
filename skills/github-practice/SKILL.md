@@ -111,11 +111,11 @@ one screen.
 - **One publisher per site, and the publish checks GitHub first.** When a script exports a private branch to a public
   repo, every publish overwrites what was merged on GitHub since the last one. So exactly one session publishes, and
   the script fails unless each GitHub-made commit G (parent P) is already contained: `git merge-tree --write-tree
-  --merge-base=P <candidate> G` must return the candidate's own tree; that check allows later edits on top (an essay,
+  --merge-base=P <candidate> G` must return the candidate's own tree; that check allows later edits on top (Every line is a loop,
   2026-11-19: three sessions published within an hour, and one export rolled back a merged PR).
 - **A data or analysis repo's README draws its code flow**: raw data with its checksum, each script as a node, the
   results files, the figures they feed, counts on the edges, in the project's own palette via `classDef`, so a reader
-  traces any number to the script that makes it (an essay, 2026-11-19: "code should have great readme with
+  traces any number to the script that makes it (Every line is a loop, 2026-11-19: "code should have great readme with
   code flow shown (mermaid or similar), style that matches essay").
 - **The About box finishes the page**: a name that says what it is, lowercase with hyphens (`overdose-watch`), a
   one-line description, the Pages or demo URL as homepage, a few topics (`gh repo edit -d "..." -h <url> --add-topic <t>`).

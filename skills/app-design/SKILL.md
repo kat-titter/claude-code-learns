@@ -68,7 +68,7 @@ Owned elsewhere: one state, one code on every view is design-practice P2 applied
 
 - **Class honesty: a control has the shape of the quantity it sets** (P3): a switch or segmented toggle for states with
   nothing between them, a slider for a dose, a time or a rate. Read the claim the page makes, then pick the control
-  (an essay Figure 1, 2026-11-19: a line-to-loop slider in an essay about all-or-nothing closure).
+  (Every line is a loop Figure 1, 2026-11-19: a line-to-loop slider in an essay about all-or-nothing closure).
 - **An action sits on the thing it acts on; app-wide help sits in a corner with its word** (P3): "export set" at the
   right end of the set's row; the guide as an icon plus "guide" at the header's right end, apart from the tabs (a DJ tool
   studio, 2026-11-06).
@@ -90,17 +90,17 @@ Owned elsewhere: one state, one code on every view is design-practice P2 applied
   line named positively, "more columns" (a DJ tool's tracks table, 2026-10-27).
 - **Let the real control show itself** (P2): the thing itself responds (hold the handle and the water drains), cued by a
   quiet pulse in the highlight colour that stops after first use, in place of an instruction line or a drawn gesture. A
-  fact like a duration is told once, where the reader meets it (an art doc, 2026-10-26).
+  fact like a duration is told once, where the reader meets it (Vanitas Veritas, 2026-10-26).
 - **Show rather than tell, for interactions too** (P2): a pointer cursor or a ▶ riding the hover line invites the
   action; the how-to sentence goes, even behind a "?" (a DJ tool, 2026-10-27).
 - **A hover state promises a response** (P2): only what acts on click, tap or focus changes on hover; a block that is
   only read keeps one look. In a linked view the control lights its targets, and the targets leave each other alone
-  (a peptide explainer, 2026-11-20).
+  (Peptide Atlas, 2026-11-20).
 - **An interaction's note sits beside what you interact with** (design-practice P5): the handle's note by the handle,
-  a key on the lines it explains, as an icon at the start of each line rather than a detached key row (an art doc,
+  a key on the lines it explains, as an icon at the start of each line rather than a detached key row (Vanitas Veritas,
   2026-10-26).
 - **Two controls that sound alike get two names and two marks** (design-practice P2): a faucet handle and a wall power
-  strip were both "the switch" until a reader asked which (an art piece, 2026-10-26).
+  strip were both "the switch" until a reader asked which (Vanitas Veritas, 2026-10-26).
 - **A list of options has one action, for the selected row** (P3): a press selects (outline, rank in ink); one button
   under the list names the choice ("swap in Hyper Saw"), arms on the first press and acts on the second; arrows move,
   Enter arms and acts. A control repeats per row only when it does something different there, such as a preview
@@ -120,7 +120,7 @@ Owned elsewhere: one state, one code on every view is design-practice P2 applied
 - **A measure's name opens a card in the docs' term format** (P5): figure, name, one line, the figure being the method,
   its parts as bars of their weights read from the code, titled for what it shows ("this set, song by song"). A key's
   explanation takes the same card: symbol, name, one line, then short value-meaning rows (a DJ tool, 2026-10-27).
-- **A hover earns its highlight.** A mark that lights up and reveals nothing is decoration: either the hover shows what the mark is (its source, its number) and a click opens the verifiable source, or the mark takes no hover state at all. On a timeline each event links to the primary or news report it rests on (a peptide explainer, Figure 17, 2026-11-21: "hover and click should link to verifiable news source. right now highlighting nothing"). A card that repeats the label, the value or the axis adds nothing: it carries what the plot cannot show (the study, its n and method, what limits the number), and a click goes deeper, to the reference (a peptide explainer, Figure 12, 2026-11-21: "hover information is duplicate of information already on plot and axis. more useful to click out to link with references/citations here, go deeper on result").
+- **A hover earns its highlight.** A mark that lights up and reveals nothing is decoration: either the hover shows what the mark is (its source, its number) and a click opens the verifiable source, or the mark takes no hover state at all. On a timeline each event links to the primary or news report it rests on (Peptide Atlas, Figure 17, 2026-11-21: "hover and click should link to verifiable news source. right now highlighting nothing"). A card that repeats the label, the value or the axis adds nothing: it carries what the plot cannot show (the study, its n and method, what limits the number), and a click goes deeper, to the reference (Peptide Atlas, Figure 12, 2026-11-21: "hover information is duplicate of information already on plot and axis. more useful to click out to link with references/citations here, go deeper on result").
 - **A hover gloss teaches** (P5): one plain sentence, a small drawing when the idea is spatial, a link to the primary
   source; it stays open as the pointer moves in, and opens on tap.
 - **Size a hover card's label column to the longest label** (P5): in `ch` (12 characters: 12.5ch), not a guessed `em`;
@@ -190,6 +190,6 @@ legends), page-legibility-check (measure), field-vocabulary (labels), the person
 Split from design-practice on 2026-10-27 at 251 lines, by task: pages and slides stayed there, apps and interaction came
 here ("Split design-practice by task: pages/slides vs apps/studios, keep one owner per guideline"). Cases from the
 a DJ studio (2026-10-14 to 2026-10-27, from "hover to explain flags instead of drop down (more legible text, less
-jumpy)" on), the an art doc and an art piece (2026-10-26) and the 2026-10-24 studio design audit behind great-apps.md.
+jumpy)" on), the Vanitas Veritas and Vanitas Veritas (2026-10-26) and the 2026-10-24 studio design audit behind great-apps.md.
 2026-11-21: restructured principle-first, eight principles with every rule tagged to one or to design-practice's,
 long cases and quotes moved to references/cases.md ("the skills seem a little bit too literal").

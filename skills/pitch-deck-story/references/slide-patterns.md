@@ -69,7 +69,7 @@ path, the methods behind each key number, the free alternative.
   description of what you do").
 - **Layout**: the name, the line, one quiet picture; twelve words or fewer.
 - **Miss**: a tagline that needs the talk to decode it; a noun the room can't repeat ("platform").
-- **Example**: a pitch deck, 01, "A shared map of every lab's control cells."
+- **Example**: Datum Line, 01, "A shared map of every lab's control cells."
 
 ## Why now: the change
 
@@ -79,7 +79,7 @@ path, the methods behind each key number, the free alternative.
   accent. Say it once, briefly: investors spent 27 seconds on why now and why you in successful decks, 62 in failed
   ones (DocSend data, TechCrunch 2019).
 - **Miss**: a generic trend ("AI is growing"); why now repeated on three slides.
-- **Example**: a pitch deck's strip: 2023, 1.8B public cells; 2025, FDA: fewer animal tests; 2025, $30M per cell map;
+- **Example**: Datum Line's strip: 2023, 1.8B public cells; 2025, FDA: fewer animal tests; 2025, $30M per cell map;
   now, AI reads cells.
 
 ## Problem: today, and what it costs
@@ -89,7 +89,7 @@ path, the methods behind each key number, the free alternative.
 - **Layout**: the person's question as the headline; two or three ways it's done today side by side, specific enough to
   recognise (the query as typed, the email to a paper's authors), the cost under each in money or months.
 - **Miss**: a market statistic standing in for a person; four slides proving the problem.
-- **Example**: a pitch deck, 02b–02c, "Do my cells look 'normal'?", then search, ask, guess: "$100,000s", "months".
+- **Example**: Datum Line, 02b–02c, "Do my cells look 'normal'?", then search, ask, guess: "$100,000s", "months".
 
 ## Insight: the test, then the claim
 
@@ -97,7 +97,7 @@ path, the methods behind each key number, the free alternative.
 - **Layout**: a game the room can play first, then the answer view with the result filling the zone and chance marked.
 - **Figure**: a confusion matrix with the diagonal lit and chance labelled; a scatter with ρ in a corner.
 - **Miss**: an insight that is really a feature; the claim before the evidence.
-- **Example**: a pitch deck, 03a–03b: six images, one lab or six?; then an 11 × 11 matrix where a model names the lab from
+- **Example**: Datum Line, 03a–03b: six images, one lab or six?; then an 11 × 11 matrix where a model names the lab from
   control cells alone, chance 9%.
 
 ## Product: the noun, then the promised land
@@ -110,7 +110,7 @@ path, the methods behind each key number, the free alternative.
   "Every lab asks 'do my cells look normal?' One shared map answers everyone."), then one tile each, the gain in six
   words or fewer and one number the talk already showed.
 - **Miss**: a demo before the noun; a screenshot; one slogan per audience.
-- **Example**: a pitch deck, "One shared repository of raw cell images": labs give control images free, the map aligns
+- **Example**: Datum Line, "One shared repository of raw cell images": labs give control images free, the map aligns
   them, subscribers get a certificate and an API. "Scientists: catch a drifting batch before the screen. 3 batches
   flagged from controls alone."
 
@@ -122,7 +122,7 @@ path, the methods behind each key number, the free alternative.
   the key number top right.
 - **Before revenue**: a result on real data, a pilot, a letter of intent, usage; the honest paid count, even zero.
 - **Miss**: a chart without a unit; a cumulative curve that hides a stall.
-- **Example**: a pitch deck, 04c and 05: control drift tracks weaker drug signal (ρ −0.707 over 118 batches); one drug,
+- **Example**: Datum Line, 04c and 05: control drift tracks weaker drug signal (ρ −0.707 over 118 batches); one drug,
   one shared change, nuclear area ×2.1 across 11 labs.
 
 ## Market: bottom-up
@@ -134,7 +134,7 @@ path, the methods behind each key number, the free alternative.
   marked as an assumption). Every rate written one way ($10k/line/quarter, $150k/year).
 - **Miss**: top-down ("1% of China", Kawasaki's example of a bad pitch); one assumed price times a few counts as bars;
   a target with no path to it; "a year", "per" and "/" mixed on one slide.
-- **Example**: a pitch deck, 07, "Every likely buyer: $84M/year. / Five-year target: a tenth.": 84 squares of $1M
+- **Example**: Datum Line, 07, "Every likely buyer: $84M/year. / Five-year target: a tenth.": 84 squares of $1M
   (checks $64M, certificates $15M, licences $3.75M, benchmark $1M), the $8.4M tenth outlined, and under it an assumed
   path, first revenue in year 2 growing about 4x a year to the tenth in year 5 (2026-10-26: "show exponential
   revenue growth over time. use per or /").
@@ -145,7 +145,7 @@ path, the methods behind each key number, the free alternative.
 - **Layout**: a price list as the market figure's legend: who pays, for what, at what price, how many; the free side
   named; what is not priced yet, said plainly.
 - **Miss**: a potpourri of models; prices without counts.
-- **Example**: a pitch deck: academic labs free; companies pay for checks and certificates; AI teams by API.
+- **Example**: Datum Line: academic labs free; companies pay for checks and certificates; AI teams by API.
 
 ## Competition: the field's everyday tools, fairly
 
@@ -164,7 +164,7 @@ path, the methods behind each key number, the free alternative.
 - **Job**: who buys first, how you reach them, what one costs to win (Kawasaki lists marketing and sales among his ten).
 - **Layout**: the first segment by name, the channel, the next two steps, as a short funnel with counts or a timeline.
 - **Miss**: "viral" or "partnerships" with no names and no numbers.
-- **Example**: none yet in a pitch deck; the three partner labs in the raise are the seed of one.
+- **Example**: none yet in Datum Line; the three partner labs in the raise are the seed of one.
 
 ## Team: why us
 
@@ -174,7 +174,7 @@ path, the methods behind each key number, the free alternative.
   record tiles, each linking its proof (the publication list, the dataset paper, the patent applications by title and
   number); the full paper list in the reader's layer; the hire you need named.
 - **Miss**: a CV; advisors first; a role bigger than the founder's.
-- **Example**: a pitch deck, 02a, the founder first; the leader the company needs named on the close ("looking for").
+- **Example**: Datum Line, 02a, the founder first; the leader the company needs named on the close ("looking for").
 
 ## Ask: how much, for what, to where
 
@@ -183,7 +183,7 @@ path, the methods behind each key number, the free alternative.
 - **Layout**: the amount and runway in the headline; horizontal bars of every line item with its dollar figure; three
   or four milestones on a timeline, the one that triggers the next round in the accent.
 - **Miss**: a round number with a pie of "R&D, sales, ops"; no milestone.
-- **Example**: a pitch deck, 09, pre-seed for 18 months to first revenue: a leader $360k, a playground of about 60 plates
+- **Example**: Datum Line, 09, pre-seed for 18 months to first revenue: a leader $360k, a playground of about 60 plates
   $240k, 3 partner labs $60k; milestone 4, "first paid certificate", leads to the seed round.
 
 ## Close: the vision and the ask
@@ -191,7 +191,7 @@ path, the methods behind each key number, the free alternative.
 - **Job**: what you will have built in five years (Sequoia's "Vision"), calling back to the opening, the ask and a
   contact on screen (Kawasaki: "Summary and call to action").
 - **Layout**: the opening picture, filled in; one line.
-- **Example**: a pitch deck, 10, a grid of batches with an open row: "129 batches today; the open row, yours."
+- **Example**: Datum Line, 10, a grid of batches with an open row: "129 batches today; the open row, yours."
 
 ## Figures by message
 
