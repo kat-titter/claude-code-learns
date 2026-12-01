@@ -88,6 +88,10 @@ files (22k lines) across three repos on 2026-12-01 set what follows; every numbe
   its equation, not its job; `l`, `I` and `O` read as 1 and 0, so they stay out of names.
 - **stdlib first.** A script that runs on the standard library ships on it (this repo's loop and a résumé repo are
   pure stdlib); numpy, matplotlib, rdkit and their kind come in only where the work is numeric or chemical.
+- **Imports sit at the top, grouped by origin** (stdlib, third-party, local). A heavy dependency — numpy, rdkit,
+  matplotlib — drops inside the function that needs it only when the module has a faster path that skips it (a hook, a
+  `--help`, an early exit); by default it stays at the top, where the dependency shows. The installed hooks keep to
+  stdlib, so they start in tens of milliseconds, and `py_style` keeps the unused ones out.
 
 The smells worth catching whatever the density, each one counted in that audit:
 
@@ -253,3 +257,5 @@ skills ... python best practice"; the Python section, from an audit of 97 `.py` 
 density and the hand-formatting kept, black and stock pycodestyle off, and the real smells named as what to catch.
 2026-12-01: "biggest additions ... to prevent embarrassing code"; the Plain code section and `slop_check.py` — debug
 leftovers a gate, the rest a review lens.
+2026-12-01: "how do we feel about imports? where should they be?"; the imports rule in the Python section — top and
+grouped by default, a heavy dep deferred only off a hot path, the installed hooks kept stdlib-fast.
