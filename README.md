@@ -92,7 +92,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 The dry run prints every change first and writes nothing. The real run adds two skills (`capture-lesson` and
 `prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and five hooks in
 `settings.json`. It backs up each file before touching it, and re-running is safe. Then start a new session so
-everything loads. Add `--examples` if you want all 34 example skills too.
+everything loads. Add `--examples` if you want all 35 example skills too.
 
 Two scheduled tasks finish the loop, and both are optional. Paste `skills/capture-lesson/weekly-watch.md` into a
 weekly task for the tidy-up pass. Paste `daily-nudge.md`, from the same folder, into a daily one for a nudge about
@@ -172,9 +172,9 @@ example skill [`workflow-design`](skills/workflow-design/SKILL.md) holds them, w
 ## What's in the box
 
 Two skills run the loop: [`capture-lesson`](skills/capture-lesson/SKILL.md) writes lessons down, and
-[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 34 are
+[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 35 are
 examples — each one a month or so of real corrections boiled down to guidelines with their reasons. Take the ones you
-like. [`coding-skills.md`](coding-skills.md) describes all 36 in a line each.
+like. [`coding-skills.md`](coding-skills.md) describes all 37 in a line each.
 
 | group | skills |
 |---|---|
@@ -238,7 +238,7 @@ skills/prompt-practice/  turns a terse or dictated request into a brief
 skills/workflow-design/  loops inside a graph, with a working template
 skills/code-practice/    clean code, a tidy repo, review by three
 skills/judgement-calls/  what to do when two lessons disagree
-skills/*/                34 example skills, installed with --examples
+skills/*/                35 example skills, installed with --examples
 templates/, *.example*   starting points the installer copies
 coding-skills.md         every skill, one line each
 index.html               the explainer page: the design and the research

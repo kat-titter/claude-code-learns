@@ -56,8 +56,8 @@ the pre-publish pass; the mechanics behind each fix live in the skills named bes
 - **`rounded-2xl` and `shadow-lg` on everything; glassmorphism** (`backdrop-blur`). Fix: one small radius (4-6px),
   real borders, no hover-lift on things that don't click.
 - **A coloured accent rail down a card's left edge; decorative chips and badges.** Fix: carry a category by a coloured
-  dot plus a coloured label, not a bar; a chip only where the reader acts on it (the pptx house rule: no edge
-  stripes or accent bars).
+  dot plus a coloured label, not a bar; a chip only where the reader acts on it; an edge stripe or accent bar is itself a
+  stock flourish.
 - **A wall of buttons; rows mixing links-out with action buttons; more than one primary CTA.** Fix: one primary action
   per block, secondary actions as quiet underlined links; keep navigation links apart from action buttons.
 
