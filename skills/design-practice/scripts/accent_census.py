@@ -8,7 +8,7 @@ the rest of the page as "(page itself)", where CSS var(--NAME) uses are counted 
 accent's count and the other colours' total; exit 0 (it lists, you judge: a rose count on a figure whose meaning has no
 "kept" in it is the finding). Case: a DJ tool's about page, 2026-11-03: deck A slate and deck B rose on four figures and
 rose headline phrases, found as 34 rose and 45 slate uses in figures that mean neither kept nor to-review."""
-import argparse, re, sys
+import argparse, re
 
 ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
 ap.add_argument("page"); ap.add_argument("--accent", action="append", default=[], help="hex=name, repeatable")
