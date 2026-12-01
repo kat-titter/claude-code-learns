@@ -23,7 +23,7 @@ watch it answer. These are guidelines, each with an example. Break one when the 
 - **Build the prediction from the page's own parts.** When a page predicts something that does not exist yet, assemble
   it live from pieces the reader has already pushed (the lac switch fed the running total of a pulse), with one control
   that makes the predicted behaviour visible (pulse length; a toggle that keeps the dose and doubles the strength), and a
-  Python twin asserting the claim before the figure is drawn. Case: an essay's hypothetical element Sw∫
+  Python twin asserting the claim before the figure is drawn. Case: Every line is a loop's hypothetical element Sw∫
   (2026-10-25: "show example of hypothetical missing element").
 - **Expose the model.** Bret Victor's reactive documents let readers skim, read, or change the author's assumptions
   and see the consequence. Put the real parameters on the slider (the hill's steepness, the ruler's length). This also
@@ -68,7 +68,7 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   the focused item outlines, and a gesture nobody would guess gets a quiet pulse in the highlight colour that stops after
   first use (app-design). Where a control truly needs a word, the word is the control's own label. Row labels sit beside
   what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on phones the pinned card is a
-  fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; a peptide explainer, 2026-11-06: "we
+  fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; Peptide Atlas, 2026-11-06: "we
   discussed removed extraneous text like this, is this in a skill?" - this file and the person's style skill still asked for one.)
 - **Make state visible.** Pressed controls carry `aria-pressed`, the focused item has a visible outline, and the
   current selection stays highlighted in the figure while its card is open.
@@ -80,17 +80,17 @@ watch it answer. These are guidelines, each with an example. Break one when the 
 - An effect that arrives too suddenly ("comes in too suddenly, stands out too much"): ease it in.
 - **A slider over a relationship nobody has measured says so, in the caption, in bold.** Driving a mechanism figure
   from a control implies a dose-response the reader will read off it. Where none is published, label the input in
-  relative units and state that the mapping is schematic and shows direction, not fitted data (a peptide explainer,
+  relative units and state that the mapping is schematic and shows direction, not fitted data (Peptide Atlas,
   2026-11-05: "slide amount of bioactive up/down, see how chem flux in cell changes" - no dose-response curve exists
   for that compound). Draw only curves you can cite.
 - **A shared hover script embedded beside a page's own needs a scope.** Bound page-wide, it re-binds the host's
   figures and adds tab stops the host never named; give it a block to work in (`<script data-scope="#chapter">`)
-  and diff the audit against the host page alone, which should match exactly (a peptide explainer 09b, 2026-11-05: 8
+  and diff the audit against the host page alone, which should match exactly (Peptide Atlas 09b, 2026-11-05: 8
   unnamed controls from linked.js until scoped). The audit exempts links only inside p, li, td or figcaption, so
   a cited `dd` wraps its text in a `p`.
 - **Chrome tabs to any svg element with a focus listener.** A linked-figure script that binds focus to every `data-k`
   mark makes each twin (a drawing group, a hit stroke) a silent, unnamed tab stop. Only the mark that carries the card
-  gets `tabindex="0"`; give every twin an explicit `tabindex="-1"` and walk the Tab order once (a peptide explainer Figure
+  gets `tabindex="0"`; give every twin an explicit `tabindex="-1"` and walk the Tab order once (Peptide Atlas Figure
   2, 2026-11-20: 10 named stops plus 3 bare `<g>` stops until the twins said -1).
 - **SVG arrowheads grow with the line.** `markerUnits` defaults to `strokeWidth`, so a marker on a line whose width is
   driven balloons; set `markerUnits="userSpaceOnUse"` and size the marker in user units.
@@ -131,7 +131,7 @@ Validated on two pages:
 
 ## Provenance
 
-Built 2026-10-20 while retitling and rewriting an essay The author said
+Built 2026-10-20 while retitling and rewriting Every line is a loop The author said
 "interactivity is a little clunky", asked for hover cards that show examples, behaviour and attributes ("illustrate,
 show don't tell"), for drawings that follow molecular-biology conventions, and for a periodic-table shorthand.
 

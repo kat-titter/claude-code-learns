@@ -57,7 +57,7 @@ finished. Small is the step; the scope stays whole.
 - **"Every", "each", "all" gets a per-item plan and a per-item measure.** Before the work, one line per item saying
   what will visibly change and why (shown to the person when the change is large); after it, a measure per item that
   can fail, and every item under the bar is either changed or named with its reason. Fixes spread across many items
-  read as nothing happening. (a pitch deck, 2026-10-26: "revise slides, big changes ok" became sizes, bold and tags; 12 of
+  read as nothing happening. (Datum Line, 2026-10-26: "revise slides, big changes ok" became sizes, bold and tags; 12 of
   15 views changed under 8% of their pixels, and the person asked "most slides barely changed?")
 
 ## 2. Do what matters first
@@ -159,7 +159,7 @@ finished. Small is the step; the scope stays whole.
   choice: what was chosen, then the reason that picked it. The trade it cost gets its own line with the number (a hot
   pink that had to become raspberry, and the pair it would have folded into). The result itself goes in the chat: the
   image or board sent, the figure drawn inline, numbers in a table; a file path says where it lives, not what it
-  shows. (a peptide explainer's palette, 2026-11-21: pick, six numbered whys, the cost, the swatch sheet sent; "simply state
+  shows. (Peptide Atlas's palette, 2026-11-21: pick, six numbered whys, the cost, the swatch sheet sent; "simply state
   choice/decisions made and why. show me in chat whenever possible ... i find this very helpful")
 - **Watch every running job.** Give a progress line at a steady pace (what runs, how far, the ETA), and at each look
   compare output, file size or CPU with the last one; a job that stopped moving gets diagnosed and reported at once,
@@ -191,7 +191,7 @@ finished. Small is the step; the scope stays whole.
 - **Redo only what changed.** Key each output to its inputs (a content hash, or make-style timestamps) and skip what is
   current; long runs write each finished item as it completes, so a restart begins at the first missing one.
 - **Rebuild a derived output once, after every edit in flight lands**: a printed PDF, render or deploy waits for the
-  sessions still changing its source, rather than running after each (an open call, 2026-11-19: "actually reprint pdf when
+  sessions still changing its source, rather than running after each (Currents 2027, 2026-11-19: "actually reprint pdf when
   all changes are in, expecialluy icon session").
 - **Rebuild safely**: write to a new file and swap on success; when a step rebuilds, it removes the stale output first
   and fails loudly. (A DJ-set pipeline, 2026-10-09: a "render if stale" step kept the old mix when the render crashed,

@@ -8,7 +8,7 @@ when_to_use: Before every deck edit, rebuild or publish; after any edit pass, to
 
 A deck as one HTML file travels well: one link, one PDF, every number traceable to code. What decks share with HTML
 docs (choosing the medium, light interactivity, the static `light-audit.py --deck` check) lives in html-docs. These
-guidelines come from building one pitch deck (October 2026) through many review rounds; adapt names to the project.
+guidelines come from building Datum Line (October 2026) through many review rounds; adapt names to the project.
 
 ## Gotchas
 
@@ -34,7 +34,7 @@ guidelines come from building one pitch deck (October 2026) through many review 
   reference numbers and exact statistics. Mark reader-only text with a class (`pdf` removes it on stage, `pdfv` keeps its
   space so nothing moves) and give the web page a key (D) that shows it. Print the PDF without the hiding rule. Add the
   mirror class (`talk`: stage only, hidden in print and under D) when the two layers want different layouts of the same
-  slot, such as big record tiles on stage where the PDF lists papers (a pitch deck, 2026-10-25).
+  slot, such as big record tiles on stage where the PDF lists papers (Datum Line, 2026-10-25).
 - **Every number from code.** Builders read results files and assert what they claim (for example "this site is the
   outlier"); a typed number is a number nobody can check.
 - **Public and private side by side.** Static hosts serve the whole repo. Keep the speaker script and Q&A in a folder
@@ -45,14 +45,13 @@ guidelines come from building one pitch deck (October 2026) through many review 
 - **Each kind of element in one place on every slide**, so the reader knows where to look: the claim top left (line 2
   its consequence, in the accent colour), the section tag top right, the evidence in one full-width figure zone at the
   same top and height (on a light card on dark slides, on the page on light ones), the key bottom left of the figure,
-  axis titles above their axis at its left edge, sources in the reader's line, document links bottom right. (a pitch
-  deck, 2026-10-26: "key elements should be in the same place, reader know where to look for information".)
+  axis titles above their axis at its left edge, sources in the reader's line, document links bottom right. (Datum Line, 2026-10-26: "key elements should be in the same place, reader know where to look for information".)
 - **One type scale**: a short fixed set of sizes on stage, for example 22 (every label and line, the floor; the pitch
   skill says why), 28 (a second level), 44 (headlines and big numbers), 72 (the one hero number), display sizes on title
   slides only; figure titles bold at the label size, labels regular; icons 24 px or more and always beside a word. One
   font per role: the text face for words and numbers, mono only for small-capital labels, years and document links. Size
   SVG text in px through its figure's scale, or draw the figure 1:1 so a unit is a pixel: a figure scaled to its card
-  shrinks every unit, so 25 units at 0.91 is a 22.8 px label beside 22 px HTML (a pitch deck, 2026-10-26: "font types
+  shrinks every unit, so 25 units at 0.91 is a 22.8 px label beside 22 px HTML (Datum Line, 2026-10-26: "font types
   are too varied in size, font, format"). Draw arrows, don't type them: web-font subsets carry
   no ↗ or →, so a typed one falls back to Menlo or Helvetica. Measure it: `${CLAUDE_SKILL_DIR}/scripts/type-audit.py stage.pdf --labels ...`
   fails any talk run off the scale or in a fallback font; `${CLAUDE_SKILL_DIR}/scripts/view-audit.py` lists each view's text sizes, icons
@@ -67,11 +66,11 @@ guidelines come from building one pitch deck (October 2026) through many review 
 - **Each view plays in the order the speaker explains it, cause then effect.** Data first, then what it means: the samples, then
   each site's numbered centre, then the distance drawn between two; a drift line traced through time, the flagged batches
   lighting as the line reaches them, then the effect's drop. A claim, then its number. Nothing moves that the story
-  does not need. (a pitch deck, 2026-10-26, the author: "animations: should add clarity, connect related elements. transitions add
+  does not need. (Datum Line, 2026-10-26, the author: "animations: should add clarity, connect related elements. transitions add
   depth, tell story".)
 - **Draw the claim instead of saying it.** A sentence that names a change becomes a small figure that performs it: three
   sites' clouds slide into one for "one aligned space"; a sample flies onto the map and shrinks into its dot for "one
-  sample, one point". Ghost marks keep the start, so the printed end state still tells it. (a pitch deck, 2026-10-26: "show not
+  sample, one point". Ghost marks keep the start, so the printed end state still tells it. (Datum Line, 2026-10-26: "show not
   tell via figure, use animation creatively and cleverly".)
 - **One vocabulary, few verbs**: rise (a card), pop (a mark or number arrives), draw (a line traced, `pathLength="1"`), pulse
   once (the protagonist's mark, in the accent colour), drop (something arrives from above). A dashed line can't be drawn with a
@@ -99,7 +98,7 @@ Build passes that rewrite a stored HTML file are powerful and drift easily. Thes
 - **Templates a pass expects may move or go.** Let the shared helper return the deck unchanged when a template is
   missing, so moving a board into the talk is one function, not ten guards.
 - **A slide kept as stored HTML and changed only by passes resists redesign.** Each edit patches the last patch, so
-  edits stay small and a deep one breaks something (a pitch deck's slides 02 and 03: about 90 string replacements and ten regex
+  edits stay small and a deep one breaks something (Datum Line's slides 02 and 03: about 90 string replacements and ten regex
   passes over hand-built HTML; a grid regex swallowed the tiles twice). Before a deep pass, move such a slide into a
   builder that draws it from data, as the deck's other slides are. The safe move: write the built HTML to a template
   with `{{asset:mime:path}}` marks for its images, have the builder fill them (and draw any figure from data), hold the
@@ -113,11 +112,11 @@ Build passes that rewrite a stored HTML file are powerful and drift easily. Thes
   touched. Overflow, a caption crossing a column, text under an overlay and a label beyond its card show only rendered.
 - **Check the printed reader layer on its own.** It prints captions and notes the stage never shows, so a stage check
   passes while a caption sits on a legend. `${CLAUDE_SKILL_DIR}/scripts/pdf-overlaps.py deck.pdf --labels ...` lists text on text in the PDF
-  (a pitch deck, 2026-10-26: the live PDF had 70 such pairs on three slides that every stage check had passed).
+  (Datum Line, 2026-10-26: the live PDF had 70 such pairs on three slides that every stage check had passed).
 - Measure with `${CLAUDE_SKILL_DIR}/scripts/deck-stats.py stage.pdf --floor 22`: words per page, smallest text, runs under the floor,
   decimals, separator dots. Use it before and after a pass so "less text" and "bigger text" are numbers.
 - **Quote every attribute a builder writes.** In inline SVG parsed as HTML, `opacity=.55/>` takes the slash into the
-  value, the element never closes, and what follows renders as its child, invisibly (a pitch deck, 2026-10-26: a
+  value, the element never closes, and what follows renders as its child, invisibly (Datum Line, 2026-10-26: a
   "4.4×" label was in the page and on no screen). A scan of the built page for `=[^"' ]+/>` finds them.
 - For figure legibility (contrast, label collisions, phone width), pair with the page-legibility-check skill.
 - For weight and interactivity, run html-docs' `light-audit.py deck.html --deck` (html-docs §5 lists what it checks).
@@ -148,7 +147,7 @@ not revised: change it or say why it stays. Report the count ("11 of 15 views ch
   (the pitch skill's beats, word budget, conclusion on the chart, type, icons) and change what fails; after a skill or
   research update, apply each of its sections to each view. Reshape the figure or the words that carry the idea rather
   than adding a strip beside them, and show the slide-diff table against the live deck with words before and after.
-  Case: a pitch deck, 2026-10-26, three beat fixes landed as three strips (3 of 15 views changed) right after research
+  Case: Datum Line, 2026-10-26, three beat fixes landed as three strips (3 of 15 views changed) right after research
   had rewritten the pitch skill ("debug why html slide edits seem too shallow, stable. prefer more edits!").
 
 ## Reviews that pay for themselves
