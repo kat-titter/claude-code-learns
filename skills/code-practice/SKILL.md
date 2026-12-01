@@ -69,6 +69,41 @@ found by brace matching, so it is approximate; Python uses the AST.
   an old output is never a silent fallback.
 - **Comments say why**, the code says what; dead code, commented-out blocks and unused flags go (git keeps them).
 
+## Python, in this house
+
+The style is not PEP 8, and an agent that "fixes" working code to PEP 8 defaults makes it worse. An audit of 97 `.py`
+files (22k lines) across three repos on 2026-12-01 set what follows; every number is from that run.
+
+- **Lines run to 120, not 79.** p95 is 117; only 3% of lines pass 120, while 38% pass 79. 79 is PEP 8's wall and
+  nobody lives behind it here; 120 is the soft ceiling. Don't reflow a working line to 79, and don't let a formatter.
+- **Density is on purpose.** Semicolon-joined statements (`lo, hi = 0, n`), a one-line `if x: return`, a grouped
+  `import ast, io, sys` — each reads as one thought and stays. pycodestyle's E701/E702/E401/E226 fire on all four;
+  that is the linter wrong about this code, not the code wrong about itself.
+- **No black, no stock pycodestyle.** black would reformat all 97 files; this code is hand-set. Run a formatter only
+  tuned to 120 and told to leave the compact lines — which in practice means no formatter.
+- **Every file opens with a one-line module docstring** (97/97 do): the same rule as "every script opens with one line
+  saying what it does", kept inside the file.
+- **snake_case for functions and values, CapWords for classes** (already clean). The one carve-out is a short maths
+  name (`R`, `X`) inside a formula, named for the equation not the job; never `l`, `I` or `O`, which read as 1 and 0.
+- **stdlib first.** A script that runs on the standard library ships on it (this repo's loop and a résumé repo are
+  pure stdlib); numpy, matplotlib, rdkit and their kind come in only where the work is numeric or chemical.
+
+The smells worth catching whatever the density, each one counted in that audit:
+
+- **Open a file inside `with`**, never a bare `open()` left for the garbage collector to close (125 bare opens).
+- **No blind `except:` or `except Exception: pass`** that swallows the error: catch the specific class and fail loud, as
+  "Fail loudly" says above (38 bare or passing excepts).
+- **No unused import or variable**; git keeps the history, the file shows only what runs (21 of them).
+- **Timezone-aware datetimes**, not a naive `datetime.now()` or `date.today()`, wherever the value is stored or compared.
+- **New lines are f-strings, not `%`.** The code is mid-migration — 677 `%`-formats beside 712 f-strings — so write new
+  code as f-strings and leave the old; don't mass-convert a working file for style alone.
+
+Type hints are optional and nearly absent (1% of functions): add a signature only where a shared helper's inputs are
+not obvious. This section is a reading, measured once; `code_audit.py` does not yet check it. A stdlib `ast`/`tokenize`
+checker tuned to the list above (line ≤ 120, a module docstring, no bare except, `open` under `with`, no unused name,
+no `l`/`I`/`O`) would turn the table's "one formatter and one naming style per language" row into a check a program can
+fail — worth adding when it earns its keep, and stdlib-only like the rest of the repo.
+
 ## Refactors that keep behaviour
 
 - **Pin the behaviour first**: a golden output, a hash of the rendered file or a test on fixed random inputs, run
@@ -179,4 +214,6 @@ organized, logical flow, minimal redundancy, one thing at a time"; the design-ru
 Pages pictures rule. 2026-10-25, on an art project's code folder: "repo should be organized, avoid redundant code".
 2026-10-26: "skills: clean code, refactors, code organization"; renamed from code-organization the same day; cases
 from the lessons inbox. 2026-11-21: review by three, `review3.py` and the `review-3` workflow; 2026-11-22:
-the `review-3` commit status, the hook, near-twin merging and built pages left out.
+the `review-3` commit status, the hook, near-twin merging and built pages left out. 2026-12-01: "make sure PEP is in
+skills ... python best practice"; the Python section, from an audit of 97 `.py` files (22k lines) — 120 not 79, the
+density and the hand-formatting kept, black and stock pycodestyle off, and the real smells named as what to catch.
