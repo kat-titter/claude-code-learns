@@ -128,7 +128,7 @@ def test():
         ("aws", "aws-access-key" in kinds("AKIA" + "ABCDEFGHIJKLMNOP")),
         ("github", "github-token" in kinds("ghp_" + "a" * 36)),
         ("openai", "openai-key" in kinds("sk-" + "A" * 22)),
-        ("privkey", "private-key-block" in kinds("-----BEGIN OPENSSH PRIVATE KEY-----")),
+        ("privkey", "private-key-block" in kinds("-----BEGIN " + "OPENSSH PRIVATE KEY-----")),
         ("jwt", "jwt" in kinds("eyJ" + "a" * 9 + "." + "b" * 9 + "." + "c" * 9)),
         ("entropy", "high-entropy-secret" in kinds('api_key = "' + "aB3xK9pL2qR7mZ4t" + '"')),
         ("sha-ok", kinds('sha = "d4de17f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"') == set()),
