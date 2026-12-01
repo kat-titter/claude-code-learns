@@ -69,6 +69,75 @@ found by brace matching, so it is approximate; Python uses the AST.
   an old output is never a silent fallback.
 - **Comments say why**, the code says what; dead code, commented-out blocks and unused flags go (git keeps them).
 
+## Python, in this house
+
+The style is not PEP 8, and an agent that "fixes" working code to PEP 8 defaults makes it worse. An audit of 97 `.py`
+files (22k lines) across three repos on 2026-12-01 set what follows; every number is from that run.
+
+- **Lines run to 120, not 79.** p95 is 117; only 3% of lines pass 120, while 38% pass 79. 79 is PEP 8's wall and
+  nobody lives behind it here; 120 is the soft ceiling. Leave a working line as it stands up to 120, and point any
+  formatter at 120.
+- **Density is on purpose.** Semicolon-joined statements (`lo, hi = 0, n`), a one-line `if x: return`, a grouped
+  `import ast, io, sys` — each reads as one thought and stays. pycodestyle's E701/E702/E401/E226 fire on all four;
+  that is the linter wrong about this code, not the code wrong about itself.
+- **Formatting is by hand.** black would reflow all 97 files; this code is set line by line. A formatter earns a place
+  only tuned to 120 and told to leave the compact lines, which in practice means going without one.
+- **Every file opens with a one-line module docstring** (97/97 do): the same rule as "every script opens with one line
+  saying what it does", kept inside the file.
+- **snake_case for functions and values, CapWords for classes** (already clean). A short maths name (`R`, `X`) goes by
+  its equation, not its job; `l`, `I` and `O` read as 1 and 0, so they stay out of names.
+- **stdlib first.** A script that runs on the standard library ships on it (this repo's loop and a résumé repo are
+  pure stdlib); numpy, matplotlib, rdkit and their kind come in only where the work is numeric or chemical.
+
+The smells worth catching whatever the density, each one counted in that audit:
+
+- **Open a file inside `with`**, so the handle closes itself; a bare `open()` left to the garbage collector is the
+  smell (125 of them).
+- **Catch the specific exception and fail loud**, as "Fail loudly" says above; a bare `except:` or an
+  `except ...: pass` that swallows the error is what to hunt (38 bare or passing excepts).
+- **Every import and name earns its keep.** git holds the history, so the file shows only what runs; the audit found
+  21 imports and variables sitting unused.
+- **Timezone-aware datetimes**, not a naive `datetime.now()` or `date.today()`, wherever a value is stored or compared.
+- **New code uses f-strings.** The file is mid-migration — 677 `%`-formats beside 712 f-strings — so convert a `%`
+  line to an f-string while you are already editing it, and leave the rest for its own turn.
+
+Type hints are optional and nearly absent (1% of functions): add a signature where a shared helper's inputs are not
+obvious. `scripts/py_style.py` checks the measurable half of the above — line ≤ 120, a module docstring, a specific
+and loud except, `open` under `with`, live imports, clear names — and leaves the density alone, which is the point.
+It is stdlib only, honours `# noqa`, exits 1 on findings, and makes the table's "one formatter and one naming style per
+language" row a check a program can fail:
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/py_style.py FILE_OR_DIR [--max-line N]
+```
+
+Run it by hand on a file or a tree; it is kept out of CI, because the codebase it describes still trips it (713 long
+lines, 131 bare opens on the 97-file audit) — a backlog to work down, not a build to break. `py_style_test.py` pins
+each rule.
+
+## Plain code, no scaffolding
+
+What reads as embarrassing in coauthored code is rarely a logic bug — tests and review take those — it is slop: the
+fingerprint of code written fast and left unread, which a reader clocks in two seconds. A pass to clear it comes before
+anyone else sees the diff.
+
+- **A comment earns its line or goes.** It says why, never what the code already says (`i += 1  # increment i` is
+  noise); a docstring states the job rather than retyping the signature.
+- **One abstraction per real need.** A function, class or layer exists because a second call site wants it or a boundary
+  is real, not because a pattern felt tidy; a factory for one caller is scaffolding (grug-brain holds the line).
+- **Names carry the thing they hold**, so `result`, `data`, `temp`, `foo` and `x2` give way to what they are.
+- **The code that ships is the code that runs.** A `breakpoint()`, a `pdb` import, a stray `debugger;`, a commented-out
+  block or a `TODO` with no issue behind it comes out first; git keeps whatever you cut.
+
+`scripts/slop_check.py` gates the part a program can judge — debug leftovers across Python, JS and shell, and with
+`--todo` a TODO that names no issue — while `print()` and the output glyphs stay. The rest is a reviewer lens, a
+fourth question beside review-by-three's schools: would a careful engineer have written this line, or an autocomplete?
+`slop_check_test.py` pins each rule.
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
+```
+
 ## Refactors that keep behaviour
 
 - **Pin the behaviour first**: a golden output, a hash of the rendered file or a test on fixed random inputs, run
@@ -179,4 +248,8 @@ organized, logical flow, minimal redundancy, one thing at a time"; the design-ru
 Pages pictures rule. 2026-10-25, on an art project's code folder: "repo should be organized, avoid redundant code".
 2026-10-26: "skills: clean code, refactors, code organization"; renamed from code-organization the same day; cases
 from the lessons inbox. 2026-11-21: review by three, `review3.py` and the `review-3` workflow; 2026-11-22:
-the `review-3` commit status, the hook, near-twin merging and built pages left out.
+the `review-3` commit status, the hook, near-twin merging and built pages left out. 2026-12-01: "make sure PEP is in
+skills ... python best practice"; the Python section, from an audit of 97 `.py` files (22k lines) — 120 not 79, the
+density and the hand-formatting kept, black and stock pycodestyle off, and the real smells named as what to catch.
+2026-12-01: "biggest additions ... to prevent embarrassing code"; the Plain code section and `slop_check.py` — debug
+leftovers a gate, the rest a review lens.

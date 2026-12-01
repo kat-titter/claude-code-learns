@@ -24,6 +24,10 @@ one() {
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
+    python3 skills/code-practice/scripts/py_style_test.py >/dev/null
+    python3 skills/code-practice/scripts/slop_check_test.py >/dev/null
+    python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
+    python3 skills/code-practice/scripts/slop_check.py skills tests assets >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
     A=skills/code-practice/scripts/code_audit.py
     r=$(mktemp -d); git init -q "$r"
@@ -99,7 +103,8 @@ one() {
     done ;;
   privacy)  # no email, home path or private word in a tracked file (the words live outside the repo: tests/privacy.py)
     python3 tests/privacy.py --test
-    python3 tests/privacy.py ;;
+    python3 tests/privacy.py
+    python3 skills/github-practice/scripts/secret-scan.py . >/dev/null ;;
   formatting)  # nothing public wraps where wrapping breaks a column layout
     python3 tests/formatting.py --test
     python3 tests/formatting.py ;;
