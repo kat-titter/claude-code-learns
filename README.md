@@ -92,7 +92,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 The dry run prints every change first and writes nothing. The real run adds two skills (`capture-lesson` and
 `prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and five hooks in
 `settings.json`. It backs up each file before touching it, and re-running is safe. Then start a new session so
-everything loads. Add `--examples` if you want all 34 example skills too.
+everything loads. Add `--examples` if you want all 35 example skills too.
 
 Two scheduled tasks finish the loop, and both are optional. Paste `skills/capture-lesson/weekly-watch.md` into a
 weekly task for the tidy-up pass. Paste `daily-nudge.md`, from the same folder, into a daily one for a nudge about
@@ -172,15 +172,15 @@ example skill [`workflow-design`](skills/workflow-design/SKILL.md) holds them, w
 ## What's in the box
 
 Two skills run the loop: [`capture-lesson`](skills/capture-lesson/SKILL.md) writes lessons down, and
-[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 34 are
+[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 35 are
 examples — each one a month or so of real corrections boiled down to guidelines with their reasons. Take the ones you
-like. [`coding-skills.md`](coding-skills.md) describes all 36 in a line each.
+like. [`coding-skills.md`](coding-skills.md) describes all 37 in a line each.
 
 | group | skills |
 |---|---|
 | **how work runs** | [work-practice](skills/work-practice/SKILL.md), [judgement-calls](skills/judgement-calls/SKILL.md), [sanity](skills/sanity/SKILL.md), [metacognition](skills/metacognition/SKILL.md), [token-budget](skills/token-budget/SKILL.md), [workflow-design](skills/workflow-design/SKILL.md) |
 | **code** | [grug-brain](skills/grug-brain/SKILL.md), [deep-modules](skills/deep-modules/SKILL.md), [code-practice](skills/code-practice/SKILL.md), [debug-practice](skills/debug-practice/SKILL.md), [github-practice](skills/github-practice/SKILL.md), [systems-practice](skills/systems-practice/SKILL.md), [macos-long-render](skills/macos-long-render/SKILL.md) |
-| **pages and apps** | [design-practice](skills/design-practice/SKILL.md), [app-design](skills/app-design/SKILL.md), [hci-principles](skills/hci-principles/SKILL.md), [html-docs](skills/html-docs/SKILL.md), [html-slide-deck](skills/html-slide-deck/SKILL.md), [pitch-deck-story](skills/pitch-deck-story/SKILL.md) |
+| **pages and apps** | [design-practice](skills/design-practice/SKILL.md), [deslop-design](skills/deslop-design/SKILL.md), [app-design](skills/app-design/SKILL.md), [hci-principles](skills/hci-principles/SKILL.md), [html-docs](skills/html-docs/SKILL.md), [html-slide-deck](skills/html-slide-deck/SKILL.md), [pitch-deck-story](skills/pitch-deck-story/SKILL.md) |
 | **figures** | [figure-design](skills/figure-design/SKILL.md), [science-figures](skills/science-figures/SKILL.md), [tufte-principles](skills/tufte-principles/SKILL.md), [interactive-figures](skills/interactive-figures/SKILL.md) |
 | **measuring** | [page-legibility-check](skills/page-legibility-check/SKILL.md), [verify-animated-page](skills/verify-animated-page/SKILL.md) |
 | **writing and science** | [storytelling](skills/storytelling/SKILL.md), [prose-voice](skills/prose-voice/SKILL.md), [humanize-science-writing](skills/humanize-science-writing/SKILL.md), [field-vocabulary](skills/field-vocabulary/SKILL.md), [citations](skills/citations/SKILL.md), [controlled-comparisons](skills/controlled-comparisons/SKILL.md), [moa-explainer](skills/moa-explainer/SKILL.md), [viral-tweet](skills/viral-tweet/SKILL.md) |
@@ -238,7 +238,7 @@ skills/prompt-practice/  turns a terse or dictated request into a brief
 skills/workflow-design/  loops inside a graph, with a working template
 skills/code-practice/    clean code, a tidy repo, review by three
 skills/judgement-calls/  what to do when two lessons disagree
-skills/*/                34 example skills, installed with --examples
+skills/*/                35 example skills, installed with --examples
 templates/, *.example*   starting points the installer copies
 coding-skills.md         every skill, one line each
 index.html               the explainer page: the design and the research
