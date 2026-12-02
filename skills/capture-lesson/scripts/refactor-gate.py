@@ -74,6 +74,8 @@ def main():
         before, _ = audit(old_tree, a.skill, personal)
     finally:
         shutil.rmtree(old_tree, ignore_errors=True)
+    if a.clears and not any(flag_key(a.clears) in k for k in before):     # a typo, or advice, which is never gated
+        sys.exit(f'gate: FAIL, --clears "{a.clears}" matches no flag of {a.skill} at {a.baseline} (advice is not gated)')
     after, report = audit(SKILLS, a.skill, personal)
     cleared = sorted(set(before) - set(after))
     worse = sorted(k for k in after if k not in before or after[k] > before[k])
