@@ -13,7 +13,8 @@ index, inbox size and harness-noise lines.
 Literalness (capture-lesson 2): per skill, the bullets, the share carrying a dated case, words per bullet, the share of
 bullet words inside quotes, and how many principles the skill opens with. Cases written as their own rules show as long,
 quote-heavy bullets and no principles. A big skill with no principles gets an advisory note in its own block, which the
-weekly watch reads; --strict does not count it. Every principle cited as "(P3)" or "design-practice P3" must exist.
+weekly watch reads; --strict does not count it. So is a citation of a principle its skill lacks ("(P3)" for the
+skill's own, "design-practice P3" for another's).
 --json prints the same verdict as one JSON object (per-skill flags and advice, library sections, inbox) for programs.
 Advisory: prints a report and exits 0; exits 1 only when there is nothing to audit. --strict also exits 1 when anything
 is flagged, so a program can gate on it; --only SKILL reports that skill alone, with the collisions and repeats it is in
@@ -37,8 +38,9 @@ TABLE_MIN_BULLETS = 15      # the literalness table lists skills with at least t
 BIG_SKILL_LINES = 200       # a skill past this many lines (capture-lesson 6) ...
 BIG_SKILL_BULLETS = 15      # ... and this many bullets should open with principles (capture-lesson 2)
 # A citation (capture-lesson 2): "(P3)" is the skill's own; "design-practice P3" names another; numbers chained right
-# after it ("design-practice P2 and P5", "P2, P5", "P1 to P7") share that name.
-PREF = re.compile(r'(?:([\w-]+)\s+)?\b(P[1-9](?:(?:,\s*|\s+(?:and|or|to)\s+)P[1-9])*)\b')
+# after it by and, or, to ("design-practice P2 and P5", "P1 to P7") share that name. A comma ends the run: "P7
+# design-practice P5, P9 the loop" maps one skill's principles to another's, so its P9 is the citing skill's own.
+PREF = re.compile(r'(?:([\w-]+)\s+)?\b(P[1-9](?:\s+(?:and|or|to)\s+P[1-9])*)\b')
 Lit = namedtuple('Lit', 'lines bullets dated_share words_per_bullet quoted_share principles')
 COMMON = set('when with that this from have your they them what where which while into each only also than then more '
              'over under about after before same other like just make made used using does done keep show their there '
@@ -73,15 +75,20 @@ def bullets_of(prov):
     return out
 
 
+def principles_of(body):
+    """How many principles a skill body opens with: the items of its ## Principles section."""
+    m = re.search(r'^## Principles\b.*?(?=^## |\Z)', body, re.M | re.S)
+    return len(re.findall(r'^(?:\d+\.|[-*]) ', m.group(0), re.M)) if m else 0
+
+
 def literalness(nlines, prov):
     """One skill's Lit row, from its body cut at Provenance (the Principles section comes before it)."""
     bs = bullets_of(prov)
     words = [len(b.split()) for b in bs]
     quoted = sum(len(q.split()) for b in bs for q in QUOTE.findall(b))
-    m = re.search(r'^## Principles\b.*?(?=^## |\Z)', prov, re.M | re.S)
-    princ = len(re.findall(r'^(?:\d+\.|[-*]) ', m.group(0), re.M)) if m else 0
     n = len(bs) or 1
-    return Lit(nlines, len(bs), sum(bool(DATE.search(b)) for b in bs) / n, sum(words) / n, quoted / (sum(words) or 1), princ)
+    return Lit(nlines, len(bs), sum(bool(DATE.search(b)) for b in bs) / n, sum(words) / n, quoted / (sum(words) or 1),
+               principles_of(prov))
 
 
 def literal_note(r):
@@ -107,22 +114,21 @@ def print_literalness(lit, shown):
               f'{r.principles or "-":>10}{flag}')
 
 
-def section(report, head, rows, hint, shown_items=None):
-    """Print one library-wide section (head, hint, its first ten rows) and record every row for --json when it has
-    any. Each row is (key, n, text): the key names the finding whatever its numbers, n is its size."""
-    print(f'\n{head}' + (f' ({hint})' if rows else ''))
-    for x in (shown_items or [t for _, _, t in rows])[:10]: print(f'  - {x}')
-    if rows: report['library'].append({'head': head, 'items': [{'key': k, 'n': n, 'text': t} for k, n, t in rows]})
-    return len(rows)
+def section(report, head, items, hint):
+    """Print one library-wide section (head, hint, its first ten items) and record every item for --json."""
+    print(f'\n{head}' + (f' ({hint})' if items else ''))
+    for x in items[:10]: print(f'  - {x}')
+    if items: report['library'].append({'head': head, 'items': items})
+    return len(items)
 
 
-def bad_principle_refs(bodies, lit):
-    """Each "(Pn)" past its own skill's principle count, and each "<skill> Pn" past that skill's: (citer, target, Pn)."""
+def bad_principle_refs(name, prov, princ):
+    """Advice for each citation in one skill of a principle its target lacks: "(Pn)" its own, "<skill> Pn" another's."""
     bad = []
-    for name, prov in bodies.items():
-        for word, run in PREF.findall(QUOTE.sub('', re.sub(r'`[^`\n]*`', '', prov))):   # a quoted example cites nothing
-            target = word if word in lit else name          # a skill's name just before the run cites that skill
-            bad += [(name, target, f'P{n}') for n in re.findall(r'P([1-9])', run) if int(n) > lit[target].principles]
+    for word, run in PREF.findall(QUOTE.sub('', re.sub(r'`[^`\n]*`', '', prov))):   # a quoted example cites nothing
+        target = word if word in princ else name            # a skill's name just before the run cites that skill
+        bad += [f'cites {"" if target == name else target + " "}P{n}: no such principle'
+                for n in re.findall(r'P([1-9])', run) if int(n) > princ[target]]
     return sorted(set(bad))
 
 
@@ -170,6 +176,8 @@ def main():
     print()
 
     bodies, triggers, lit, flags = {}, {}, {}, 0
+    princ = {os.path.basename(os.path.dirname(p)): principles_of(open(p, encoding='utf-8', errors='replace').read())
+             for p in skills}                       # every skill's count first, so a citation can be checked in its loop
     for p in skills:
         d = os.path.dirname(p); name = os.path.basename(d)
         text = open(p, encoding='utf-8', errors='replace').read()
@@ -208,10 +216,11 @@ def main():
         personal_layer = name == personal or name.startswith(prefix)    # a taste file, not a how-to: no Gotchas needed
         if not personal_layer and not any(re.match(r'##\s+Gotchas\b', l) for l in lines[:40]): notes.append('no "## Gotchas" in the first 40 lines of the body')
         lit[name] = literalness(len(lines), prov)
-        advice = [x for x in [literal_note(lit[name])] if x]      # advisory: --strict does not count it
+        advice = [x for x in [literal_note(lit[name])] if x] + bad_principle_refs(name, prov, princ)   # --strict skips
         if shown(name):
             print(f'{name}: ' + ('ok' if not notes + advice else ''))
-            for n in notes + advice: print(f'  - {n}')
+            for n in notes: print(f'  - {n}')
+            for n in advice: print(f'  - advice: {n}')
             flags += len(notes)
             if notes or advice: report['skills'][name] = {'flags': notes, 'advice': advice}
         bodies[name] = prov
@@ -219,9 +228,6 @@ def main():
 
     # literalness: long, quote-heavy, dated bullets and no principles mean cases were filed as rules (capture-lesson 2)
     print_literalness(lit, shown)
-    refs = [(t, 1, t) for t in (f'{c}: {"" if g == c else g + " "}{p}'      # --only SKILL keeps refs made to it too
-            for c, g, p in bad_principle_refs(bodies, lit) if shown(c, g))]
-    flags += section(report, f'principle refs: {len(refs)} broken', refs, 'a rule cites a principle number that skill does not have')
 
     # collisions: two descriptions that share most of their words fire on the same prompts (merge, or give each its own use)
     names = sorted(triggers)
@@ -232,9 +238,8 @@ def main():
             if len(A) >= 5 and len(B) >= 5 and len(A & B) / len(A | B) > 0.5:
                 collide.append((len(A & B) / len(A | B), x, y))
     collide = sorted((c for c in collide if shown(c[1], c[2])), key=lambda t: (-t[0], t[1], t[2]))
-    flags += section(report, f'trigger collisions: {len(collide)}', [(f'{x} / {y}', round(jac * 100),
-                     f'{x} / {y} ({jac:.0%} of description words shared)') for jac, x, y in collide],
-                     'descriptions share most words: merge, or give each its own use')
+    flags += section(report, f'trigger collisions: {len(collide)}', [f'{x} / {y} ({jac:.0%} of description words shared)'
+                     for jac, x, y in collide], 'descriptions share most words: merge, or give each its own use')
 
     # repeats: the same guideline written in two skills (keep it in its owner, link from the other). Lines are compared
     # only when they share rare words (an inverted index), so the cost grows with the number of real candidates, not n^2.
@@ -261,11 +266,10 @@ def main():
             jac = len(A & B) / len(A | B)
             if jac >= 0.35 and shown(lines_[i][0], lines_[j][0]): repeats.append((jac, i, j))
     repeats.sort(key=lambda t: (-t[0], t[1], t[2]))
-    rows = [(f'{lines_[i][0]} / {lines_[j][0]}: {lines_[i][1][:60]}', round(jac * 100),
-             f'{lines_[i][0]} / {lines_[j][0]} ({jac:.0%} shared): "{lines_[i][1][:90]}"') for jac, i, j in repeats]
-    flags += section(report, f'repeats across skills: {len(repeats)}', rows,
-                     'same guideline in two places: keep one owner, link from the other',
-                     [r[2] + f'\n      > {lines_[j][1][:150]}' for r, (_, _, j) in zip(rows, repeats)] if a.lines else None)
+    flags += section(report, f'repeats across skills: {len(repeats)}',
+                     [f'{lines_[i][0]} / {lines_[j][0]} ({jac:.0%} shared): "{lines_[i][1][:90]}"' +
+                      (f'\n      > {lines_[j][1][:150]}' if a.lines else '') for jac, i, j in repeats],
+                     'same guideline in two places: keep one owner, link from the other')
     if a.only:
         pass                                        # the inbox belongs to no one skill
     elif os.path.exists(a.inbox):

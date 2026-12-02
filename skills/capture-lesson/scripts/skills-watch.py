@@ -409,9 +409,9 @@ def health_section(audit_error, skill_notes, library, inbox_line):
     md = ['', '## Library health', '']
     if audit_error:
         md.append(f'- audit FAILED ({audit_error}): the library was not checked this run')
-    md += [f"- **{n}**: " + '; '.join(v['flags'] + v['advice']) for n, v in skill_notes.items()]
+    md += [f"- **{n}**: " + '; '.join(v['flags'] + [f'advice: {x}' for x in v['advice']]) for n, v in skill_notes.items()]
     for sec in library:
-        md += [f"- {sec['head']}"] + [f"  - {x['text']}" for x in sec['items'][:10]]
+        md += [f"- {sec['head']}"] + [f'  - {x}' for x in sec['items'][:10]]
     if inbox_line:
         md.append(f'- {inbox_line}')
     if not audit_error and not skill_notes and not library:
