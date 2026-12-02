@@ -119,7 +119,7 @@ two models, a top that plans and a floor for any work (families rank haiku < son
 | any turn | the floor or above (opus-5.5 on 2026-12-01) | you see a line, and the session says it first |
 | a subagent | `"haiku"` to search or read, `"sonnet"` for routine edits a check verifies, `"opus"` or the session's for judgement | one line, when a call names no model |
 
-Only a model stronger than the top moves the ladder: it becomes the top and the old top becomes the
+Only a model stronger than the top, once it has answered, moves the ladder: it becomes the top and the old top the
 floor with no edit; family names in a subagent call already follow each family's newest release. Each line shows
 once per session, so a choice made on purpose is named once. Edit `floor` in `~/.claude/.model-ladder.json` to pin it;
 `model-guard.py --report --days 7` prints the ladder, each day's sessions and replies below the floor, and the

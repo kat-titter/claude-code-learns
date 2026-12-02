@@ -2,15 +2,16 @@
 """Model ladder: the strongest model plans, the next one is the floor for any work, and fan-out goes smaller.
 
 The ladder is two models in <config>/.model-ladder.json: the top (plans) and the floor (any work). Families rank
-haiku < sonnet < opus < fable, then by version. Only a model stronger than the top moves it: the first time a hook
-sees one, it becomes the top and the old top becomes the floor, with no edit. An older model never moves either.
+haiku < sonnet < opus < fable, then by version. Only a model stronger than the top moves it, and only once it has
+answered a reply: it becomes the top and the old top becomes the floor, with no edit. An older model never moves
+either, and a mistyped model name never answers, so it cannot.
 
 Hook, on four events (reads the hook's JSON on stdin, never blocks, exits 0):
   SessionStart, UserPromptSubmit  below the floor: you see one line and the session says so first. Starting a
                                   session, or in plan mode, below the top: one softer line (fine if the top is out
                                   of tokens).
   PostModelSwitch                 the floor line for you the moment the picker drops below it; the next prompt
-                                  still tells the session.
+                                  tells the session, judged on the model switched to.
   PreToolUse (Agent|Task)         a subagent with no model named inherits the session's: once per session, a line
                                   asking for the smallest model its check allows.
 Each line shows once per session, so a choice made on purpose is named once, not nagged.
@@ -62,8 +63,11 @@ def load_ladder(path):
             ladder = json.load(f)
     except (OSError, ValueError):
         ladder = {}
-    families = ladder.get('families') or list(FAMILIES)
-    out, notes = {'families': families}, []
+    ladder = ladder if isinstance(ladder, dict) else {}
+    families = ladder.get('families')
+    if not (isinstance(families, list) and families and all(isinstance(f, str) for f in families)):
+        families = list(FAMILIES)
+    out, notes = {'families': families, 'moved': ladder.get('moved')}, []
     for tier in ('top', 'floor'):
         text = str(ladder.get(tier) or SEED[tier])
         model = parse(text)
@@ -81,7 +85,8 @@ def learn(model, ladder, path):
     if rank(model, ladder['families']) <= rank(ladder['top'], ladder['families']):
         return
     ladder['floor'], ladder['top'] = ladder['top'], model
-    save({k: ladder[k] for k in ('families', 'top', 'floor')}, path)
+    ladder['moved'] = datetime.date.today().isoformat()
+    save({k: ladder[k] for k in ('families', 'top', 'floor', 'moved')}, path)
 
 
 def save(obj, path):
@@ -120,18 +125,34 @@ def last_reply_model(path, tail_bytes=1_000_000):
     return None
 
 
-def first_time(session, tag, path):
-    """True the first time a session meets this tag, and records it; False after."""
+def load_state(path):
     try:
         with open(path) as f:
             state = json.load(f)
     except (OSError, ValueError):
         state = {}
-    tags = state.pop(session, [])
-    new = tag not in tags
-    state[session] = tags + [tag] if new else tags   # re-inserted last, so the oldest sessions trim first
+    return state if isinstance(state, dict) else {}
+
+
+def remember(session, path, tag=None, switched=None, take_switch=False):
+    """Records what one session has been told. Returns (first time this tag, the model a picker switch chose, if
+    take_switch and one is waiting; it is used once). The newest 300 sessions are kept."""
+    state = load_state(path)
+    rec = state.pop(session, None)
+    rec = rec if isinstance(rec, dict) else {'tags': rec if isinstance(rec, list) else []}
+    new = bool(tag) and tag not in rec['tags']
+    if new:
+        rec['tags'].append(tag)
+    if switched:
+        rec['switched'] = switched
+    waiting = rec.pop('switched', None) if take_switch else None
+    state[session] = rec
     save(dict(list(state.items())[-300:]), path)
-    return new
+    return new, waiting
+
+
+def first_time(session, tag, path):
+    return remember(session, path, tag=tag)[0]
 
 
 def reply(name, user, context):
@@ -155,21 +176,28 @@ def check(event, state=STATE, ladder_path=LADDER):
         return reply(name, '', 'Fan-out: this subagent names no model, so it inherits the session\'s. Name the '
                      'smallest one its check allows: "haiku" to search or read, "sonnet" for routine edits a check '
                      'verifies, "opus" or the session\'s model for judgement. Family names follow the newest release.')
-    model = parse(event.get('to_model') if name == 'PostModelSwitch' else event.get('model'))
-    if not model:
-        model = last_reply_model(event.get('transcript_path'))
+    answered = last_reply_model(event.get('transcript_path'))   # only a model that answered moves the ladder
+    if name == 'PostModelSwitch':
+        model = parse(event.get('to_model'))
+        remember(session, state, switched=model)
+    else:
+        model = parse(event.get('model')) or remember(session, state, take_switch=True)[1] or answered
     ladder = load_ladder(ladder_path)
     fam = ladder['families']
+    if answered and rank(answered, fam):
+        learn(answered, ladder, ladder_path)
     if not model or not rank(model, fam):
         return None
-    learn(model, ladder, ladder_path)
     top, floor, note = ladder['top'], ladder['floor'], ladder['note']
     if rank(model, fam) < rank(floor, fam):
-        tag = ('switch:' if name == 'PostModelSwitch' else 'floor:') + model
-        if not first_time(session, tag, state):
+        if name == 'PostModelSwitch':
+            return reply(name, f'Model floor: switched to {model}, below {floor}{note}.', '') \
+                if first_time(session, 'switch:' + model, state) else None
+        if not first_time(session, 'floor:' + model, state):
             return None
-        return reply(name, f'Model floor: this session runs {model}, below {floor}{note}. Switch in the model picker '
-                           f'(or /model) unless that is on purpose.',
+        told = 'switch:' + model in load_state(state).get(session, {}).get('tags', [])   # the switch already told you
+        return reply(name, '' if told else f'Model floor: this session runs {model}, below {floor}{note}. Switch in '
+                                           f'the model picker (or /model) unless that is on purpose.',
                      f'Model floor: this session is answering on {model}, below the floor ({floor}). Say so in the '
                      f'first line of your reply, in one sentence with how to switch (the model picker or /model), then '
                      f'carry on with the request.')
@@ -224,7 +252,8 @@ def report(days, root=CONFIG, ladder_path=LADDER):
             r['sessions_below'] += d['below'] > 0
             r['replies'] += d['replies']
             r['below'] += d['below']
-    print(f'ladder: top (planning) {top}, floor {floor}{note}; every day is judged against today\'s floor')
+    moved = f', moved up {ladder["moved"]}' if ladder.get('moved') else ''
+    print(f'ladder: top (planning) {top}, floor {floor}{note}{moved}; every day is judged against today\'s floor')
     print(f'{"day":<11} {"sessions":>8} {"below":>6} {"replies":>8} {"below":>6}  subagent replies by model')
     for day in sorted(set(main) | set(subs)):
         r = main.get(day, {'sessions': 0, 'sessions_below': 0, 'replies': 0, 'below': 0})
@@ -256,6 +285,8 @@ def selftest():
 
     start = {'hook_event_name': 'SessionStart', 'source': 'startup'}
     main_i = transcript('i', 'claude-opus-5-5')
+    switched = transcript('s', 'claude-opus-5-5')   # the last reply is still on the old model
+    check({'hook_event_name': 'PostModelSwitch', 'session_id': 's', 'to_model': 'claude-haiku-5-5'}, state, ladder)
     transcript('i2', 'claude-haiku-5-5', sub=True)   # a subagent's own file, beside session i
     cases = [  # (label, event, a word the reply must carry, or '' for quiet)
         ('start low', {**start, 'session_id': 'a', 'model': 'claude-opus-4-8'}, 'Model floor'),
@@ -275,7 +306,9 @@ def selftest():
         ('fan-out, no model named', {'hook_event_name': 'PreToolUse', 'session_id': 'l', 'tool_input': {'prompt': 'x'}}, 'haiku'),
         ('fan-out again: quiet', {'hook_event_name': 'PreToolUse', 'session_id': 'l', 'tool_input': {}}, ''),
         ('fan-out, model named', {'hook_event_name': 'PreToolUse', 'session_id': 'm', 'tool_input': {'model': 'haiku'}}, ''),
-        ('a new top arrives', {**start, 'session_id': 'n', 'model': 'claude-fable-6'}, ''),
+        ('switch, then a prompt before any new reply', {'session_id': 's', 'transcript_path': switched}, 'answering on haiku-5.5'),
+        ('a model named but never answered moves nothing', {**start, 'session_id': 't', 'model': 'claude-fable-9'}, ''),
+        ('a new top arrives once it answers', {'session_id': 'n', 'transcript_path': transcript('n', 'claude-fable-6')}, ''),
         ('the old top is the floor now', {'session_id': 'o', 'model': 'claude-opus-5-5'}, 'below fable-5.2'),
         ('an older model moves nothing', {'session_id': 'o2', 'model': 'claude-fable-5-1'}, 'below fable-5.2'),
         ('a switch, then the next prompt tells the session',
@@ -292,14 +325,22 @@ def selftest():
         json.dump({'top': 'fable-6', 'floor': 'opus-5'}, f)
     if not says({'session_id': 'r', 'model': 'claude-opus-5-5'}, ''):
         bad.append('a pinned floor holds')
+    out = check({'session_id': 's', 'transcript_path': switched}, state, ladder)
+    if out:
+        bad.append('a switch line is not repeated')
+    for junk in ('[]', '"x"', '{"families": "opus"}'):
+        with open(ladder, 'w') as f:
+            f.write(junk)
+        if not says({'session_id': 'u' + junk, 'model': 'claude-opus-4-8'}, 'below opus-5.5'):
+            bad.append('a hand-broken ladder file falls back to the seed: ' + junk)
     with open(ladder, 'w') as f:
         json.dump({'top': 'fable-6', 'floor': 'fable-5.2'}, f)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         report(1, t, ladder)
     rows = [line.split() for line in buf.getvalue().splitlines() if line[:2] == '20']
-    # transcripts a, a2, b, i, k on fable-6's ladder (floor fable-5.2): every one is below; i2 is a subagent
-    if not rows or rows[0][1:5] != ['5', '5', '5', '5'] or 'haiku-5.5' not in buf.getvalue():
+    # a, a2, b, i, k, s are below fable-5.2 (fable-6's floor), n is on the top; i2 is a subagent
+    if not rows or rows[0][1:5] != ['7', '6', '7', '6'] or 'haiku-5.5' not in buf.getvalue():
         bad.append('report rows: ' + buf.getvalue().replace('\n', ' | '))
     shutil.rmtree(t)
     print('ok' if not bad else 'FAIL: ' + '; '.join(bad))
@@ -307,6 +348,9 @@ def selftest():
 
 
 def main(argv):
+    if '--help' in argv or '-h' in argv:
+        print(__doc__)
+        return 0
     if '--test' in argv:
         return selftest()
     if '--report' in argv:
@@ -318,11 +362,14 @@ def main(argv):
             print('usage: model-guard.py --report [--days N], N at least 1')
             return 2
         return report(days)
-    try:
-        event = json.load(sys.stdin)
-    except ValueError:
+    if sys.stdin.isatty():
+        print(__doc__)
         return 0
-    out = check(event) if isinstance(event, dict) else None
+    try:   # a hook never fails the event it runs on
+        event = json.load(sys.stdin)
+        out = check(event) if isinstance(event, dict) else None
+    except Exception:
+        return 0
     if out:
         print(json.dumps(out))
     return 0
