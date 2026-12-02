@@ -44,6 +44,8 @@ hooks = s.setdefault('hooks', {})
 want = [('UserPromptSubmit', None, 'capture-lesson', 'feedback-nudge.py'),
         ('UserPromptSubmit', None, 'capture-lesson', 'skill-router.py'),
         ('UserPromptSubmit', None, 'prompt-practice', 'prompt-nudge.py'),
+        ('SessionStart', None, 'prompt-practice', 'model-guard.py'),
+        ('UserPromptSubmit', None, 'prompt-practice', 'model-guard.py'),
         ('Stop', None, 'capture-lesson', 'scan-corrections.py'),
         ('PreToolUse', 'Skill', 'capture-lesson', 'skill-usage-log.py'),
         ('UserPromptExpansion', None, 'capture-lesson', 'skill-usage-log.py')]
@@ -64,7 +66,7 @@ else:
         if f'{skill}/scripts/{script}' in json.dumps(hooks.get(event, [])):
             continue
         hook = {'type': 'command', 'command': f'python3 "{os.path.abspath(skills)}/{skill}/scripts/{script}"', 'timeout': 10}
-        if event not in ('UserPromptSubmit',):
+        if event not in ('UserPromptSubmit', 'SessionStart'):
             hook['async'] = True        # loggers: nothing to say back, so the reply never waits on them
         entry = {'hooks': [hook]}
         if matcher:
@@ -178,8 +180,8 @@ code-practice|Clean code and a repo a newcomer reads at a glance; code_audit.py.
 ROWS
 fi
 
-# 6. the hooks: feedback nudge, skill router and prompt nudge (each prompt), correction scan (after each reply),
-#    usage log (each skill use)
+# 6. the hooks: feedback nudge, skill router, prompt nudge and model floor (each prompt; the floor also at session
+#    start), correction scan (after each reply), usage log (each skill use)
 hooks add
 
 say ""

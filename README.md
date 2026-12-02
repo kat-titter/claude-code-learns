@@ -18,7 +18,7 @@ Later sessions read that file when a task calls for it. Once a week a tidy-up pa
 nothing needed, a bit like sleep sorting a day.
 
 None of it is new machinery. It runs on parts Claude Code already has: skills, hooks, memory and scheduled tasks. So
-what you install is some text files, a few scripts, and five small hooks that only add a line of context or write a
+what you install is some text files, a few scripts, and six small hooks that only add a line of context or write a
 log.
 
 **Install:** [one command](#install) &emsp; **Undo:** [one command](#undo) &emsp;
@@ -90,7 +90,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 ```
 
 The dry run prints every change first and writes nothing. The real run adds two skills (`capture-lesson` and
-`prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and five hooks in
+`prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and six hooks in
 `settings.json`. It backs up each file before touching it, and re-running is safe. Then start a new session so
 everything loads. Add `--examples` if you want all 35 example skills too.
 
@@ -168,6 +168,14 @@ example skill [`workflow-design`](skills/workflow-design/SKILL.md) holds them, w
 [`check-repair.js`](skills/workflow-design/references/check-repair.js) as a working template. (After Hoodie's
 [Loops & Graphs](https://x.com/HoodieFade_/status/2117959235690524883), 2026-11-04; the
 [explainer page](https://kat-titter.github.io/claude-code-learns/) draws it.)
+
+## The model floor
+
+A good brief still gets a weak answer from the wrong model. The app's model picker can remember an older model
+without a word, and on one machine it did: in a day, 18 of 23 sessions and 82% of the replies ran on an older model
+before anyone noticed. So one hook holds a floor, Opus 5.5 by default. Below it, you see one line and Claude says so
+first thing, once per session. `model-guard.py --report` counts each day's slips, so none goes unseen.
+How it works: [`prompt-practice` §5](skills/prompt-practice/SKILL.md#5-automation).
 
 ## What's in the box
 
