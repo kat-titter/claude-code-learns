@@ -20,7 +20,7 @@ Report: model-guard.py --report [--days N] prints the ladder, then per day the s
 and the subagent replies per model, so a slip, or a fan-out left on the top model, shows even when nobody saw it.
 
 To pin a floor, edit "floor" in <config>/.model-ladder.json; it holds until a stronger top arrives. A family
-Anthropic adds goes into "families" there; until then its models are listed in the report, never judged.
+Anthropic adds needs one word in FAMILIES below; until then its models are listed in the report, never judged.
 
 Why: a model picker remembered an older model without a word; the day this was written, 18 of 23 sessions and 82% of
 replies ran below the floor before anyone noticed (the README's model ladder section).
@@ -64,11 +64,7 @@ def load_ladder(path):
     except (OSError, ValueError):
         ladder = {}
     ladder = ladder if isinstance(ladder, dict) else {}
-    families = ladder.get('families')
-    if not (isinstance(families, list) and all(isinstance(f, str) for f in families)):
-        families = []
-    if not all(f in families for f in FAMILIES):   # a list that drops a known family keeps its additions on top
-        families = list(FAMILIES) + [f for f in families if f not in FAMILIES]
+    families = list(FAMILIES)   # in code only, so a name typed into the file cannot rank itself strongest
     out, notes = {'families': families, 'moved': ladder.get('moved')}, []
     for tier in ('top', 'floor'):
         text = str(ladder.get(tier) or SEED[tier])
@@ -88,7 +84,7 @@ def learn(model, ladder, path):
         return
     ladder['floor'], ladder['top'] = ladder['top'], model
     ladder['moved'] = datetime.date.today().isoformat()
-    save({k: ladder[k] for k in ('families', 'top', 'floor', 'moved')}, path)
+    save({k: ladder[k] for k in ('top', 'floor', 'moved')}, path)
 
 
 def save(obj, path):
@@ -136,15 +132,24 @@ def load_state(path):
     return state if isinstance(state, dict) else {}
 
 
-def first_time(session, tag, path):
-    """True the first time a session meets this tag, and records it; False after. The newest 300 sessions are kept."""
+def update_session(session, path, tag=None, model=None):
+    """Records a tag and the model a session says it runs. Returns (the tag is new, the model last recorded).
+    The newest 300 sessions are kept."""
     state = load_state(path)
-    tags = state.pop(session, None)
-    tags = tags if isinstance(tags, list) else []
-    new = tag not in tags
-    state[session] = tags + [tag] if new else tags   # re-inserted last, so the oldest sessions trim first
+    rec = state.pop(session, None)
+    rec = {'tags': rec} if isinstance(rec, list) else rec if isinstance(rec, dict) else {}
+    tags = rec.get('tags') if isinstance(rec.get('tags'), list) else []
+    new = bool(tag) and tag not in tags
+    rec['tags'] = tags + [tag] if new else tags
+    if model:
+        rec['model'] = model
+    state[session] = rec   # re-inserted last, so the oldest sessions trim first
     save(dict(list(state.items())[-300:]), path)
-    return new
+    return new, rec.get('model')
+
+
+def first_time(session, tag, path):
+    return update_session(session, path, tag=tag)[0]
 
 
 def reply(name, user, context):
@@ -169,7 +174,9 @@ def check(event, state=STATE, ladder_path=LADDER):
                      'smallest one its check allows: "haiku" to search or read, "sonnet" for routine edits a check '
                      'verifies, "opus" or the session\'s model for judgement. Family names follow the newest release.')
     answered = last_reply_model(event.get('transcript_path'))   # only a model that answered moves the ladder
-    model = parse(event.get('to_model') if name == 'PostModelSwitch' else event.get('model')) or answered
+    named = parse(event.get('to_model') if name == 'PostModelSwitch' else event.get('model'))
+    # SessionStart and a switch name the model the session runs; a prompt reads it back, else the last reply
+    model = update_session(session, state, model=named)[1] or answered
     ladder = load_ladder(ladder_path)
     fam = ladder['families']
     if answered and rank(answered, fam):
@@ -275,7 +282,9 @@ def selftest():
     cases = [  # (label, event, a word the reply must carry, or '' for quiet)
         ('start low', {**start, 'session_id': 'a', 'model': 'claude-opus-4-8'}, 'Model floor'),
         ('same model, next prompt', {'session_id': 'a', 'transcript_path': transcript('a', 'claude-opus-4-8')}, ''),
-        ('switched to another low model', {'session_id': 'a', 'transcript_path': transcript('a2', 'claude-sonnet-5-5')}, 'below opus-5.5'),
+        ('switched to another low model', {'hook_event_name': 'PostModelSwitch', 'session_id': 'a', 'to_model': 'claude-sonnet-5-5'}, 'below opus-5.5'),
+        ('resumed on the floor, last reply older', {**start, 'source': 'resume', 'session_id': 'v', 'model': 'claude-opus-5-5'}, ''),
+        ('its first prompt judges the model it runs', {'session_id': 'v', 'transcript_path': transcript('v', 'claude-opus-4-8')}, ''),
         ('on the floor, mid-session', {'session_id': 'b', 'transcript_path': transcript('b', 'claude-opus-5-5-20261001')}, ''),
         ('start on the floor: plan on the top', {**start, 'session_id': 'c', 'model': 'claude-opus-5-5'}, 'the top is fable-5.2'),
         ('start on the top', {**start, 'session_id': 'd', 'model': 'claude-fable-5-2'}, ''),
@@ -312,7 +321,7 @@ def selftest():
     out = check({'session_id': 's', 'transcript_path': switched}, state, ladder)
     if out:
         bad.append('a switch line is not repeated')
-    for junk in ('[]', '"x"', '{"families": "opus"}', '{"families": ["opus"]}'):
+    for junk in ('[]', '"x"', '{"top": 7}'):
         with open(ladder, 'w') as f:
             f.write(junk)
         if not says({'session_id': 'u' + junk, 'model': 'claude-opus-4-8'}, 'below opus-5.5'):
