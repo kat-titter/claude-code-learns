@@ -13,8 +13,7 @@ index, inbox size and harness-noise lines.
 Literalness (capture-lesson 2): per skill, the bullets, the share carrying a dated case, words per bullet, the share of
 bullet words inside quotes, and how many principles the skill opens with. Cases written as their own rules show as long,
 quote-heavy bullets and no principles. A big skill with no principles gets an advisory note in its own block, which the
-weekly watch reads; --strict does not count it. So is a citation of a principle its skill lacks ("(P3)" for the
-skill's own, "design-practice P3" for another's).
+weekly watch reads; --strict does not count it.
 --json prints the same verdict as one JSON object (per-skill flags and advice, library sections, inbox) for programs.
 Advisory: prints a report and exits 0; exits 1 only when there is nothing to audit. --strict also exits 1 when anything
 is flagged, so a program can gate on it; --only SKILL reports that skill alone, with the collisions and repeats it is in
@@ -37,10 +36,6 @@ QUOTE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
 TABLE_MIN_BULLETS = 15      # the literalness table lists skills with at least this many bullets
 BIG_SKILL_LINES = 200       # a skill past this many lines (capture-lesson 6) ...
 BIG_SKILL_BULLETS = 15      # ... and this many bullets should open with principles (capture-lesson 2)
-# A citation (capture-lesson 2): "(P3)" is the skill's own; "design-practice P3" names another; numbers chained right
-# after it by and, or, to ("design-practice P2 and P5", "P1 to P7") share that name. A comma ends the run: "P7
-# design-practice P5, P9 the loop" maps one skill's principles to another's, so its P9 is the citing skill's own.
-PREF = re.compile(r'(?:([\w-]+)\s+)?\b(P[1-9](?:\s+(?:and|or|to)\s+P[1-9])*)\b')
 Lit = namedtuple('Lit', 'lines bullets dated_share words_per_bullet quoted_share principles')
 COMMON = set('when with that this from have your they them what where which while into each only also than then more '
              'over under about after before same other like just make made used using does done keep show their there '
@@ -122,16 +117,6 @@ def section(report, head, items, hint):
     return len(items)
 
 
-def bad_principle_refs(name, prov, princ):
-    """Advice for each citation in one skill of a principle its target lacks: "(Pn)" its own, "<skill> Pn" another's."""
-    bad = []
-    for word, run in PREF.findall(QUOTE.sub('', re.sub(r'`[^`\n]*`', '', prov))):   # a quoted example cites nothing
-        target = word if word in princ else name            # a skill's name just before the run cites that skill
-        bad += [f'cites {"" if target == name else target + " "}P{n}: no such principle'
-                for n in re.findall(r'P([1-9])', run) if int(n) > princ[target]]
-    return sorted(set(bad))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('dirs', nargs='*', default=[SKILLS], help='skills folders to audit (default: %(default)s)')
@@ -146,6 +131,7 @@ def main():
     ap.add_argument('--json', action='store_true', help='print the verdict as one JSON object instead of the report')
     a = ap.parse_args()
     report = {'skills': {}, 'library': [], 'inbox': '', 'flags': 0}
+    real_stdout = sys.stdout
     if a.json: sys.stdout = io.StringIO()               # the text report is still built, then swapped for the JSON
 
     dirs = [os.path.expanduser(d) for d in a.dirs]
@@ -176,8 +162,6 @@ def main():
     print()
 
     bodies, triggers, lit, flags = {}, {}, {}, 0
-    princ = {os.path.basename(os.path.dirname(p)): principles_of(open(p, encoding='utf-8', errors='replace').read())
-             for p in skills}                       # every skill's count first, so a citation can be checked in its loop
     for p in skills:
         d = os.path.dirname(p); name = os.path.basename(d)
         text = open(p, encoding='utf-8', errors='replace').read()
@@ -216,7 +200,7 @@ def main():
         personal_layer = name == personal or name.startswith(prefix)    # a taste file, not a how-to: no Gotchas needed
         if not personal_layer and not any(re.match(r'##\s+Gotchas\b', l) for l in lines[:40]): notes.append('no "## Gotchas" in the first 40 lines of the body')
         lit[name] = literalness(len(lines), prov)
-        advice = [x for x in [literal_note(lit[name])] if x] + bad_principle_refs(name, prov, princ)   # --strict skips
+        advice = [x for x in [literal_note(lit[name])] if x]      # advisory: --strict and the refactor gate skip it
         if shown(name):
             print(f'{name}: ' + ('ok' if not notes + advice else ''))
             for n in notes: print(f'  - {n}')
@@ -280,7 +264,7 @@ def main():
         report['inbox'] = f'inbox: none at {a.inbox}'
     print(f"\n{report['inbox']}")
     if a.json:
-        sys.stdout = sys.__stdout__
+        sys.stdout = real_stdout
         print(json.dumps(dict(report, flags=flags), indent=1))
     if a.strict and flags:
         sys.exit(f'\nstrict: {flags} flag(s)' + (f' for {a.only}' if a.only else ''))
