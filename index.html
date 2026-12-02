@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>claude-code-learns</title>
 <meta name="description" content="Your taste, on tap: Claude draws the principle out of each correction, writes it as what to do at the level where it holds, and loads it when the work calls for it.">
-<!--icon--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%23000000'/%3E%3Cpath%20d='M8.00%200.00L12.20%207.60A4.8%204.8%200%201%201%203.80%207.60Z'%20fill='%23ff4d94'/%3E%3C/svg%3E"><!--/icon-->
+<!--icon--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%23000000'/%3E%3Cpath%20d='M8.00%20-0.72L12.25%207.37A4.80%204.80%200%201%201%203.75%207.37Z'%20fill='%23d97757'/%3E%3C/svg%3E"><!--/icon-->
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="claude-code-learns">
@@ -20,13 +20,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#ffffff; --panel:#f3f5f4; --line:#e3e7e5; --ink:#0c0f0e; --dim:#5d6662; --acc-text:#c4105f; --bar:#c3c9c6; --keep:#e0156f; --code:#00a876;
+  --bg:#ffffff; --panel:#f3f5f4; --line:#e3e7e5; --ink:#0c0f0e; --dim:#5d6662; --acc-text:#a8492a; --bar:#c3c9c6; --keep:#d97757; --code:#1a7f37;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:Archivo,"Helvetica Neue",Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#ff6fa8; --bar:#3a4240; --keep:#ff4d94; --code:#4ef0b0; color-scheme:dark }}
-:root[data-theme="dark"]{ --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#ff6fa8; --bar:#3a4240; --keep:#ff4d94; --code:#4ef0b0; color-scheme:dark }
+  --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#e8875f; --bar:#3a4240; --keep:#d97757; --code:#3fb950; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#e8875f; --bar:#3a4240; --keep:#d97757; --code:#3fb950; color-scheme:dark }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
@@ -79,7 +79,7 @@ footer a{color:var(--dim)}
 <div class="top"><a href="https://github.com/kat-titter/claude-code-learns">github.com/kat-titter/claude-code-learns</a><span>updated Dec 2026</span></div>
 
 <div class="hero"><h1>Your taste,<br><b>on tap.</b></h1>
-<!--mark--><svg viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Twelve corrections tracked into one principle, a drop in a bounding box"><defs><radialGradient id="hero-glow"><stop offset="0" stop-color="var(--keep)" stop-opacity="0.3"/><stop offset="1" stop-color="var(--keep)" stop-opacity="0"/></radialGradient></defs><path d="M31.8 18.9L166.0 75.0M55.9 54.3L166.0 75.0M16.3 89.6L166.0 75.0M80.0 118.9L166.0 75.0M43.8 136.0L166.0 75.0M92.0 14.0L166.0 75.0M6.0 128.7L166.0 75.0M86.8 136.0L166.0 75.0M67.9 81.1L166.0 75.0M19.8 46.9L166.0 75.0M90.3 100.6L166.0 75.0M74.8 36.0L166.0 75.0" stroke="var(--keep)" stroke-width=".8" opacity=".3"/><circle cx="31.8" cy="18.9" r="2.0" fill="var(--keep)"/><circle cx="55.9" cy="54.3" r="2.0" fill="var(--keep)"/><circle cx="16.3" cy="89.6" r="2.0" fill="var(--keep)"/><circle cx="80.0" cy="118.9" r="2.0" fill="var(--keep)"/><circle cx="43.8" cy="136.0" r="2.0" fill="var(--keep)"/><circle cx="92.0" cy="14.0" r="2.0" fill="var(--keep)"/><circle cx="6.0" cy="128.7" r="2.0" fill="var(--keep)"/><circle cx="86.8" cy="136.0" r="2.0" fill="var(--keep)"/><circle cx="67.9" cy="81.1" r="2.0" fill="var(--keep)"/><circle cx="19.8" cy="46.9" r="2.0" fill="var(--keep)"/><circle cx="90.3" cy="100.6" r="2.0" fill="var(--keep)"/><circle cx="74.8" cy="36.0" r="2.0" fill="var(--keep)"/><circle cx="166.0" cy="82.2" r="46.7" fill="url(#hero-glow)"/><path d="M166.00 43.54L181.91 73.83A17.976 17.976 0 1 1 150.09 73.83Z" fill="var(--keep)"/><path d="M124 26V18H132M200 18H208V26M208 124V132H200M132 132H124V124" stroke="var(--code)" stroke-width="1.6" fill="none"/></svg><!--/mark--></div>
+<!--mark--><svg viewBox="0 0 220 120" width="220" height="120" role="img" aria-label="Corrections, one green square each, fewer every week, distilled into one orange drop"><path d="M0.0 114.0H216.0" stroke="var(--bar)" stroke-width="1.2"/><rect x="51.8" y="92.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="51.8" y="70.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="51.8" y="48.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="51.8" y="26.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="73.8" y="92.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="73.8" y="70.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="73.8" y="48.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="95.8" y="92.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="95.8" y="70.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="117.8" y="92.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="117.8" y="70.0" width="17" height="17" rx="2.4" fill="var(--code)"/><rect x="139.8" y="92.0" width="17" height="17" rx="2.4" fill="var(--code)"/><path d="M193.90 39.39L213.46 76.62A22.10 22.10 0 1 1 174.34 76.62Z" fill="var(--keep)"/></svg><!--/mark--></div>
 <p class="lede">Your judgement comes out one correction at a time. Claude finds the principle behind each one, lifts it
 to the level where it holds, and writes it as what to do, in a skill that loads when the work calls for it. Many
 corrections go in; a few clear principles come out. It runs on what Claude Code already has: skills, hooks, memory
