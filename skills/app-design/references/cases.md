@@ -16,7 +16,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   workspace". 2026-10-27, on the about page: "dont merge with studio, but use same style and concepts as studio,
   connect concepts and design principles".
 
-## P2. The control invites the action; no sentence explains it
+## P2. The control invites the action by its look alone
 
 - **Whatever responds looks like it does** (§2). a DJ tool, 2026-10-26: "where to click to tunnel into transition?
   elements should be easily discoverable"; a quiet text line between rows was not found. 2026-10-27: "interactivity
@@ -73,7 +73,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   symbol and brief text descriptors".
 - **Label column in ch** (§3). A 4.6em column let "conversation" run into its bar; 12 characters became 12.5ch.
 
-## P6. The system answers at once and never goes quiet
+## P6. The system answers at once and keeps answering
 
 - **Anything that waits shows it is alive** (§4, Gotchas). a DJ tool, 2026-10-27: 4 to 7 s of empty skeletons; "spinning
   circles of doom with no progress indicator then failed"; "cards appear, grayed out, show load progress".
