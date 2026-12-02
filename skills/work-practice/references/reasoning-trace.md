@@ -11,7 +11,7 @@ is work-practice §4's call; this file holds the lines.
 |---|---|---|
 | `ASSUME` | something the answer takes as given and did not check, one per line | `asked` or `guessed` |
 | `FACT` | a fact the answer uses | `measured`, `sourced` or `from memory` (§1's tags) |
-| `IF ... THEN` | the rule that turns facts into the answer | |
+| `IF ... THEN` | the rule that turns facts into the answer | `inferred` (§4's report tag) |
 | `CASE` | one real instance run through the rule, with its numbers | `computed` |
 | `DEVIL` | the opposite conclusion argued as its best defender would, and whether it wins, ties or loses | |
 | `SO` | the conclusion | how sure, as a report: `~85%` |
@@ -23,8 +23,8 @@ is work-practice §4's call; this file holds the lines.
 - **No `CASE`, no `SO`.** A conclusion that was never run on an instance is a guess dressed as a result.
 - **An `ASSUME` that would flip the `SO` goes to `WEAK` too**, or becomes a question for the person when it is
   theirs to answer.
-- **`DEVIL` decides, the percentage reports.** It wins: the `SO` changes. It ties: `WEAK` names what would settle it.
-  It loses: one clause says why. The `~85%` says how sure the answer is and gates nothing.
+- **`DEVIL` follows §4's devil's advocate rule**, which holds what a win, a tie and a loss do; on the page, a tie's
+  settler goes in `WEAK` and a loss gets one clause in the `DEVIL` line.
 - **Ten lines at most.** A longer trace is two questions; split it.
 - **Numbers in a `CASE` are computed**, by running them where they matter, never rounded toward the point.
 
