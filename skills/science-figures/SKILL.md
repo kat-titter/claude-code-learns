@@ -25,8 +25,8 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 8. **The figure claims what a specialist would accept.** The mechanism, not a verdict; names drawn, definitions below.
 9. **The field's published conventions.** Its layouts, its glyphs for DNA and membranes, Nature and Cell style.
 
-Where they come from, linked rather than copied: P4 applies design-practice P2 (one thing, one form) and P5
-(nearness) to molecules, P5 is design-practice P2 for compounds, P3 is design-practice P7 (the real thing), P8 echoes
+Where they come from, linked rather than copied: P4 applies design-practice P2 (one thing, one form) and
+design-practice P5 (nearness) to molecules, P5 is design-practice P2 for compounds, P3 is design-practice P7 (the real thing), P8 echoes
 Tufte's "compared to what?" (tufte-principles §1). Owned elsewhere: axes and keys (figure-design), fair comparisons
 and scale bars (controlled-comparisons), every number's source (citations), the person's palette (their style skill).
 

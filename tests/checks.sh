@@ -55,14 +55,14 @@ one() {
       done
     done
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
-  audit)    # the skill library passes its own audit with no flag at all; seeded refs to principles a skill lacks,
-            # its own or another's (a one-word name too), are the only two flags on a seeded pair
+  audit)    # the skill library passes its own audit with no flag at all; on a seeded pair the only flags are refs
+            # to principles a skill lacks (its own, a one-word peer's, a chained run); the refactor gate skips advice
     python3 "$S/audit-skills.py" --strict skills
     r=$(mktemp -d); mkdir "$r/seeded" "$r/other"
     d="is seeded for the audit's own check; its rubric counts characters"
     printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
       seeded "Citing skill $d, cites three numbered principles from itself and a peer, two missing" '## Gotchas
-- **one** (P3): x; **two** (other P5): y; **three** (other P2): z.' > "$r/seeded/SKILL.md"
+- **one** (P3): x; **two** (other P5): y; **three** (other P2 and P4): z.' > "$r/seeded/SKILL.md"
     printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
       other "Peer under citation, holding exactly two lines at its top so that a reference past them breaks; it $d" '## Principles
 1. **A.** a.
@@ -71,8 +71,17 @@ one() {
 - **one** (P1): x.' > "$r/other/SKILL.md"
     o=$(python3 "$S/audit-skills.py" --strict --index "$r/none" --inbox "$r/none" "$r" 2>&1) &&
       { say "the audit passed broken principle refs"; return 1; }
-    case "$o" in *"seeded: P3"*"seeded: other P5"*"strict: 2 flag(s)"*) ;;
-      *) say "the audit misread principle refs:"; say "$o"; return 1 ;; esac ;;
+    case "$o" in *"seeded: P3"*"seeded: other P4"*"seeded: other P5"*"strict: 3 flag(s)"*) ;;
+      *) say "the audit misread principle refs:"; say "$o"; return 1 ;; esac
+    # the refactor gate counts flags, never the audit's advice: a big skill with no principles but no flag gives none
+    mkdir "$r/big"; { printf -- '---\nname: big\ndescription: %s\nwhen_to_use: never\n---\n## Gotchas\n' \
+      "A long seeded skill with no principles at its top, which the audit advises on and must never flag, for the gate"
+      i=0; while [ $i -lt 210 ]; do echo "- **rule $i** with case number $i."; i=$((i+1)); done; } > "$r/big/SKILL.md"
+    python3 -c 'import importlib.util as u, sys
+s = u.spec_from_file_location("g", sys.argv[1]); g = u.module_from_spec(s); s.loader.exec_module(g)
+flags, _ = g.audit(sys.argv[2], "big", "none-style")
+bad = [k for k in flags if k.startswith("no principles")]
+sys.exit(f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$S/refactor-gate.py" "$r" ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)

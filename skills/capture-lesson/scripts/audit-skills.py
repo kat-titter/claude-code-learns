@@ -2,7 +2,7 @@
 """Audit a skill library: what each skill needs to trigger and to be used by anyone, and how the library has drifted.
 
 Usage: audit-skills.py [SKILLS_DIR ...] [--personal NAME-style] [--index ~/.claude/coding-skills.md] [--inbox ~/.claude/lessons-inbox.md]
-                       [--strict] [--only SKILL]
+                       [--strict] [--only SKILL] [--lines] [--json]
 Per skill, against the rubric in SKILL.md 6b: frontmatter that parses, with a name that matches the folder (lowercase
 and hyphens, 64 characters at most, no "claude" or "anthropic"); a description under 1,024 characters and, with
 when_to_use, under 1,536 (about 600 is the aim); a body under 500 lines with a `## Gotchas` list in its first 40 lines;
@@ -34,8 +34,11 @@ MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*'
 DATE = re.compile(rf'\b20\d\d-\d\d(?:-\d\d)?\b|\b\d{{1,2}} {MONTH} 20\d\d\b|\b{MONTH} \d{{1,2}},? 20\d\d\b')
 QUOTE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
 TABLE_MIN_BULLETS = 15      # the literalness table lists skills with at least this many bullets
-BIG_SKILL_LINES = 200       # a skill past this is big (capture-lesson 6) and should open with principles (2)
-PREF = re.compile(r'(?:([\w-]+)\s+)?\bP([1-9])\b')    # "(P3)" in a skill, or "design-practice P3" across skills
+BIG_SKILL_LINES = 200       # a skill past this many lines (capture-lesson 6) ...
+BIG_SKILL_BULLETS = 15      # ... and this many bullets should open with principles (capture-lesson 2)
+# A citation (capture-lesson 2): "(P3)" is the skill's own; "design-practice P3" names another; numbers chained right
+# after it ("design-practice P2 and P5", "P2, P5", "P1 to P7") share that name.
+PREF = re.compile(r'(?:([\w-]+)\s+)?\b(P[1-9](?:(?:,\s*|\s+(?:and|or|to)\s+)P[1-9])*)\b')
 Lit = namedtuple('Lit', 'lines bullets dated_share words_per_bullet quoted_share principles')
 COMMON = set('when with that this from have your they them what where which while into each only also than then more '
              'over under about after before same other like just make made used using does done keep show their there '
@@ -83,7 +86,7 @@ def literalness(nlines, prov):
 
 def literal_note(r):
     """The advisory note for a big skill that files its cases as rules, or None."""
-    if r.lines > BIG_SKILL_LINES and r.bullets >= TABLE_MIN_BULLETS and not r.principles:
+    if r.lines > BIG_SKILL_LINES and r.bullets >= BIG_SKILL_BULLETS and not r.principles:
         return (f'no principles: {r.lines} lines, {r.words_per_bullet:.0f} words a bullet, {r.quoted_share:.0%} quoted; '
                 'lead with 5-9 (capture-lesson 2)')
 
@@ -116,10 +119,11 @@ def bad_principle_refs(bodies, lit):
     """Each "(Pn)" past its own skill's principle count, and each "<skill> Pn" past that skill's: (skill, ref)."""
     bad = []
     for name, prov in bodies.items():
-        for word, num in PREF.findall(prov):
-            target = word if word in lit else name          # a skill's name just before Pn cites that skill
-            if int(num) > lit[target].principles:
-                bad.append((name, f'{target + " " if target != name else ""}P{num}'))
+        for word, run in PREF.findall(re.sub(r'"[^"\n]*"|“[^”\n]*”|`[^`\n]*`', '', prov)):   # a quoted example cites nothing
+            target = word if word in lit else name          # a skill's name just before the run cites that skill
+            for num in re.findall(r'P([1-9])', run):
+                if int(num) > lit[target].principles:
+                    bad.append((name, f'{target + " " if target != name else ""}P{num}'))
     return sorted(set(bad))
 
 

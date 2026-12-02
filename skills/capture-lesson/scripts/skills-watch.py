@@ -316,8 +316,9 @@ def run_audit(skills):
     audit = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audit-skills.py')
     try:
         r = subprocess.run([sys.executable, audit, skills, '--json'], capture_output=True, text=True, timeout=120)
+        if r.returncode:                            # a failed audit says why on stderr; its stdout is not JSON
+            return {}, [], '', (r.stderr.strip().splitlines() or [f'exit code {r.returncode}'])[-1]
         verdict, audit_error = json.loads(r.stdout), ''
-        if r.returncode: audit_error = (r.stderr.strip().splitlines() or [f'exit code {r.returncode}'])[-1]
     except Exception as e:
         verdict, audit_error = {}, str(e) or type(e).__name__
     return verdict.get('skills', {}), verdict.get('library', []), verdict.get('inbox', ''), audit_error
