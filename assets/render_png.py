@@ -42,9 +42,13 @@ def render(exe, svg_path, tmp):
     with open(page, 'w') as f:
         f.write('<style>body{margin:0}</style>' + svg)
     out = svg_path[:-4] + '.png'
-    subprocess.run([exe, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
-                    f'--window-size={w},{h}', '--virtual-time-budget=5000', f'--screenshot={out}', f'file://{page}'],
-                   check=True, capture_output=True)
+    if os.path.exists(out):
+        os.remove(out)   # so a stale PNG never passes for a fresh one
+    run = subprocess.run([exe, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+                          f'--window-size={w},{h}', '--virtual-time-budget=5000', f'--screenshot={out}',
+                          f'file://{page}'], capture_output=True, text=True)
+    if not os.path.exists(out):   # Chrome can exit non-zero at teardown after writing the PNG, so judge the file
+        sys.exit(f'Chrome wrote no {os.path.basename(out)} (exit {run.returncode}): {run.stderr[-300:]}')
     got, size = png_size(out), os.path.getsize(out)
     ok = got == (w, h) and size < MAX_BYTES
     print(f'{"ok  " if ok else "FAIL"} {os.path.basename(out)}  {got[0]} x {got[1]} (SVG {w} x {h})  {size / 1000:.0f} KB')

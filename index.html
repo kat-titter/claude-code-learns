@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>claude-code-learns</title>
 <meta name="description" content="Claude Code that keeps what you teach it: feedback becomes skills, the library organizes itself, and a weekly check finds new skills that fill a gap.">
-<!--icon--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%208%208'%20shape-rendering='crispEdges'%3E%3Cpath%20fill='%2373865a'%20d='M1%200h4v1h-4zM1%201h5v1h-5zM1%202h6v1h-6zM1%203h6v1h-6zM1%204h1v1h-1zM6%204h1v1h-1zM1%205h6v1h-6zM1%206h6v1h-6zM1%207h6v1h-6z'/%3E%3C/svg%3E"><!--/icon-->
+<!--icon--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%23000000'/%3E%3Cpath%20d='M8.00%200.00L12.20%207.60A4.8%204.8%200%201%201%203.80%207.60Z'%20fill='%23ff4d94'/%3E%3C/svg%3E"><!--/icon-->
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="claude-code-learns">
@@ -20,13 +20,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#faf9f5; --panel:#f0eee6; --line:#e8e6dc; --ink:#141413; --dim:#5e5d59; --acc:#d97757; --acc-text:#a8492a; --bar:#b0aea5; --mark:#c96442; --keep:#788c5d;
+  --bg:#ffffff; --panel:#f3f5f4; --line:#e3e7e5; --ink:#0c0f0e; --dim:#5d6662; --acc-text:#c4105f; --bar:#c3c9c6; --keep:#e0156f; --code:#00a876;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:Archivo,"Helvetica Neue",Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --bg:#1f1e1d; --panel:#2a2927; --line:#3d3d3a; --ink:#faf9f5; --dim:#b0aea5; --acc:#d97757; --acc-text:#f0a284; --bar:#6b6a65; --mark:#d97757; --keep:#788c5d; color-scheme:dark }}
-:root[data-theme="dark"]{ --bg:#1f1e1d; --panel:#2a2927; --line:#3d3d3a; --ink:#faf9f5; --dim:#b0aea5; --acc:#d97757; --acc-text:#f0a284; --bar:#6b6a65; --mark:#d97757; --keep:#788c5d; color-scheme:dark }
+  --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#ff6fa8; --bar:#3a4240; --keep:#ff4d94; --code:#4ef0b0; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#ff6fa8; --bar:#3a4240; --keep:#ff4d94; --code:#4ef0b0; color-scheme:dark }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
@@ -35,7 +35,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 h1{font-family:var(--mono);font-weight:500;font-size:clamp(1.6rem,4.6vw,2.2rem);line-height:1.2;margin:28px 0 12px;letter-spacing:-.01em}
 h1 b{color:var(--acc-text);font-weight:500}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:21px}
-.hero svg{flex:none;width:117px;height:auto}
+.hero svg{flex:none;width:176px;height:auto}
 .lede{margin:0 0 28px;max-width:62ch}
 h2{font-family:var(--mono);font-weight:500;font-size:1rem;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 h2 span{color:var(--dim);margin-right:12px}
@@ -53,33 +53,33 @@ table{border-collapse:collapse;width:100%;font-size:.93rem;margin:6px 0 12px}
 th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
 th{font-family:var(--mono);font-weight:500;font-size:.8rem;color:var(--dim)}
 code,pre{font-family:var(--mono);font-size:.86rem}
-code{background:var(--panel);padding:1px 5px;border-radius:4px}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:8px 0 14px;overflow-x:auto;line-height:1.55}
+code{background:var(--panel);padding:1px 5px;border-radius:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:14px 16px;margin:8px 0 14px;overflow-x:auto;line-height:1.55}
 pre code{background:none;padding:0}
 .c{color:var(--dim)}
 ul.tight{margin:0 0 12px;padding-left:20px;max-width:66ch} ul.tight li{margin:4px 0}
 .bars{display:grid;grid-template-columns:minmax(9rem,auto) 1fr 4.5rem;gap:8px 12px;align-items:center;margin:10px 0 6px;font-size:.9rem}
 .bars .v{font-family:var(--mono);text-align:right}
-.bars i{display:block;height:12px;border-radius:2px;background:var(--bar)}
-.bars i.on{background:var(--acc)}
+.bars i{display:block;height:12px;border-radius:0 2px 2px 0;background:var(--bar)}
+.bars i.on{background:var(--ink)}
 .bars .grp{grid-column:1/-1;font-family:var(--mono);font-size:.8rem;color:var(--dim);margin-top:6px}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.85rem;color:var(--dim);margin:0 0 12px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;background:var(--bar)}
-.key i.on{background:var(--acc)}
+.key i.on{background:var(--ink)}
 sup.ref{font-size:.7em;line-height:0}
 sup.ref a{color:var(--dim);text-decoration:none}
 ol.refs{padding-left:22px;font-size:.88rem;color:var(--dim)} ol.refs li{margin:6px 0} ol.refs a{color:var(--dim)}
 a{color:var(--ink);text-decoration-color:var(--bar);text-underline-offset:2px}
 footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:.85rem;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 24px}
 footer a{color:var(--dim)}
-@media (max-width:520px){ .hero{flex-direction:column-reverse;align-items:flex-start;gap:13px} .hero svg{width:78px} pre{white-space:pre-wrap;overflow-wrap:anywhere} ol.loop li,</style>
+@media (max-width:520px){ .hero{flex-direction:column-reverse;align-items:flex-start;gap:13px} .hero svg{width:132px} pre{white-space:pre-wrap;overflow-wrap:anywhere} ol.loop li,</style>
 </head>
 <body>
 <main>
 <div class="top"><a href="https://github.com/kat-titter/claude-code-learns">github.com/kat-titter/claude-code-learns</a><span>updated Nov 2026</span></div>
 
 <div class="hero"><h1>Learns in one turn.<br><b>Keeps it for good.</b></h1>
-<!--mark--><svg viewBox="0 0 117 72" width="117" height="72" shape-rendering="crispEdges" role="img" aria-label="Claude keeping one line"><rect x="18" y="0" width="9" height="9" fill="var(--mark)"/><rect x="27" y="0" width="9" height="9" fill="var(--mark)"/><rect x="36" y="0" width="9" height="9" fill="var(--mark)"/><rect x="45" y="0" width="9" height="9" fill="var(--mark)"/><rect x="54" y="0" width="9" height="9" fill="var(--mark)"/><rect x="9" y="9" width="9" height="9" fill="var(--mark)"/><rect x="18" y="9" width="9" height="9" fill="var(--mark)"/><rect x="27" y="9" width="9" height="9" fill="var(--mark)"/><rect x="36" y="9" width="9" height="9" fill="var(--mark)"/><rect x="45" y="9" width="9" height="9" fill="var(--mark)"/><rect x="54" y="9" width="9" height="9" fill="var(--mark)"/><rect x="63" y="9" width="9" height="9" fill="var(--mark)"/><rect x="81" y="9" width="9" height="9" fill="var(--keep)"/><rect x="90" y="9" width="9" height="9" fill="var(--keep)"/><rect x="99" y="9" width="9" height="9" fill="var(--keep)"/><rect x="9" y="18" width="9" height="9" fill="var(--mark)"/><rect x="18" y="18" width="9" height="9" fill="#141413"/><rect x="27" y="18" width="9" height="9" fill="var(--mark)"/><rect x="36" y="18" width="9" height="9" fill="var(--mark)"/><rect x="45" y="18" width="9" height="9" fill="var(--mark)"/><rect x="54" y="18" width="9" height="9" fill="#141413"/><rect x="63" y="18" width="9" height="9" fill="var(--mark)"/><rect x="81" y="18" width="9" height="9" fill="var(--keep)"/><rect x="90" y="18" width="9" height="9" fill="var(--keep)"/><rect x="99" y="18" width="9" height="9" fill="var(--keep)"/><rect x="108" y="18" width="9" height="9" fill="var(--keep)"/><rect x="9" y="27" width="9" height="9" fill="var(--mark)"/><rect x="18" y="27" width="9" height="9" fill="var(--mark)"/><rect x="27" y="27" width="9" height="9" fill="var(--mark)"/><rect x="36" y="27" width="9" height="9" fill="var(--mark)"/><rect x="45" y="27" width="9" height="9" fill="var(--mark)"/><rect x="54" y="27" width="9" height="9" fill="var(--mark)"/><rect x="63" y="27" width="9" height="9" fill="var(--mark)"/><rect x="81" y="27" width="9" height="9" fill="var(--keep)"/><rect x="90" y="27" width="9" height="9" fill="var(--keep)"/><rect x="99" y="27" width="9" height="9" fill="var(--keep)"/><rect x="108" y="27" width="9" height="9" fill="var(--keep)"/><rect x="0" y="36" width="9" height="9" fill="var(--mark)"/><rect x="9" y="36" width="9" height="9" fill="var(--mark)"/><rect x="18" y="36" width="9" height="9" fill="var(--mark)"/><rect x="27" y="36" width="9" height="9" fill="var(--mark)"/><rect x="36" y="36" width="9" height="9" fill="var(--mark)"/><rect x="45" y="36" width="9" height="9" fill="var(--mark)"/><rect x="54" y="36" width="9" height="9" fill="var(--mark)"/><rect x="63" y="36" width="9" height="9" fill="var(--mark)"/><rect x="72" y="36" width="9" height="9" fill="var(--mark)"/><rect x="81" y="36" width="9" height="9" fill="var(--keep)"/><rect x="90" y="36" width="9" height="9" fill="var(--bg)"/><rect x="99" y="36" width="9" height="9" fill="var(--bg)"/><rect x="108" y="36" width="9" height="9" fill="var(--keep)"/><rect x="9" y="45" width="9" height="9" fill="var(--mark)"/><rect x="18" y="45" width="9" height="9" fill="var(--mark)"/><rect x="27" y="45" width="9" height="9" fill="var(--mark)"/><rect x="36" y="45" width="9" height="9" fill="var(--mark)"/><rect x="45" y="45" width="9" height="9" fill="var(--mark)"/><rect x="54" y="45" width="9" height="9" fill="var(--mark)"/><rect x="63" y="45" width="9" height="9" fill="var(--mark)"/><rect x="81" y="45" width="9" height="9" fill="var(--keep)"/><rect x="90" y="45" width="9" height="9" fill="var(--keep)"/><rect x="99" y="45" width="9" height="9" fill="var(--keep)"/><rect x="108" y="45" width="9" height="9" fill="var(--keep)"/><rect x="18" y="54" width="9" height="9" fill="var(--mark)"/><rect x="54" y="54" width="9" height="9" fill="var(--mark)"/><rect x="81" y="54" width="9" height="9" fill="var(--keep)"/><rect x="90" y="54" width="9" height="9" fill="var(--keep)"/><rect x="99" y="54" width="9" height="9" fill="var(--keep)"/><rect x="108" y="54" width="9" height="9" fill="var(--keep)"/><rect x="18" y="63" width="9" height="9" fill="var(--mark)"/><rect x="54" y="63" width="9" height="9" fill="var(--mark)"/></svg><!--/mark--></div>
+<!--mark--><svg viewBox="0 0 220 150" width="220" height="150" role="img" aria-label="Twelve corrections tracked into one principle, a drop in a bounding box"><defs><radialGradient id="hero-glow"><stop offset="0" stop-color="var(--keep)" stop-opacity="0.3"/><stop offset="1" stop-color="var(--keep)" stop-opacity="0"/></radialGradient></defs><path d="M31.8 18.9L166.0 75.0M55.9 54.3L166.0 75.0M16.3 89.6L166.0 75.0M80.0 118.9L166.0 75.0M43.8 136.0L166.0 75.0M92.0 14.0L166.0 75.0M6.0 128.7L166.0 75.0M86.8 136.0L166.0 75.0M67.9 81.1L166.0 75.0M19.8 46.9L166.0 75.0M90.3 100.6L166.0 75.0M74.8 36.0L166.0 75.0" stroke="var(--keep)" stroke-width=".8" opacity=".3"/><circle cx="31.8" cy="18.9" r="2.0" fill="var(--keep)"/><circle cx="55.9" cy="54.3" r="2.0" fill="var(--keep)"/><circle cx="16.3" cy="89.6" r="2.0" fill="var(--keep)"/><circle cx="80.0" cy="118.9" r="2.0" fill="var(--keep)"/><circle cx="43.8" cy="136.0" r="2.0" fill="var(--keep)"/><circle cx="92.0" cy="14.0" r="2.0" fill="var(--keep)"/><circle cx="6.0" cy="128.7" r="2.0" fill="var(--keep)"/><circle cx="86.8" cy="136.0" r="2.0" fill="var(--keep)"/><circle cx="67.9" cy="81.1" r="2.0" fill="var(--keep)"/><circle cx="19.8" cy="46.9" r="2.0" fill="var(--keep)"/><circle cx="90.3" cy="100.6" r="2.0" fill="var(--keep)"/><circle cx="74.8" cy="36.0" r="2.0" fill="var(--keep)"/><circle cx="166.0" cy="82.2" r="46.7" fill="url(#hero-glow)"/><path d="M166.00 43.54L181.91 73.83A17.976 17.976 0 1 1 150.09 73.83Z" fill="var(--keep)"/><path d="M124 26V18H132M200 18H208V26M208 124V132H200M132 132H124V124" stroke="var(--code)" stroke-width="1.6" fill="none"/></svg><!--/mark--></div>
 <p class="lede">You correct the agent once and it keeps the lesson. Feedback in any chat becomes a short guideline in a
 Skill, the library organizes itself, and a weekly check looks for new skills that fill a gap. It is built only on what
 Claude Code already has: Skills, hooks, memory and scheduled tasks.</p>
