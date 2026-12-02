@@ -37,11 +37,11 @@ flowchart TB
   agent -->|"at most five drafts"| props
   props -.->|"open lane, and evidence on a pass, if you opt in"| lib
   props -->|"the rest: one yes per lane"| you
-  classDef person fill:#141413,stroke:#141413,color:#faf9f5,font-weight:bold
-  classDef code fill:#e6eef7,stroke:#6a9bcc,color:#141413
-  classDef claude fill:#f8e6dd,stroke:#d97757,color:#141413
-  classDef keep fill:#ebeee2,stroke:#788c5d,color:#141413
-  classDef file fill:#f0eee6,stroke:#b0aea5,color:#141413
+  classDef person fill:#e0156f,stroke:#e0156f,color:#ffffff,font-weight:bold
+  classDef code fill:#e3f8ef,stroke:#00a876,stroke-width:2px,color:#0c0f0e
+  classDef claude fill:#eef0ef,stroke:#8a928f,stroke-width:2px,color:#0c0f0e
+  classDef keep fill:#fde7f0,stroke:#e0156f,stroke-width:2px,color:#0c0f0e
+  classDef file fill:#f1f3f2,stroke:#a9b0ad,color:#0c0f0e
   class you person
   class hooks,scripts code
   class claude,agent claude
@@ -49,8 +49,9 @@ flowchart TB
   class logs,outside,props file
 ```
 
-Colours, here and in every figure: orange is Claude, blue is code (a check a program can fail), green is what it
-keeps, grey pages are files, and you are the one dark node.
+Colours, here and in every figure: pink is yours (you, and what it keeps of you), mint is code (a check a program can
+fail, drawn square), pearl is Claude, and grey pages are files. The mark is a specimen: your pink corrections tracked
+into one pink drop, a principle, inside the mint bounding box of the check that holds it.
 
 ## Install and undo
 
