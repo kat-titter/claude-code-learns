@@ -14,7 +14,8 @@ when the network is down or the audit fails, and says so in the report and the s
   Gaps       feedback lines in the inbox from the window that no skill's description covers (local or installed by a
              plugin), and the words that recur among them; a skill not installed whose description shares those words
              is named as a possible fill
-  Health     the audit's flags per skill, trigger collisions, repeats and inbox noise (audit-skills.py, same folder)
+  Health     the audit's flags per skill, big skills with no principles, trigger collisions, repeats and inbox noise
+             (audit-skills.py, same folder)
   Footprint  what loads every session (skill descriptions, CLAUDE.md, a project's memory index) against what sits on
              disk until needed
 """
@@ -322,6 +323,9 @@ def run_audit(skills):
     except Exception as e:
         out, audit_error = '', str(e)
     flagged = re.findall(r'^([^\s:]+): *\n((?:  - .*\n)+)', out, re.M)
+    # literalness rows marked "<- no principles": cases filed as rules, a skill to lead with 5-9 principles (capture-lesson §2)
+    literal = re.findall(r'^  ([\w-]+) +(\d+) +\d+ +\d+% +(\d+) +(\d+%) +- +<- no principles$', out, re.M)
+    flagged += [(n, f'  - no principles: {nl} lines, {wpb} words a bullet, {q} quoted\n') for n, nl, wpb, q in literal]
     library = re.findall(r'^((?:trigger collisions|repeats across skills): [1-9].*\n(?:  - .*\n)*)', out, re.M)
     inbox_line = re.search(r'^inbox: .*$', out, re.M)
     return flagged, library, inbox_line, audit_error
