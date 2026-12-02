@@ -2,7 +2,7 @@
 """UserPromptSubmit hook: when the user's prompt reads as dictated or terse (starts in lowercase or ends without
 punctuation, 3 to 300 words), add one line of context asking the session to rewrite it silently into a brief
 (prompt-practice section 1). When it reads as an advice question ("should I", "is it normal", "which is better",
-"worth it"), the same line asks for a worked case, a devil's advocate and a confidence (work-practice section 4).
+"worth it"), the same line asks for a worked case, its assumptions, the opposite argued and how sure the answer is.
 Quiet otherwise. Never blocks the prompt.
 
 Install: {"type": "command", "command": "python3 ~/.claude/skills/prompt-practice/scripts/prompt-nudge.py"} under
@@ -18,36 +18,44 @@ HARNESS = re.compile(
     r'^Background \(from the session|<agent-message |<cross-session-message |<scheduled-task |\[Subagent hand-back\]|\[SYSTEM NOTIFICATION|\[Request interrupted')
 NOTE = ("Terse or dictated prompt: rewrite it silently into a brief first (prompt-practice §1): outcome, deliverable, "
         "context, the field's words, prior work, a check that can fail, the skills that apply. Say the reading only if it changes the work.")
-ADVICE_NOTE = ("Advice question: run one worked case with its numbers and assumptions, argue the opposite in a line, "
-               "and give a confidence (work-practice §4, references/reasoning-trace.md).")
+# complete on its own: a default install ships prompt-practice without the example skills
+ADVICE_NOTE = ("Advice question: run one worked case with its numbers, list the assumptions it rests on, argue the "
+               "opposite in a line, and say how sure the answer is.")
 ADVICE = re.compile(
     r"\b(should (i|we|you)|is it (normal|ok|okay|safe|wise|worth|better|bad|fine|a good idea)|"
     r"are (they|these|those) (normal|safe|worth)|which (is|one is|would be) (better|best)|"
     r"what('s| is) (the )?(best|better)|worth it|do i (need|have) to|would you (recommend|suggest)|"
     r"good idea to|how (much|often|long) should)\b", re.I)
+# phones and dictation type curly quotes; the readings below are written with straight ones
+STRAIGHT = str.maketrans({'’': "'", '‘': "'", '“': '"', '”': '"'})
 
 
-def sized(text):
-    return not text.startswith('/') and 3 <= len(text.split()) <= 300
+def in_word_range(text):
+    return 3 <= len(text.split()) <= 300
 
 
-def terse(prompt):
-    text = prompt.strip()
-    if not sized(text):
+def terse(text):
+    if not in_word_range(text):
         return False
     first = next((c for c in text if c.isalpha()), '')
     return first.islower() or text[-1] not in '.?!)"\'`'
 
 
-def advice(prompt):
-    text = prompt.strip()
-    return sized(text) and bool(ADVICE.search(text))
+def advice(text):
+    return in_word_range(text) and bool(ADVICE.search(text))
 
 
 def note_for(prompt):
-    if not prompt or HARNESS.search(prompt):
+    """The one line of context for a prompt, or '' when it gets none: harness text and slash commands never do."""
+    text = prompt.strip().translate(STRAIGHT)
+    if not text or text.startswith('/') or HARNESS.search(text):
         return ''
-    return ' '.join(n for n, hit in ((NOTE, terse(prompt)), (ADVICE_NOTE, advice(prompt))) if hit)
+    notes = []
+    if terse(text):
+        notes.append(NOTE)
+    if advice(text):
+        notes.append(ADVICE_NOTE)
+    return ' '.join(notes)
 
 
 CASES = [  # prompt, reads as terse, reads as advice
@@ -60,16 +68,25 @@ CASES = [  # prompt, reads as terse, reads as advice
     ('Render the deck at phone width and check the labels.', False, False),
     ('What is a sip and puff?', False, False),
     ('make the readme better and check it all still holds up', True, False),
-    ('/review should i merge', False, False),
+]
+NOTE_CASES = [  # prompt, the line note_for must return
+    ('should i repot the fern now or wait till spring', NOTE + ' ' + ADVICE_NOTE),
+    ('What’s the best time to plant tulips?', ADVICE_NOTE),
+    ('Render the deck at phone width and check the labels.', ''),
+    ('<system-reminder> should i merge this', ''),
+    ('/review should i merge', ''),
+    ('', ''),
 ]
 
 
 def selftest():
-    bad = [(p, t, a) for p, t, a in CASES if (terse(p), advice(p)) != (t, a)]
-    for p, t, a in bad:
-        print(f'FAIL {p!r}: expected terse={t} advice={a}, got terse={terse(p)} advice={advice(p)}')
+    bad = [f'{p!r}: expected terse={t} advice={a}, got terse={terse(p)} advice={advice(p)}'
+           for p, t, a in CASES if (terse(p), advice(p)) != (t, a)]
+    bad += [f'{p!r}: note_for returned {note_for(p)!r}' for p, want in NOTE_CASES if note_for(p) != want]
+    for line in bad:
+        print(f'FAIL {line}')
     if not bad:
-        print(f'self-test ok: {len(CASES)} cases')
+        print(f'self-test ok: {len(CASES)} readings, {len(NOTE_CASES)} notes')
     return 1 if bad else 0
 
 
