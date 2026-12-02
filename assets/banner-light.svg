@@ -1,78 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="300" viewBox="0 0 1280 300" role="img" aria-label="claude-code-learns: Learns in one turn. Keeps it for good.">
 <title>claude-code-learns: Learns in one turn. Keeps it for good.</title>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#8f8d86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
-<rect x="0.5" y="0.5" width="1279" height="299" rx="16" fill="#faf9f5" stroke="#e8e6dc"/>
-<text x="72" y="136" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="76" font-weight="500" fill="#141413" text-anchor="start" letter-spacing="-1.5">Learns in one turn.</text>
-<text x="72" y="230" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="76" font-weight="500" fill="#a8492a" text-anchor="start" letter-spacing="-1.5">Keeps it for good.</text>
-<g shape-rendering="crispEdges">
-<rect x="1036" y="78" width="18" height="18" fill="#c96442"/>
-<rect x="1054" y="78" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="78" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="78" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="78" width="18" height="18" fill="#c96442"/>
-<rect x="1018" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1036" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1054" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1126" y="96" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="96" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="96" width="18" height="18" fill="#788c5d"/>
-<rect x="1198" y="96" width="18" height="18" fill="#788c5d"/>
-<rect x="1018" y="114" width="18" height="18" fill="#c96442"/>
-<rect x="1036" y="114" width="18" height="18" fill="#141413"/>
-<rect x="1054" y="114" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="114" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="114" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="114" width="18" height="18" fill="#141413"/>
-<rect x="1126" y="114" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="114" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="114" width="18" height="18" fill="#788c5d"/>
-<rect x="1198" y="114" width="18" height="18" fill="#788c5d"/>
-<rect x="1216" y="114" width="18" height="18" fill="#788c5d"/>
-<rect x="1018" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1036" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1054" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1126" y="132" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="132" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="132" width="18" height="18" fill="#788c5d"/>
-<rect x="1198" y="132" width="18" height="18" fill="#788c5d"/>
-<rect x="1216" y="132" width="18" height="18" fill="#788c5d"/>
-<rect x="1000" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1018" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1036" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1054" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1126" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1144" y="150" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="150" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="150" width="18" height="18" fill="#faf9f5"/>
-<rect x="1198" y="150" width="18" height="18" fill="#faf9f5"/>
-<rect x="1216" y="150" width="18" height="18" fill="#788c5d"/>
-<rect x="1018" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1036" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1054" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1072" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1090" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1126" y="168" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="168" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="168" width="18" height="18" fill="#788c5d"/>
-<rect x="1198" y="168" width="18" height="18" fill="#788c5d"/>
-<rect x="1216" y="168" width="18" height="18" fill="#788c5d"/>
-<rect x="1036" y="186" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="186" width="18" height="18" fill="#c96442"/>
-<rect x="1162" y="186" width="18" height="18" fill="#788c5d"/>
-<rect x="1180" y="186" width="18" height="18" fill="#788c5d"/>
-<rect x="1198" y="186" width="18" height="18" fill="#788c5d"/>
-<rect x="1216" y="186" width="18" height="18" fill="#788c5d"/>
-<rect x="1036" y="204" width="18" height="18" fill="#c96442"/>
-<rect x="1108" y="204" width="18" height="18" fill="#c96442"/>
-</g>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#6b7370" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cdeee0"/><stop offset=".5" stop-color="#f3f5f4"/><stop offset="1" stop-color="#f5d2e1"/></linearGradient></defs>
+<rect width="1280" height="300" fill="#000000"/>
+<text x="72" y="136" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="72" font-weight="500" fill="#f3f5f4" text-anchor="start" letter-spacing="-1.5">Learns in one turn.</text>
+<text x="72" y="226" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="72" font-weight="500" fill="#ff6fa8" text-anchor="start" letter-spacing="-1.5">Keeps it for good.</text>
+<defs><radialGradient id="g"><stop offset="0" stop-color="#ff4d94" stop-opacity="0.5"/><stop offset="1" stop-color="#ff4d94" stop-opacity="0"/></radialGradient></defs><path d="M936.6 60.6L1150.0 158.0M970.8 122.6L1150.0 158.0M914.6 184.7L1150.0 158.0M1004.9 236.0L1150.0 158.0M953.7 266.0L1150.0 158.0M1022.0 52.0L1150.0 158.0M900.0 253.2L1150.0 158.0M1014.7 266.0L1150.0 158.0M987.8 169.7L1150.0 158.0M919.5 109.8L1150.0 158.0M1019.6 203.9L1150.0 158.0M997.6 90.5L1150.0 158.0" stroke="#ff4d94" stroke-width=".8" opacity=".3"/><circle cx="936.6" cy="60.6" r="2.9" fill="#ff4d94"/><circle cx="970.8" cy="122.6" r="2.9" fill="#ff4d94"/><circle cx="914.6" cy="184.7" r="2.9" fill="#ff4d94"/><circle cx="1004.9" cy="236.0" r="2.9" fill="#ff4d94"/><circle cx="953.7" cy="266.0" r="2.9" fill="#ff4d94"/><circle cx="1022.0" cy="52.0" r="2.9" fill="#ff4d94"/><circle cx="900.0" cy="253.2" r="2.9" fill="#ff4d94"/><circle cx="1014.7" cy="266.0" r="2.9" fill="#ff4d94"/><circle cx="987.8" cy="169.7" r="2.9" fill="#ff4d94"/><circle cx="919.5" cy="109.8" r="2.9" fill="#ff4d94"/><circle cx="1019.6" cy="203.9" r="2.9" fill="#ff4d94"/><circle cx="997.6" cy="90.5" r="2.9" fill="#ff4d94"/><circle cx="1150.0" cy="170.0" r="77.9" fill="url(#g)"/><path d="M1150.00 105.57L1176.52 156.05A29.96 29.96 0 1 1 1123.48 156.05Z" fill="#ff4d94"/><path d="M1080 80V66H1094M1206 66H1220V80M1220 236V250H1206M1094 250H1080V236" stroke="#4ef0b0" stroke-width="1.6" fill="none"/><text x="1080" y="56" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#8e9894">PRINCIPLE-049</text><text x="1220" y="272" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#8e9894" text-anchor="end">from 12 corrections</text>
 </svg>

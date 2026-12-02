@@ -5,10 +5,10 @@
 </picture>
 </h1>
 
-[![for Claude Code](https://img.shields.io/badge/for-Claude_Code-d97757?style=flat-square)](https://code.claude.com/docs)
-[![Python 3, standard library only](https://img.shields.io/badge/Python_3-stdlib_only-6a9bcc?style=flat-square)](#install)
-[![hooks never block](https://img.shields.io/badge/hooks-never_block-6a9bcc?style=flat-square)](AGENTS.md#invariants)
-[![MIT license](https://img.shields.io/badge/license-MIT-5e5d59?style=flat-square)](LICENSE)
+[![for Claude Code](https://img.shields.io/badge/for-Claude_Code-00704f?style=flat-square&labelColor=000000)](https://code.claude.com/docs)
+[![Python 3, standard library only](https://img.shields.io/badge/Python_3-stdlib_only-00704f?style=flat-square&labelColor=000000)](#install)
+[![hooks never block](https://img.shields.io/badge/hooks-never_block-00704f?style=flat-square&labelColor=000000)](AGENTS.md#invariants)
+[![MIT license](https://img.shields.io/badge/license-MIT-00704f?style=flat-square&labelColor=000000)](LICENSE)
 
 Claude Code is a brilliant colleague with no long-term memory. Correct it on Monday and you can be correcting the same
 thing on Friday.
@@ -113,7 +113,7 @@ That draws your whole library as one page: hover a file to read it rendered, sea
   <img alt="How it works. Every turn: your correction reaches a hook, which hands Claude a one-line reminder and the likely skill; Claude writes a one-line lesson into your library and reads skills from it on a match; hooks log a quoted line and each skill use. Every week: scripts read the logs, new upstream skills and X posts, and whether last week's text landed; a weekly agent drafts at most five proposals by undo cost; the open lane, and the evidence lane on a passing check, can apply themselves; the rest come back to you, one yes per lane." src="assets/how-it-works-light.svg" width="740">
 </picture>
 
-*Every arrow carries a named value, and you are the one dark node.*
+*Every arrow carries a named value, and you are the one pink node.*
 
 You appear twice: once with a correction, once with a yes. Every arrow names what it carries, and the colours hold
 across every figure here and on the explainer page. [`AGENTS.md`](AGENTS.md#map) has the same map as text.
