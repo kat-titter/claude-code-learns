@@ -39,6 +39,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **Real people carry a step** (§2 Voice). An essay, 2026-10-26, on "text does not feel very human ...
   warm, cleverness": Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi
   naming chapters after elements, Heraclitus's circle to close; each checked that session.
+- **What it is for, three ways** (§3). Mendeleev's eka-silicon became germanium and the first transistor; element 43
+  was made before it was found and became medical imaging's technetium; so a loop table could give biology a shared
+  address for every circuit, a diagnosis by element, and design by position.
 
 ## P7. Meet it before naming it
 
@@ -50,9 +53,6 @@ the rule and a few words of each case; read this when a rule needs its full stor
   examples sat as three traces in one figure and read as "dry, stale, boring"; as three chapters with live figures the
   same facts carried the argument (2026-10-25: "storytelling, key points should arise naturally and land solidly. a
   bit of humor even. playful, but still professional and technical").
-- **What it is for, three ways** (§3). Mendeleev's eka-silicon became germanium and the first transistor; element 43
-  was made before it was found and became medical imaging's technetium; so a loop table could give biology a shared
-  address for every circuit, a diagnosis by element, and design by position.
 - **Shiny surface** (§3c). An essay: the manuscript-shaped version (abstract, H1 to
   H3, scorecard first) drew "very shiny-surface level and confusing to general human audience"; the retold version
   builds the three counts by play, moves the scorecard after the findings, and halves the term count at the same

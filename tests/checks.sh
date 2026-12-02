@@ -55,8 +55,14 @@ one() {
       done
     done
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
-  audit)    # the skill library passes its own audit with no flag at all
-    python3 "$S/audit-skills.py" --strict skills ;;
+  audit)    # the skill library passes its own audit with no flag at all, and a rule citing a principle its skill
+            # lacks fails it
+    python3 "$S/audit-skills.py" --strict skills
+    r=$(mktemp -d); mkdir "$r/seeded"
+    printf -- '---\nname: seeded\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n- **one** (P3): x.\n' \
+      > "$r/seeded/SKILL.md"
+    o=$(python3 "$S/audit-skills.py" --strict "$r" 2>&1) && { say "the audit passed a broken principle ref"; return 1; }
+    case "$o" in *"seeded: P3"*) ;; *) say "the audit missed a broken principle ref:"; say "$o"; return 1 ;; esac ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)
@@ -80,6 +86,13 @@ one() {
     h=$(mktemp -d)
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills skills --out "$h/out" --upstream
     [ -s "$h/out/$(date +%Y-%m-%d).md" ] || { say "skills-watch wrote no report"; return 1; }
+    # a big skill with no principles reaches the report's Health through the audit's own block
+    mkdir -p "$h/seed/big"
+    { printf -- '---\nname: big\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n'
+      i=0; while [ $i -lt 210 ]; do echo "- **rule $i** with a case."; i=$((i+1)); done; } > "$h/seed/big/SKILL.md"
+    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills "$h/seed" --out "$h/seedout" --upstream
+    grep -q 'big\*\*: .*no principles' "$h/seedout/$(date +%Y-%m-%d).md" ||
+      { say "the weekly report lost the audit's no-principles note"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --test
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --no-gh --no-state --roots "$h")
     case "$o" in '# Loose ends'*) ;; *) say "loose-ends printed no report"; return 1 ;; esac

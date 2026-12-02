@@ -12,13 +12,14 @@ Library: two descriptions that would fire on the same prompt, the same guideline
 index, inbox size and harness-noise lines.
 Literalness (capture-lesson 2): per skill, the bullets, the share carrying a dated case, words per bullet, the share of
 bullet words inside quotes, and how many principles the skill opens with. Cases written as their own rules show as long,
-quote-heavy bullets and no principles; the weekly watch reads this table to see that creep back.
+quote-heavy bullets and no principles. A big skill with no principles gets an advisory note in its own block, which the
+weekly watch reads; --strict does not count it. Every principle cited as "(P3)" or "design-practice P3" must exist.
 Advisory: prints a report and exits 0; exits 1 only when there is nothing to audit. --strict also exits 1 when anything
 is flagged, so a program can gate on it; --only SKILL reports that skill alone, with the collisions and repeats it is in
 (the library is still read whole to find them).
 """
 import argparse, glob, importlib.util, os, re, sys
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, namedtuple
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lessonlib import HARNESS, SKILLS, read_frontmatter, style_skill
 
@@ -31,6 +32,10 @@ FRONT = re.compile(r'^---\n.*?\n---\n', re.S)
 MONTH = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*'
 DATE = re.compile(rf'\b20\d\d-\d\d(?:-\d\d)?\b|\b\d{{1,2}} {MONTH} 20\d\d\b|\b{MONTH} \d{{1,2}},? 20\d\d\b')
 QUOTE = re.compile(r'"[^"\n]*"|“[^”\n]*”')
+TABLE_MIN_BULLETS = 15      # the literalness table lists skills with at least this many bullets
+BIG_SKILL_LINES = 200       # past this a skill should open with its principles (capture-lesson 2, 6: ~200 lines)
+PREF = re.compile(r'(?:\b([a-z]+(?:-[a-z]+)+) )?\bP(\d+)\b')   # "(P3)" in a skill, or "design-practice P3" across skills
+Lit = namedtuple('Lit', 'lines bullets dated_share words_per_bullet quoted_share principles')
 COMMON = set('when with that this from have your they them what where which while into each only also than then more '
              'over under about after before same other like just make made used using does done keep show their there '
              'should would could every first'.split())
@@ -49,10 +54,10 @@ def is_index_entry(name, index):
     return bool(re.search(rf'`{re.escape(name)}`|(?<![\w-]){re.escape(name)}(?![\w-])', index))
 
 
-def bullets_of(body):
-    """The bullets before Provenance, each joined with its indented continuation lines."""
+def bullets_of(prov):
+    """The bullets of a body cut at Provenance, each joined with its indented continuation lines."""
     out, cur = [], None
-    for l in body.split('## Provenance')[0].splitlines():
+    for l in prov.splitlines():
         if re.match(r'\s*[-*]\s+\S', l):
             if cur is not None: out.append(cur)
             cur = l.strip()[2:]
@@ -64,15 +69,49 @@ def bullets_of(body):
     return out
 
 
-def literalness(body):
-    """(bullets, dated share, words per bullet, quoted-word share, principles) for one skill body."""
-    bs = bullets_of(body)
+def literalness(nlines, prov):
+    """One skill's Lit row, from its body cut at Provenance (the Principles section comes before it)."""
+    bs = bullets_of(prov)
     words = [len(b.split()) for b in bs]
     quoted = sum(len(q.split()) for b in bs for q in QUOTE.findall(b))
-    m = re.search(r'^## Principles\b.*?(?=^## |\Z)', body, re.M | re.S)
+    m = re.search(r'^## Principles\b.*?(?=^## |\Z)', prov, re.M | re.S)
     princ = len(re.findall(r'^(?:\d+\.|[-*]) ', m.group(0), re.M)) if m else 0
     n = len(bs) or 1
-    return len(bs), sum(bool(DATE.search(b)) for b in bs) / n, sum(words) / n, quoted / (sum(words) or 1), princ
+    return Lit(nlines, len(bs), sum(bool(DATE.search(b)) for b in bs) / n, sum(words) / n, quoted / (sum(words) or 1), princ)
+
+
+def literal_note(r):
+    """The advisory note for a big skill that files its cases as rules, or None."""
+    if r.lines > BIG_SKILL_LINES and r.bullets >= TABLE_MIN_BULLETS and not r.principles:
+        return (f'no principles: {r.lines} lines, {r.words_per_bullet:.0f} words a bullet, {r.quoted_share:.0%} quoted; '
+                'lead with 5-9 (capture-lesson 2)')
+
+
+def print_literalness(lit, shown):
+    """The literalness table: skills with TABLE_MIN_BULLETS or more bullets, wordiest first."""
+    rows = sorted(((n, r) for n, r in lit.items() if r.bullets >= TABLE_MIN_BULLETS and shown(n)),
+                  key=lambda nr: -nr[1].words_per_bullet)
+    allb = sum(r.bullets for r in lit.values()) or 1
+    print(f'\nliteralness: {allb} bullets in all, '
+          f'{sum(r.bullets * r.dated_share for r in lit.values()) / allb:.0%} dated, '
+          f'{sum(r.bullets * r.words_per_bullet for r in lit.values()) / allb:.0f} words a bullet '
+          f'(skills with {TABLE_MIN_BULLETS}+ bullets, wordiest first; a skill past {BIG_SKILL_LINES} lines opens with 5-9 principles)')
+    print(f'  {"skill":28} {"lines":>5} {"bullets":>7} {"dated":>6} {"words/b":>7} {"quoted":>6} {"principles":>10}')
+    for n, r in rows:
+        flag = '  <- no principles' if literal_note(r) else ''
+        print(f'  {n:28} {r.lines:5} {r.bullets:7} {r.dated_share:6.0%} {r.words_per_bullet:7.0f} {r.quoted_share:6.0%} '
+              f'{r.principles or "-":>10}{flag}')
+
+
+def bad_principle_refs(bodies, lit):
+    """Each "(Pn)" past its own skill's principle count, and each "<skill> Pn" past that skill's: (skill, ref)."""
+    bad = []
+    for name, prov in bodies.items():
+        for other, num in PREF.findall(prov):
+            target = other if other in lit else (name if not other else None)
+            if target and not 1 <= int(num) <= lit[target].principles:
+                bad.append((name, f'{other + " " if other else ""}P{num}'))
+    return sorted(set(bad))
 
 
 def main():
@@ -153,25 +192,22 @@ def main():
         if len(lines) > 500: notes.append(f'body is {len(lines)} lines: the limit is 500, split by task into references/')
         personal_layer = name == personal or name.startswith(prefix)    # a taste file, not a how-to: no Gotchas needed
         if not personal_layer and not any(re.match(r'##\s+Gotchas\b', l) for l in lines[:40]): notes.append('no "## Gotchas" in the first 40 lines of the body')
+        lit[name] = literalness(len(lines), prov)
+        advice = [literal_note(lit[name])] if literal_note(lit[name]) else []     # advisory: --strict does not count it
         if shown(name):
-            print(f'{name}: ' + ('ok' if not notes else ''))
-            for n in notes: print(f'  - {n}')
+            print(f'{name}: ' + ('ok' if not notes + advice else ''))
+            for n in notes + advice: print(f'  - {n}')
             flags += len(notes)
         bodies[name] = prov
-        lit[name] = (len(lines),) + literalness(body)
         triggers[name] = {w for w in re.findall(r"[a-z]{4,}", (desc + ' ' + when).lower()) if w not in TRIGGER_WORDS}
 
     # literalness: long, quote-heavy, dated bullets and no principles mean cases were filed as rules (capture-lesson 2)
-    big = sorted((v for v in lit.items() if v[1][1] >= 15 and shown(v[0])), key=lambda kv: -kv[1][3])
-    allb = sum(v[1] for v in lit.values())
-    print(f'\nliteralness: {allb} bullets in all, '
-          f'{sum(v[1] * v[2] for v in lit.values()) / (allb or 1):.0%} dated, '
-          f'{sum(v[1] * v[3] for v in lit.values()) / (allb or 1):.0f} words a bullet '
-          '(skills with 15+ bullets, wordiest first; a large skill opens with 5-9 principles)')
-    print(f'  {"skill":28} {"lines":>5} {"bullets":>7} {"dated":>6} {"words/b":>7} {"quoted":>6} {"principles":>10}')
-    for name, (nl, nb, dated, wpb, q, pr) in big:
-        flag = '  <- no principles' if nl > 200 and not pr else ''
-        print(f'  {name:28} {nl:5} {nb:7} {dated:6.0%} {wpb:7.0f} {q:6.0%} {pr or "-":>10}{flag}')
+    print_literalness(lit, shown)
+    refs = [(n, r) for n, r in bad_principle_refs(bodies, lit) if shown(n)]
+    print(f'\nprinciple refs: {len(refs)} broken' + (' (a rule cites a principle number that skill does not have)' if refs else ''))
+    for n, r in refs[:10]:
+        print(f'  - {n}: {r}')
+    flags += len(refs)
 
     # collisions: two descriptions that share most of their words fire on the same prompts (merge, or give each its own use)
     names = sorted(triggers)

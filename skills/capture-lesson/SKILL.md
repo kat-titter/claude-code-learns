@@ -61,8 +61,10 @@ cases sit beneath them. (2026-11-21, measured: in seven days 2,119 lines were ad
 the design skills ran 68 to 78% dated cases at about 90 words a bullet, so one principle showed up as many literal
 rules: "the skills seem a little bit too literal".)
 Once rules keep short dated cases, dated share stays near 70% by design, so words a bullet and quoted share are the
-literalness signal: eight skills restructured this way went from 41-100 to 27-47 words a bullet and from
-9-23% to 1-5% quoted (2026-12-01, `audit-skills.py --lines`).
+literalness signal: four skills restructured this way here went from 41-99 to 28-47 words a bullet and from
+9-17% to 2-5% quoted (2026-12-01, `audit-skills.py`). Principle numbers are addresses: rules tag them, cases.md files
+under them, and other skills cite them ("design-practice P2"). So a new principle takes the next number and none
+moves; the audit fails a citation of a number its skill lacks.
 
 **Climb as high as the reason holds, and no higher.** A lesson sits on one rung of a ladder: this case, this project,
 this person, everyone. Test each rung with a sibling. Would the reason hold in another project? Then it's at least

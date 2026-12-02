@@ -323,9 +323,6 @@ def run_audit(skills):
     except Exception as e:
         out, audit_error = '', str(e)
     flagged = re.findall(r'^([^\s:]+): *\n((?:  - .*\n)+)', out, re.M)
-    # literalness rows marked "<- no principles": cases filed as rules, a skill to lead with 5-9 principles (capture-lesson §2)
-    literal = re.findall(r'^  ([\w-]+) +(\d+) +\d+ +\d+% +(\d+) +(\d+%) +- +<- no principles$', out, re.M)
-    flagged += [(n, f'  - no principles: {nl} lines, {wpb} words a bullet, {q} quoted\n') for n, nl, wpb, q in literal]
     library = re.findall(r'^((?:trigger collisions|repeats across skills): [1-9].*\n(?:  - .*\n)*)', out, re.M)
     inbox_line = re.search(r'^inbox: .*$', out, re.M)
     return flagged, library, inbox_line, audit_error
