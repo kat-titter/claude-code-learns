@@ -79,9 +79,8 @@ next time (capture-lesson routes it): this is the step that makes the next run b
 | evidence | shared code, a schema, a skill description (it changes when the skill loads) | hard evidence first |
 | closed | migrations, deletion, production writes, payments, publishing, hooks and settings | a person, whatever the score |
 
-The lane decides, by what the change touches. Confidence is the one number the model makes about itself, and a
-threshold is a number someone lowers on a busy day. A lane has no number to lower. Ask the person once per lane,
-not once per item.
+Gate on the lane alone. Confidence is the one number the model makes about itself, and a threshold is a number
+someone lowers on a busy day. A lane has no number to lower. Ask the person once per lane, not once per item.
 
 ## 5. Who draws the graph
 
