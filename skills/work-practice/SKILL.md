@@ -118,7 +118,10 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   changed (2026-10-26).
 - **Verify where it pays** (P5): where an error would cost and stay hidden (a publish, a quoted number, an
   irreversible step, shared code); elsewhere the next step's run is check enough. One check per risk, and a task's own
-  named checks are the checks (2026-10-25 and 10-26).
+  named checks are the checks (2026-10-25 and 10-26). For a conclusion, that check is a fresh agent given the claim,
+  the worked case and the sources but not the reasoning, so it can fail the claim rather than follow the path. It
+  runs when money, publishing, an irreversible step or a medical decision rides on the claim, or when the claim's
+  devil's advocate line ties, and nowhere else (2026-12-02).
 - **Trust, and spot-check as you go** (P5): take a step's output on trust and sample one piece each time (one checksum,
   one commit message, one row); one glance at commit subjects caught five missing blank lines (a DJ tool, 2026-10-26).
 - **The fastest check that can fail** (P5): the one test, the eight bars around the transition, the one page at phone
@@ -129,17 +132,14 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   concrete instance has been run through it, with numbers, and the instance is shown in the reply. Advice questions
   ("should I", "is it normal", "which is better") always get one, and prompt-nudge flags them. A number is computed,
   not estimated; evidence used twice points the same way both times (sleep advice, 2026-12-02).
-- **Devil's advocate where unsure** (P5): every conclusion carries a confidence. Under about 90%, and for any rule or
-  advice, argue the opposite in a line as its best defender would. If it wins, the conclusion changes; if it ties, the
-  confidence drops and the reply says what would settle it; if it loses, the reason goes in the reply, and the answer
-  is stronger for it (2026-12-02).
-- **A second checker only when it pays** (P5): a fresh agent that gets the claim, the worked case and the sources, but
-  not the reasoning, checks a conclusion when the stakes are high (money, health, publishing, the irreversible) or the
-  confidence is under about 70%. Elsewhere the trace is the check: a checker costs a session, and review by three
-  (code-practice) already covers code (2026-12-02).
+- **Devil's advocate on every conclusion** (P5): each rule, piece of advice and derived number gets one line arguing
+  the opposite as its best defender would. If it wins, the conclusion changes; if it ties, the reply says what would
+  settle it; if it loses, the reason goes in the reply, and the answer is stronger for it. Each conclusion also says
+  how sure it is, as a report and never as a gate: a threshold on the model's own confidence is the number
+  workflow-design §4 refuses (2026-12-02).
 - **Show the trace** (P6): advice, a decision someone will act on, or "trace?" gets the reasoning as a short protocol
-  in the reply: ASSUME, FACT with its tag, IF/THEN, CASE, DEVIL, SO with a confidence, WEAK for what would flip it
-  ([references/reasoning-trace.md](references/reasoning-trace.md), 2026-12-02).
+  in the reply; [references/reasoning-trace.md](references/reasoning-trace.md) holds the lines, their tags and an
+  example (2026-12-02).
 - **Time the loop** (P5): a check that takes minutes gets a smaller one: a cached input, a shorter excerpt, one case, a
   script that reads what a screenshot would show.
 - **Close the loop on the real thing** (P5): the deployed page, the rendered file, the pushed branch. Then say where to

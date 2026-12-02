@@ -75,8 +75,9 @@ skills/capture-lesson/        how a lesson is generalized, routed, written
                               the audit, the library page; lessonlib shared
   weekly-watch.md             the weekly agent's prompt: steps, lanes, scope
   daily-nudge.md              the daily agent's prompt: one pick, 8 loose ends
-skills/prompt-practice/       a terse request becomes a brief, and advice a
-                              worked case; the model floor
+skills/prompt-practice/       a terse request becomes a brief, and an advice
+                              question is asked for a worked case; the model
+                              floor
 skills/workflow-design/       loops inside a graph; check-repair.js template
 skills/code-practice/         clean code and repo layout; code_audit.py reads
                               page-design rules as code; py_style.py checks the
