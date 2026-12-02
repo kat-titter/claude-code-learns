@@ -34,6 +34,8 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
 - **A choice or skip left unsaid** (P6): list every change, choice and skip with file and line.
 - **A timid change when the request points further** (P1): make the bigger move and say what it covers.
 - **Done reported before the check ran** (P5): run the fastest check that can fail, then report.
+- **A conclusion that was never run on a case** (P5): a tidy rule or a rounded number that sounds derived; run one
+  instance through it and argue the opposite, then send.
 - **A finding left as a recommendation** when building it was within reach and reversible (P1): build it on a branch
   and show it.
 - **A null or failed result softened, buried or rounded up** (P6): lead with it, with its n and interval.
@@ -116,13 +118,29 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   changed (2026-10-26).
 - **Verify where it pays** (P5): where an error would cost and stay hidden (a publish, a quoted number, an
   irreversible step, shared code); elsewhere the next step's run is check enough. One check per risk, and a task's own
-  named checks are the checks (2026-10-25 and 10-26).
+  named checks are the checks (2026-10-25 and 10-26). For a conclusion, that check is a fresh agent given the claim,
+  the worked case and the sources but not the reasoning, so it can fail the claim rather than follow the path. It
+  runs when money, publishing, an irreversible step or a medical decision rides on the claim, or when the claim's
+  devil's advocate line ties. Everywhere else, a quoted number included, the worked case and the computed number are
+  the check (2026-12-02).
 - **Trust, and spot-check as you go** (P5): take a step's output on trust and sample one piece each time (one checksum,
   one commit message, one row); one glance at commit subjects caught five missing blank lines (a DJ tool, 2026-10-26).
 - **The fastest check that can fail** (P5): the one test, the eight bars around the transition, the one page at phone
   width; the full suite, mix or deck once the small check passes.
 - **Measure rather than eyeball** (P5): a checker or a number settles it, a screenshot does not (page-legibility-check,
   beat-align-audio).
+- **A conclusion ships with one worked case** (P5): a rule, recommendation or derived number goes out only after one
+  concrete instance has been run through it, with numbers, and the instance is shown in the reply. Advice questions
+  ("should I", "is it normal", "which is better") always get one, and prompt-nudge flags them. A number is computed,
+  not estimated; evidence used twice points the same way both times (sleep advice, 2026-12-02).
+- **Devil's advocate on every conclusion** (P5): each rule, piece of advice and derived number gets one line arguing
+  the opposite as its best defender would. If it wins, the conclusion changes; if it ties, the reply says what would
+  settle it; if it loses, the reason goes in the reply, and the answer is stronger for it. Each conclusion also says
+  how sure it is, as a report and never as a gate: a threshold on the model's own confidence is the number
+  workflow-design §4 refuses (2026-12-02).
+- **Show the trace** (P6): advice, a decision someone will act on, or "trace?" gets the reasoning as a short protocol
+  in the reply; [references/reasoning-trace.md](references/reasoning-trace.md) holds the lines, their tags and an
+  example (2026-12-02).
 - **Time the loop** (P5): a check that takes minutes gets a smaller one: a cached input, a shorter excerpt, one case, a
   script that reads what a screenshot would show.
 - **Close the loop on the real thing** (P5): the deployed page, the rendered file, the pushed branch. Then say where to

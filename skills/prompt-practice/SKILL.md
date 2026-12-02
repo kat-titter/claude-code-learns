@@ -99,14 +99,18 @@ Image, music and voice models read a different grammar from a chat model.
 
 `${CLAUDE_SKILL_DIR}/scripts/prompt-nudge.py` runs on every prompt (a `UserPromptSubmit` hook). When the prompt reads as dictated or terse
 (it starts in lowercase or ends without punctuation, 3 to 300 words), it adds one line of context asking for the
-silent rewrite of §1; otherwise it stays quiet, and it always lets the prompt through. Install it next to any other
+silent rewrite of §1. When the prompt reads as an advice question ("should I", "is it normal", "which is better",
+"worth it"), the same line asks for a worked case, its assumptions, the opposite argued and how sure the answer is;
+the line stands alone, so it works without the example skills (work-practice §4 has the full rules). Otherwise it
+stays quiet, and it always lets the prompt through; `--test` runs its self-test. Install it next to any other
 `UserPromptSubmit` hook in `~/.claude/settings.json`:
 
 ```json
 {"type": "command", "command": "python3 ~/.claude/skills/prompt-practice/scripts/prompt-nudge.py"}
 ```
 
-The nudge is one line of about 200 characters (about 50 tokens) on the prompts it fires on; this skill's body loads only when a brief or generator
+The nudge is one line of about 200 characters (about 50 tokens) on the prompts it fires on, 150 characters (about 40
+tokens) more when an advice question is also terse; this skill's body loads only when a brief or generator
 prompt is being written, or when asked.
 
 `${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model ladder**: the best prompt still gets a weak answer

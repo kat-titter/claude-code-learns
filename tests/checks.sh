@@ -28,11 +28,18 @@ one() {
             # four rules and passes a clean one; and the router's skill pick fires only where no skill has loaded:
             # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
             # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
-            # self-tests, and so does the model ladder
+            # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets both notes on a
+            # terse advice prompt and nothing on harness text
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
     python3 skills/prompt-practice/scripts/model-guard.py --test >/dev/null
+    python3 skills/prompt-practice/scripts/prompt-nudge.py --test >/dev/null
+    N=skills/prompt-practice/scripts/prompt-nudge.py
+    o=$(printf '%s' '{"prompt": "should i repot the fern now"}' | python3 "$N")
+    case "$o" in *Terse*'Advice question'*) ;; *) say "prompt-nudge lost a note on a terse advice prompt: $o"; return 1 ;; esac
+    o=$(printf '%s' '{"prompt": "<system-reminder> should i merge this"}' | python3 "$N")
+    [ -z "$o" ] || { say "prompt-nudge nudged harness text: $o"; return 1; }
     python3 skills/code-practice/scripts/py_style_test.py >/dev/null
     python3 skills/code-practice/scripts/slop_check_test.py >/dev/null
     python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
