@@ -97,12 +97,11 @@ and scheduled tasks.</p>
 <h2><span>00</span>from a correction to a principle</h2>
 <ol class="loop">
   <li><b>notice</b><span>a correction, a preference, surprise at a result, or the agent's own bug</span></li>
-  <li><b>generalize</b><span>which principle is this a case of? file it there as one more example</span></li>
-  <li><b>route</b><span>a general skill, your style skill, project memory, or CLAUDE.md</span></li>
-  <li><b>write</b><span>the gist in one line, as what to do: the behaviour, the example, the date</span></li>
-  <li><b>validate</b><span>it parses, triggers on realistic prompts and handles a second case</span></li>
-  <li><b>organize</b><span>one home per guideline; merge, split and compress on signals</span></li>
-  <li><b>watch</b><span>weekly: new skills upstream, gaps, health and footprint</span></li>
+  <li><b>choose the level</b><span>a general skill, your style skill, project memory, or CLAUDE.md</span></li>
+  <li><b>write what to do</b><span>the gist in one line: the behaviour, the example, the date</span></li>
+  <li><b>make sure it loads</b><span>it parses, triggers on realistic prompts and handles a second case</span></li>
+  <li><b>boil it down</b><span>a new case joins the principle it belongs to; merge, split and compress on signals</span></li>
+  <li><b>tidy weekly</b><span>new skills upstream, gaps, health and footprint</span></li>
 </ol>
 
 <h2><span>01</span>it listens for feedback</h2>
@@ -139,14 +138,16 @@ names the behaviour wanted, with the example and the reason: guidance the agent 
 would otherwise miss. A second case folds into the same line.</p>
 
 <h2><span>04</span>name the goblin and you summon it</h2>
-<p>In 2026, OpenAI's Codex prompt told GPT-5.5 to never talk about goblins, and some goblins still slipped
-through<sup class="ref"><a href="#r14">14</a></sup>. A rule against goblins has to say <em>goblins</em>. Models attend
-to every word in their context, and a "don't X" puts X right there. Larger language models handled negated
-instructions worse than smaller ones<sup class="ref"><a href="#r15">15</a></sup>, and Anthropic's prompting guide says
-to tell Claude what to do rather than what to avoid<sup class="ref"><a href="#r16">16</a></sup>.</p>
+<p>In 2026, GPT-5.5 picked up a goblin habit in training, and OpenAI's quick fix was a line in its Codex prompt:
+never talk about goblins. Goblins kept turning up in ChatGPT for a while after<sup class="ref"><a href="#r14">14</a></sup>.
+Whatever kept them around, the patch shows the bind: a rule against goblins has to say <em>goblins</em>, and a "don't
+X" puts X in the context. The evidence that negation trips models up comes from a study: larger language models
+handled negated instructions worse than smaller ones<sup class="ref"><a href="#r15">15</a></sup>. Anthropic's
+prompting guide gives the same advice for formatting: tell Claude what to do instead of what not to
+do<sup class="ref"><a href="#r16">16</a></sup>.</p>
 <p>So a correction that arrives as "no, the legend covers the data" is written down as "the legend gets its own band
 below the plot". Writing it that way is also a test of understanding: to name what you want, Claude first has to
-work out what you meant. A note it cannot yet phrase that way waits in the inbox for a second case.</p>
+work out what you meant.</p>
 
 <h2><span>05</span>it checks the lesson loads</h2>
 <ul class="tight">
@@ -157,12 +158,12 @@ work out what you meant. A note it cannot yet phrase that way waits in the inbox
   <li>It traces to a real moment. Anything that doesn't stays in the inbox.</li>
 </ul>
 
-<h2><span>06</span>your nudges boil down to principles</h2>
-<p>A library that keeps every correction as its own rule fills up with one idea in forty costumes: in one real
-library, a single week added 2,119 lines and marked 20 as repeats. So each big skill opens with five to nine
-principles, one line each, and a new correction joins one as an example. "3/8 of what?" becomes a case of
-<em>nothing leaves the reader asking "of what?"</em>, which also covers a table with no headers and an acronym nobody
-spelled out. Four skills rebuilt this way went from 41–99 words a bullet to 28–47.</p>
+<h2><span>06</span>your nudges boil down to rules of thumb</h2>
+<p>A library that keeps every correction as its own rule fills up with the same idea in many costumes: in one real
+library, the design skills ran about 90 words a bullet, 68–78% of them dated one-off cases. So the big skills now open
+with five to nine principles, one line each (all but two so far), and a new correction joins one as an example. "3/8
+of what?" becomes a case of <em>every number names its whole</em>, which also covers a table with headers and an
+acronym spelled out at first use. Four skills rebuilt this way went from 41–99 words a bullet to 28–47.</p>
 <p>Every guideline has one obvious home, so the next lesson knows where to go. When the signs show, refactor in one
 pass:</p>
 <ul class="tight">
@@ -309,7 +310,7 @@ own.</p>
   <li id="r12">Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: a review and quantitative synthesis. <i>Psychological Bulletin</i>, 132(3), 354–380. <a href="https://doi.org/10.1037/0033-2909.132.3.354">doi:10.1037/0033-2909.132.3.354</a></li>
   <li id="r13">Cowan, N. (2001). The magical number 4 in short-term memory: a reconsideration of mental storage capacity. <i>Behavioral and Brain Sciences</i>, 24(1), 87–114. <a href="https://doi.org/10.1017/S0140525X01003922">doi:10.1017/S0140525X01003922</a></li>
   <li id="r14">Tidbits. (2026, May 5). <i>ChatGPT's goblin obsession evades OpenAI's fixes</i>. <a href="https://tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes/">tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes</a></li>
-  <li id="r15">Jang, J., Ye, S., &amp; Seo, M. (2023). Can large language models truly understand prompts? A case study with negated prompts. <i>Proceedings of the 1st Transfer Learning for NLP Workshop</i>, PMLR 203, 52–62. <a href="https://arxiv.org/abs/2209.12711">arXiv:2209.12711</a></li>
+  <li id="r15">Jang, J., Ye, S., &amp; Seo, M. (2022; PMLR 2023). Can large language models truly understand prompts? A case study with negated prompts. <i>Proceedings of the 1st Transfer Learning for NLP Workshop</i>, PMLR 203, 52–62. <a href="https://arxiv.org/abs/2209.12711">arXiv:2209.12711</a></li>
   <li id="r16">Anthropic. <i>Prompting best practices</i>: "Tell Claude what to do instead of what not to do". Claude Platform Docs. <a href="https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices">platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices</a></li>
 </ol>
 
