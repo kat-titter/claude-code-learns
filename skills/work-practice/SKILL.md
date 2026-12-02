@@ -34,6 +34,8 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
 - **A choice or skip left unsaid** (P6): list every change, choice and skip with file and line.
 - **A timid change when the request points further** (P1): make the bigger move and say what it covers.
 - **Done reported before the check ran** (P5): run the fastest check that can fail, then report.
+- **A conclusion that was never run on a case** (P5): a tidy rule or a rounded number that sounds derived; run one
+  instance through it and argue the opposite, then send.
 - **A finding left as a recommendation** when building it was within reach and reversible (P1): build it on a branch
   and show it.
 - **A null or failed result softened, buried or rounded up** (P6): lead with it, with its n and interval.
@@ -123,6 +125,21 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   width; the full suite, mix or deck once the small check passes.
 - **Measure rather than eyeball** (P5): a checker or a number settles it, a screenshot does not (page-legibility-check,
   beat-align-audio).
+- **A conclusion ships with one worked case** (P5): a rule, recommendation or derived number goes out only after one
+  concrete instance has been run through it, with numbers, and the instance is shown in the reply. Advice questions
+  ("should I", "is it normal", "which is better") always get one, and prompt-nudge flags them. A number is computed,
+  not estimated; evidence used twice points the same way both times (sleep advice, 2026-12-02).
+- **Devil's advocate where unsure** (P5): every conclusion carries a confidence. Under about 90%, and for any rule or
+  advice, argue the opposite in a line as its best defender would. If it wins, the conclusion changes; if it ties, the
+  confidence drops and the reply says what would settle it; if it loses, the reason goes in the reply, and the answer
+  is stronger for it (2026-12-02).
+- **A second checker only when it pays** (P5): a fresh agent that gets the claim, the worked case and the sources, but
+  not the reasoning, checks a conclusion when the stakes are high (money, health, publishing, the irreversible) or the
+  confidence is under about 70%. Elsewhere the trace is the check: a checker costs a session, and review by three
+  (code-practice) already covers code (2026-12-02).
+- **Show the trace** (P6): advice, a decision someone will act on, or "trace?" gets the reasoning as a short protocol
+  in the reply: ASSUME, FACT with its tag, IF/THEN, CASE, DEVIL, SO with a confidence, WEAK for what would flip it
+  ([references/reasoning-trace.md](references/reasoning-trace.md), 2026-12-02).
 - **Time the loop** (P5): a check that takes minutes gets a smaller one: a cached input, a shorter excerpt, one case, a
   script that reads what a screenshot would show.
 - **Close the loop on the real thing** (P5): the deployed page, the rendered file, the pushed branch. Then say where to

@@ -68,6 +68,17 @@ the rule and a few words of each case; read this when a rule needs its full stor
   2026-10-27: "i dont see it in open studios".
 - **Watch every running job** (§4). 2026-10-26: "regular progress updates, job monitoring, check for stalls"; a
   Whisper run stuck at 20% CPU.
+- **A conclusion ships with one worked case** (§4, Gotchas). 2026-12-02: sleep advice said "open the curtains in
+  summer, close them in winter". The facts were right (June sunrise 5:49, December 7:23) and the rule was backwards:
+  it counted dawn light as a benefit without asking when the sleeper wakes, and counted the whole night's streetlight
+  when only the sleep window matters, where it is the same all year. One case (June sun 1h41 before a 7:30 wake)
+  shows it; the person caught it in one reply: "the logic seems inverted to me". A scan of the same week found two
+  more of the kind: one piece of evidence argued in opposite directions on consecutive turns, and a computed range
+  rounded toward the point being made ("15–16" for values that run 15.6–17.1).
+- **Devil's advocate, a second checker, the trace** (§4). 2026-12-02, the follow-up: "argue the opposite could be play
+  devil's advocate to help strengthen an argument, or check logic where uncertain. Remember, we're always estimating
+  certainty"; on a second agent, "Do we really need the second agent? Maybe."; on traces, "I like the protocol version
+  ... I want to see the assumptions"; and "advice type questions ... always ... have a worked case".
 
 ## P6. Report what is true, the null first, in the chat
 

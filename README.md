@@ -245,7 +245,7 @@ Everything stays on your machine, in `~/.claude`:
 ```
 install.sh               set up, or undo, in one command
 skills/capture-lesson/   the skill that writes skills, with its hooks
-skills/prompt-practice/  turns a terse or dictated request into a brief
+skills/prompt-practice/  briefs from terse requests, worked cases for advice
 skills/workflow-design/  loops inside a graph, with a working template
 skills/code-practice/    clean code, a tidy repo, review by three
 skills/judgement-calls/  what to do when two lessons disagree
