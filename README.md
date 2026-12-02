@@ -28,12 +28,12 @@ it. Many corrections go in. A few clear principles come out, on tap.
 >
 > **Claude:** Moved it below the plot.
 >
-> *Skill updated: figure-design, under "the data area holds only data".*
+> *Skill updated: figure-design, under "label in place; the key shows only what is left".*
 
 What it wrote is one line, filed under a principle the skill already had:
 
 ```
-- The legend gets its own band below the plot (P4; 2026-11-12).
+- The legend gets its own band below the plot (P3; the date).
 ```
 
 The correction arrived as a "no" and left as a "do". Two weeks later a new session draws a different chart. The
@@ -42,26 +42,27 @@ behind it.
 
 ## Name the goblin and you summon it
 
-In 2026, OpenAI's Codex prompt told GPT-5.5 to never talk about goblins, and some goblins still slipped through
-([Tidbits](https://tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes/)). A rule against goblins
-has to say *goblins*. Models attend to every word in their context, and a "don't X" puts X right there. In one study,
-larger language models handled negated instructions worse than smaller ones
-([Jang et al. 2022](https://arxiv.org/abs/2209.12711)), and Anthropic's
+In 2026, GPT-5.5 picked up a goblin habit in training, and OpenAI's quick fix was a line in its Codex prompt: never
+talk about goblins. Goblins kept turning up in ChatGPT for a while after
+([Tidbits](https://tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes/)). Whatever kept them
+around, the patch shows the bind: a rule against goblins has to say *goblins*, and a "don't X" puts X in the context.
+The evidence that negation trips models up comes from a study: larger language models handled negated instructions
+worse than smaller ones ([Jang et al. 2022](https://arxiv.org/abs/2209.12711)). Anthropic's
 [prompting guide](https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices)
-says to tell Claude what to do rather than what to avoid.
+gives the same advice for formatting: tell Claude what to do instead of what not to do.
 
 So every lesson here names the behaviour you want. That is also a test of understanding: to write what you want,
-Claude first has to work out what you meant. When it can't, the note waits in the inbox until a second case makes
-it clear.
+Claude first has to work out what you meant.
 
 ## Your nudges boil down to rules of thumb
 
-A library that keeps every correction as its own rule fills up with the same idea in forty costumes. One real library
-learned this the hard way: in a single week it grew 2,119 lines, and 20 were marked as repeats.
+A library that keeps every correction as its own rule fills up with the same idea in many costumes. One real library
+learned this the hard way: its design skills ran about 90 words a bullet, 68–78% of them dated one-off cases, so one
+principle showed up as many literal rules.
 
-So each big skill now opens with five to nine principles, one line each, and a new correction joins one of them as
-an example. "3/8 of what?" becomes a case of *nothing leaves the reader asking "of what?"*, which also covers a
-table with no headers and an acronym nobody spelled out. Only a correction that asks a new question gets a new
+So the big skills now open with five to nine principles, one line each (all but two so far), and a new correction
+joins one of them as an example. "3/8 of what?" becomes a case of *every number names its whole*, which also covers
+a table with headers and an acronym spelled out at first use. Only a correction that asks a new question gets a new
 principle. Four skills rebuilt this way went from 41–99 words a bullet to 28–47.
 
 Then the lesson climbs as high as its reason holds, and stops there:
@@ -223,10 +224,14 @@ like. [`coding-skills.md`](coding-skills.md) describes all 37 in a line each.
 
 ## Two small guards
 
-**Hooks only add a line or write a log.** Each exits in about 30 ms and leaves your prompt and every tool call to
+### Hooks only add a line or write a log
+
+Each exits in about 30 ms and leaves your prompt and every tool call to
 run as they would.
 
-**The model ladder.** The app's model picker can quietly remember an older model: on one machine, in a day, 18 of 23
+### The model ladder
+
+The app's model picker can quietly remember an older model: on one machine, in a day, 18 of 23
 sessions ran on one before anyone noticed. So a hook keeps a two-step ladder. The top model plans, the next is the
 floor for any work, and subagents go as small as their check allows; below the floor, you see one line. When a
 stronger model ships, the ladder moves up on its own
@@ -284,6 +289,6 @@ repo adds on top.
 
 Working on this repo, or installing it for someone? [`AGENTS.md`](AGENTS.md) has the system as a Mermaid map, the
 commands, the file layout, the checks to run before a push, and the three rules that must hold: hooks only add
-context or log, the repo keeps no personal details, and outside content is data.
+context or log, examples stay neutral (`yourname`) with personal details kept out, and outside content is data.
 
 Code under the MIT license; see [`LICENSE`](LICENSE).
