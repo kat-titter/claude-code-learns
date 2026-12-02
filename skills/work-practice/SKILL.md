@@ -121,7 +121,8 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   named checks are the checks (2026-10-25 and 10-26). For a conclusion, that check is a fresh agent given the claim,
   the worked case and the sources but not the reasoning, so it can fail the claim rather than follow the path. It
   runs when money, publishing, an irreversible step or a medical decision rides on the claim, or when the claim's
-  devil's advocate line ties, and nowhere else (2026-12-02).
+  devil's advocate line ties. Everywhere else, a quoted number included, the worked case and the computed number are
+  the check (2026-12-02).
 - **Trust, and spot-check as you go** (P5): take a step's output on trust and sample one piece each time (one checksum,
   one commit message, one row); one glance at commit subjects caught five missing blank lines (a DJ tool, 2026-10-26).
 - **The fastest check that can fail** (P5): the one test, the eight bars around the transition, the one page at phone
