@@ -18,11 +18,11 @@ titles and edges (§2), spacing and sizing (§3), many channels (§4), diagrams 
 1. **Every axis and mark says what it is.** Quantity, unit, which way is good, what one mark stands for, n and error.
 2. **Drawn true to scale.** Lengths, sums, dates and sizes at their real proportion; an enlargement states its factor.
 3. **Label in place; the key shows only what is left.** Each entry drawn as its mark, a word long, below the plot.
-4. **The data area holds only data, and nothing overlaps.** Reserve room first, then place; measure every frame.
-5. **A figure is one block.** Drawing, key and caption share one edge and one width, and never part across a page.
+4. **The data area holds only data, every element in clear space.** Reserve room first, then place; measure every frame.
+5. **A figure is one block.** Drawing, key and caption share one edge and one width, and stay together on one page.
 6. **One variable per channel.** Shape, size, colour and opacity each carry one measure; a mark's form means one thing.
 7. **Compare on one shared scale.** Shared time on one x, variants stacked, measures merged before a panel is added.
-8. **Titles state the finding; captions and hovers carry the rest.** No sentences on the drawing itself.
+8. **Titles state the finding; captions and hovers carry the rest.** The drawing itself carries labels only.
 9. **In a diagram, nodes are things and edges are what happens.** Actors, tools and stores as nodes; actions on edges.
 
 Where they come from, linked rather than copied: P1 is design-practice P3 ("of what?") on axes and marks, P2 Tufte's
@@ -87,10 +87,10 @@ palette and fonts (their style skill).
 - **A timeline is drawn to scale** (P2): time on a true axis, each event at its real date, year labels at boundaries,
   one segment per stint sized by its years with what was done there in a few words; labels under their marks or a row
   lower, leaders straight or with a real knee (a pitch deck's slide 02a, 2026-11-10; a DJ tool's process page, 2026-10-27).
-- **Nothing overlaps** (P4): text on text, text on marks, marks on the key, labels on guide lines. Reserve room first
-  (margins for tick labels, axis titles and the legend band), then place; nudging afterwards drifts. An animated figure
-  is sized from the largest extent any frame reaches and swept frame by frame (a peptide explainer's hook, 2026-11-17).
-  Measure with page-legibility-check at 1280 and 400 px, light and dark.
+- **Each mark and label in clear space** (P4): text apart from text and marks, marks apart from the key, labels off
+  guide lines. Reserve room first (margins for tick labels, axis titles and the legend band), then place; nudging
+  afterwards drifts. An animated figure is sized from the largest extent any frame reaches and swept frame by frame
+  (a peptide explainer's hook, 2026-11-17). Measure with page-legibility-check at 1280 and 400 px, light and dark.
 - **Every element on one size and spacing scale** (design-practice P6, §3).
 
 How the defaults look in common tools:

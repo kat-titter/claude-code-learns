@@ -16,11 +16,11 @@ written and are cited by name; figures that respond add interactive-figures.
 ## Principles
 
 1. **The first screen is the work, in the order it is used.** Subject and main actions lead; process and totals sit lower.
-2. **The control invites the action; no sentence explains it.** What responds looks pressable, what only reads stays still.
+2. **The control invites the action by its look alone.** What responds looks pressable, what only reads stays still.
 3. **A control takes the shape of its job and sits on its object.** Discrete or continuous as the thing is, on the thing.
 4. **The frame holds still.** Only what the person moved moves: header, axis, widths and folds keep place in every state.
 5. **A hover answers one question, short.** The item under the pointer and its one value; a card that teaches in a line.
-6. **The system answers at once and never goes quiet.** A press answers at its control, a wait shows it is alive.
+6. **The system answers at once and keeps answering.** A press answers at its control, a wait shows it is alive.
 7. **The person keeps control.** What they asked for stays in view, a verdict can be taken back, stop means now.
 8. **Borrow the conventions people already know.** A drawn star, a stop square, a frozen header row read at once.
 
