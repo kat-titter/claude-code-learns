@@ -61,7 +61,7 @@ class Svg:
         self.add(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
                  f'fill="{fill or self.t["ink"]}" text-anchor="{anchor}"{ls}>{esc(s)}</text>')
 
-    def node(self, x, y, w, h, kind, title, lines=(), stack=0):
+    def node(self, x, y, w, h, kind, title, lines=(), stack=0, step=18):
         """A box for code, Claude or what it keeps; a page with a folded corner for a file. lines: (text, is_mono)."""
         stroke, fill, ink = self.t[kind]
         for k in range(stack, 0, -1):   # cards behind: the same step, run once per unit
@@ -82,7 +82,7 @@ class Svg:
             cy += 20
         for s, mono in lines:
             self.text(x + 14, cy, s, 12.5 if mono else 13, self.t['ink'], MONO if mono else SANS)
-            cy += 18
+            cy += step
         CHECK.append((ink, fill))
         CHECK.append((self.t['ink'], fill))
 
@@ -256,8 +256,9 @@ def between_markers(html, name, content):
     return html[:a + len(start)] + content + html[b:]
 
 
-HOOKS = [('feedback-nudge.py', 1), ('skill-router.py', 1), ('prompt-nudge.py', 1), ('scan-corrections.py', 1),
-         ('skill-usage-log.py', 1), ('add a line or log, never block', 0)]   # the first three add a line, the last two log
+HOOKS = [('feedback-nudge.py', 1), ('skill-router.py', 1), ('prompt-nudge.py', 1), ('model-guard.py', 1),
+         ('scan-corrections.py', 1), ('skill-usage-log.py', 1),
+         ('add a line or log, never block', 0)]   # the first four add a line, the last two log
 
 
 def how_it_works(t):
@@ -267,7 +268,7 @@ def how_it_works(t):
     M, R, W = 175, 495, 220
     s.band(M, 40, 'every turn')
     s.human(60, 52)
-    s.node(M, 56, W, 146, 'code', 'hooks', HOOKS)
+    s.node(M, 56, W, 146, 'code', 'hooks', HOOKS, step=16)
     s.node(R, 56, W, 72, 'claude', 'Claude', [('in your session', 0)])
     s.edge([(94, 92), (M - 3, 92)]); s.label(134, 84, ['a correction'], 'middle')
     s.edge([(M + W, 82), (R - 3, 82)]); s.label(445, 74, ['a reminder,'], 'middle'); s.label(445, 101, ['likely skill'], 'middle')
@@ -309,7 +310,7 @@ def how_it_works_phone(t):
     s.band(X, 30, 'every turn')
     s.human(A, 44)
     s.edge([(A, 124), (A, 149)]); s.label(92, 141, ['a correction'])
-    s.node(X, 152, W, 146, 'code', 'hooks', HOOKS)
+    s.node(X, 152, W, 146, 'code', 'hooks', HOOKS, step=16)
     s.edge([(A, 298), (A, 335)]); s.label(92, 321, ['a reminder, the likely skill'])
     s.node(X, 338, W, 52, 'claude', 'Claude', [('in your session', 0)])
     s.edge([(A, 390), (A, 435)]); s.label(92, 418, ['a one-line lesson'])

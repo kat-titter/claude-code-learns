@@ -169,13 +169,15 @@ example skill [`workflow-design`](skills/workflow-design/SKILL.md) holds them, w
 [Loops & Graphs](https://x.com/HoodieFade_/status/2117959235690524883), 2026-11-04; the
 [explainer page](https://kat-titter.github.io/claude-code-learns/) draws it.)
 
-## The model floor
+## The model ladder
 
 A good brief still gets a weak answer from the wrong model. The app's model picker can remember an older model
 without a word, and on one machine it did: in a day, 18 of 23 sessions and 82% of the replies ran on an older model
-before anyone noticed. So one hook holds a floor, Opus 5.5 by default. Below it, you see one line and Claude says so
-first thing, once per session. `model-guard.py --report` counts each day's slips, so none goes unseen.
-How it works: [`prompt-practice` §5](skills/prompt-practice/SKILL.md#5-automation).
+before anyone noticed. So one hook keeps a ladder of every model it has seen. The strongest plans, the next one is the
+floor for any work, and subagents go as small as their check allows. Below the floor, you see one line and Claude says
+so first. When a stronger model ships, the first session on it moves the whole ladder up, with no edit.
+`model-guard.py --report` counts each day's slips. How it works:
+[`prompt-practice` §5](skills/prompt-practice/SKILL.md#5-automation).
 
 ## What's in the box
 

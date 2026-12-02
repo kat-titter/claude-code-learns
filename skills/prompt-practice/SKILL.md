@@ -109,14 +109,22 @@ silent rewrite of §1; otherwise it stays quiet, and it always lets the prompt t
 The nudge is one line of about 200 characters (about 50 tokens) on the prompts it fires on; this skill's body loads only when a brief or generator
 prompt is being written, or when asked.
 
-`${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model floor**: the best prompt still gets a weak answer from
-a model below the one you meant, and a model picker can remember an older model without a word. It runs at
-`SessionStart` and on every prompt, reads the model that is answering (the event's field, else the last reply in the
-transcript) and, below the floor, shows you one line and asks the session to say it in its first line. Once per
-session and model, so a cheaper model picked on purpose is named once, not nagged. The floor is `opus-5.5` unless
-`~/.claude/model-floor` holds another (`fable-5.2`, say). `model-guard.py --report --days 7` counts, per day, the
-sessions and replies that ran below it, so a slip nobody saw still shows. Name the model in every session or
-subagent brief too: the floor catches the main thread, not a subagent.
+`${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model ladder**: the best prompt still gets a weak answer
+from a model below the one you meant, and a model picker can remember an older model without a word. The ladder is
+every model the machine has seen, strongest first (haiku < sonnet < opus < fable, then version). Its top plans; the
+one below it is the floor for any work; fan-out goes as small as each job's check allows.
+
+| moment | model | the hook says |
+|---|---|---|
+| starting, or plan mode | the top (now fable-5.2); the floor when the top is out of tokens | one soft line, below the top |
+| any turn | the floor or above (now opus-5.5) | you see a line, and the session says it first |
+| a subagent | `"haiku"` to search or read, `"sonnet"` for routine edits a check verifies, `"opus"` or the session's for judgement | one line, when a call names no model |
+
+A model is learned the first time a hook sees it, so a stronger release becomes the top and the old top becomes the
+floor with no edit; family names in a subagent call already follow each family's newest release. Each line shows
+once per session, so a choice made on purpose is named once. `~/.claude/model-floor` pins the floor;
+`model-guard.py --report --days 7` prints the ladder, each day's sessions and replies below the floor, and the
+subagent replies per model, so a slip, or a fan-out left on the top model, still shows.
 
 ## Provenance
 
