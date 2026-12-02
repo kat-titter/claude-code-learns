@@ -16,7 +16,7 @@ page-legibility-check. For a person with a style profile, read it too (`<name>-s
 
 1. **Every element earns its place.** Say in a sentence what it tells the reader; if another element says it, one goes.
 2. **One thing, one form.** Each fact, colour meaning, symbol, icon and style appears once and means one thing everywhere.
-3. **Nothing leaves the reader asking "of what?"** Every number, table, fraction, timing and new term names its whole.
+3. **Everything shown answers "of what?"** Every number, table, fraction, timing and new term names its whole.
 4. **Meaning in the medium that carries it, words last.** Position, marks, plots and icons show; words add the rest.
 5. **Nearness and alignment claim relation.** What is used together sits together; what is unrelated gets its own shape.
 6. **Few measures, held exactly.** One left edge, one spacing scale, one type scale, full rows; measure the paint.

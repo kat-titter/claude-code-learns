@@ -70,7 +70,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   A DJ tool's first screen, 2026-11-05: "transitions, sound labels right align closer to the thing"; a DJ tool's swap list, the
   same day: "table row and col labels should be outside of table region". "balanced heatmap" for shading every step.
 
-## P4. The data area holds only data, and nothing overlaps
+## P4. The data area holds only data, every element in clear space
 
 - **A figure measured over its cycle** (§1). A peptide explainer's hook, 2026-11-17: a 3D turn rose into the byline:
   "separation of elements is important"; the box now comes from the turn's extent, 66 px clear in every frame.
