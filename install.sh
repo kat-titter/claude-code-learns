@@ -46,9 +46,12 @@ want = [('UserPromptSubmit', None, 'capture-lesson', 'feedback-nudge.py'),
         ('UserPromptSubmit', None, 'prompt-practice', 'prompt-nudge.py'),
         ('SessionStart', None, 'prompt-practice', 'model-guard.py'),
         ('UserPromptSubmit', None, 'prompt-practice', 'model-guard.py'),
+        ('PostModelSwitch', None, 'prompt-practice', 'model-guard.py'),
+        ('PreToolUse', 'Agent|Task', 'prompt-practice', 'model-guard.py'),
         ('Stop', None, 'capture-lesson', 'scan-corrections.py'),
         ('PreToolUse', 'Skill', 'capture-lesson', 'skill-usage-log.py'),
         ('UserPromptExpansion', None, 'capture-lesson', 'skill-usage-log.py')]
+SPEAKS = ('feedback-nudge.py', 'skill-router.py', 'prompt-nudge.py', 'model-guard.py')   # these talk back: run sync
 ours = lambda entry: any(f'{sk}/scripts/{sc}' in json.dumps(entry) for _, _, sk, sc in want)
 changed = []
 if mode == 'remove':
@@ -66,7 +69,7 @@ else:
         if f'{skill}/scripts/{script}' in json.dumps(hooks.get(event, [])):
             continue
         hook = {'type': 'command', 'command': f'python3 "{os.path.abspath(skills)}/{skill}/scripts/{script}"', 'timeout': 10}
-        if event not in ('UserPromptSubmit', 'SessionStart'):
+        if script not in SPEAKS:
             hook['async'] = True        # loggers: nothing to say back, so the reply never waits on them
         entry = {'hooks': [hook]}
         if matcher:
@@ -180,8 +183,8 @@ code-practice|Clean code and a repo a newcomer reads at a glance; code_audit.py.
 ROWS
 fi
 
-# 6. the hooks: feedback nudge, skill router, prompt nudge and model floor (each prompt; the floor also at session
-#    start), correction scan (after each reply), usage log (each skill use)
+# 6. the hooks: feedback nudge, skill router, prompt nudge and model ladder (each prompt; the ladder also at session
+#    start, on a model switch and on a subagent call), correction scan (after each reply), usage log (each skill use)
 hooks add
 
 say ""

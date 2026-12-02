@@ -14,11 +14,17 @@
       { "hooks": [ { "type": "command", "timeout": 10,
         "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
     ],
+    "PostModelSwitch": [
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
+    ],
     "Stop": [
       { "hooks": [ { "type": "command", "timeout": 10, "async": true,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/scan-corrections.py\"" } ] }
     ],
     "PreToolUse": [
+      { "matcher": "Agent|Task", "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] },
       { "matcher": "Skill", "hooks": [ { "type": "command", "timeout": 10, "async": true,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/skill-usage-log.py\"" } ] }
     ],
