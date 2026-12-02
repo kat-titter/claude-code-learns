@@ -16,4 +16,6 @@
 .skill-index.json.tmp
 .corrections-seen
 .style-skill
+.model-guard.json
+.model-ladder.json
 __pycache__/

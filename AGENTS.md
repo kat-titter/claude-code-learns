@@ -17,7 +17,7 @@ The same graph as the README figure. Every arrow names the value it carries.
 ```mermaid
 flowchart TB
   you(("you"))
-  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>prompt-nudge.py, scan-corrections.py,<br/>skill-usage-log.py"]
+  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>prompt-nudge.py, model-guard.py,<br/>scan-corrections.py, skill-usage-log.py"]
   claude["Claude, in your session"]
   logs[/"lessons-inbox.md<br/>skill-usage.log"/]
   lib["your library<br/>skills, your style skill, project memory"]
@@ -75,7 +75,7 @@ skills/capture-lesson/        how a lesson is generalized, routed, written
                               the audit, the library page; lessonlib shared
   weekly-watch.md             the weekly agent's prompt: steps, lanes, scope
   daily-nudge.md              the daily agent's prompt: one pick, 8 loose ends
-skills/prompt-practice/       a terse request becomes a brief; has a hook
+skills/prompt-practice/       a terse request becomes a brief; the model floor
 skills/workflow-design/       loops inside a graph; check-repair.js template
 skills/code-practice/         clean code and repo layout; code_audit.py reads
                               page-design rules as code; py_style.py checks the

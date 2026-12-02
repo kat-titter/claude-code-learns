@@ -1,7 +1,7 @@
 ---
 name: prompt-practice
 description: Turns a short, dictated, typo'd or vague request into a clear brief before work starts, and writes strong prompts for others - subagent and session briefs, scheduled tasks, system prompts, and image, music or voice generator prompts. Use when a request is terse or dictated, when writing any brief or prompt, or when asked to "rewrite", "improve" or "fix my prompt".
-when_to_use: Before the first tool call on a dictated or terse request; before sending a subagent prompt, session brief or workflow; when a session needed two corrections on the same point. A hook adds a one-line nudge to dictated prompts.
+when_to_use: Before the first tool call on a dictated or terse request; before sending a subagent prompt, session brief or workflow; when a session needed two corrections on the same point. Hooks nudge dictated prompts and flag a low model.
 ---
 
 # Prompt practice
@@ -108,6 +108,22 @@ silent rewrite of §1; otherwise it stays quiet, and it always lets the prompt t
 
 The nudge is one line of about 200 characters (about 50 tokens) on the prompts it fires on; this skill's body loads only when a brief or generator
 prompt is being written, or when asked.
+
+`${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model ladder**: the best prompt still gets a weak answer
+from a model below the one you meant, and a model picker can remember an older model without a word. The ladder is
+two models, a top that plans and a floor for any work (families rank haiku < sonnet < opus < fable, then version); fan-out goes as small as each job's check allows.
+
+| moment | model | the hook says |
+|---|---|---|
+| starting, or plan mode | the top (fable-5.2 on 2026-12-01); the floor when the top is out of tokens | one soft line, below the top |
+| any turn | the floor or above (opus-5.5 on 2026-12-01) | you see a line, and the session says it first |
+| a subagent | `"haiku"` to search or read, `"sonnet"` for routine edits a check verifies, `"opus"` or the session's for judgement | one line, when a call names no model |
+
+Only a model stronger than the top, once it has answered, moves the ladder: it becomes the top and the old top the
+floor with no edit; family names in a subagent call already follow each family's newest release. Each line shows
+once per session, so a choice made on purpose is named once. Edit `floor` in `~/.claude/.model-ladder.json` to pin it;
+`model-guard.py --report --days 7` prints the ladder, each day's sessions and replies below the floor, and the
+subagent replies per model, so a slip, or a fan-out left on the top model, still shows.
 
 ## Provenance
 
