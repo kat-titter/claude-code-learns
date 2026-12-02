@@ -52,7 +52,9 @@ IF      the sun rises before waking THEN its light lands during sleep: a cost
 IF      the sun rises near waking THEN it works as an alarm: a benefit
 CASE    June: 5:49 is 1h41 before 7:30: cost     (computed)
 CASE    December: 7:23 is 7 min before 7:30: alarm
-DEVIL   open in summer, since morning light sets the body clock. Loses: the clock wants it on waking, not asleep
+DEVIL   open in summer, since morning light sets the body clock.
+        Loses: the clock wants that light on waking, not during sleep
 SO      closed in summer, open in winter         ~85%
-WEAK    waking before sunrise in June; a streetlight aimed at the bed (then a mask, any season)
+WEAK    waking before sunrise in June; a streetlight aimed at the bed
+        (then a mask, in any season)
 ```
