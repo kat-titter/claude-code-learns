@@ -1,7 +1,7 @@
 ---
 name: prompt-practice
 description: Turns a short, dictated, typo'd or vague request into a clear brief before work starts, and writes strong prompts for others - subagent and session briefs, scheduled tasks, system prompts, and image, music or voice generator prompts. Use when a request is terse or dictated, when writing any brief or prompt, or when asked to "rewrite", "improve" or "fix my prompt".
-when_to_use: Before the first tool call on a dictated or terse request; before sending a subagent prompt, session brief or workflow; when a session needed two corrections on the same point. A hook adds a one-line nudge to dictated prompts.
+when_to_use: Before the first tool call on a dictated or terse request; before sending a subagent prompt, session brief or workflow; when a session needed two corrections on the same point. Hooks nudge dictated prompts and flag a low model.
 ---
 
 # Prompt practice
@@ -108,6 +108,15 @@ silent rewrite of §1; otherwise it stays quiet, and it always lets the prompt t
 
 The nudge is one line of about 200 characters (about 50 tokens) on the prompts it fires on; this skill's body loads only when a brief or generator
 prompt is being written, or when asked.
+
+`${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model floor**: the best prompt still gets a weak answer from
+a model below the one you meant, and a model picker can remember an older model without a word. It runs at
+`SessionStart` and on every prompt, reads the model that is answering (the event's field, else the last reply in the
+transcript) and, below the floor, shows you one line and asks the session to say it in its first line. Once per
+session and model, so a cheaper model picked on purpose is named once, not nagged. The floor is `opus-5.5` unless
+`~/.claude/model-floor` holds another (`fable-5.2`, say). `model-guard.py --report --days 7` counts, per day, the
+sessions and replies that ran below it, so a slip nobody saw still shows. Name the model in every session or
+subagent brief too: the floor catches the main thread, not a subagent.
 
 ## Provenance
 

@@ -6,7 +6,13 @@
       { "hooks": [ { "type": "command", "timeout": 10,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/skill-router.py\"" } ] },
       { "hooks": [ { "type": "command", "timeout": 10,
-        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/prompt-nudge.py\"" } ] }
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/prompt-nudge.py\"" } ] },
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
     ],
     "Stop": [
       { "hooks": [ { "type": "command", "timeout": 10, "async": true,
