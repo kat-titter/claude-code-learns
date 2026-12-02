@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="740" height="850" viewBox="0 0 740 850" role="img" aria-label="How it works: every turn, your correction becomes a one-line lesson; every week, scripts read the notebook and outside posts, a weekly agent drafts at most five proposals, and the ones that need you come back to you, one yes per lane.">
 <title>How it works: every turn, your correction becomes a one-line lesson; every week, scripts read the notebook and outside posts, a weekly agent drafts at most five proposals, and the ones that need you come back to you, one yes per lane.</title>
-<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#8a928f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e9a8b"/><stop offset=".5" stop-color="#7d8582"/><stop offset="1" stop-color="#a5788b"/></linearGradient></defs>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#8a928f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a928f"/><stop offset=".5" stop-color="#8a928f"/><stop offset="1" stop-color="#8a928f"/></linearGradient></defs>
 <rect x="0.5" y="0.5" width="739" height="849" fill="#ffffff" stroke="#e3e7e5"/>
 <text x="175" y="40" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" font-weight="500" fill="#5d6662" text-anchor="start" letter-spacing="1.2">EVERY TURN</text>
-<circle cx="60" cy="63.0" r="11.0" fill="#e0156f"/>
-<path d="M38.0 105.0C38.0 83.0 48.0 79.0 60 79.0C72.0 79.0 82.0 83.0 82.0 105.0Z" fill="#e0156f"/>
-<text x="60" y="125.0" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#c4105f" text-anchor="middle">you</text>
-<rect x="175" y="56" width="220" height="146" rx="0" fill="#e3f8ef" stroke="#00a876" stroke-width="1.6"/>
-<text x="189" y="79" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#00704f" text-anchor="start">hooks</text>
+<circle cx="60" cy="63.0" r="11.0" fill="#0c0f0e"/>
+<path d="M38.0 105.0C38.0 83.0 48.0 79.0 60 79.0C72.0 79.0 82.0 83.0 82.0 105.0Z" fill="#0c0f0e"/>
+<text x="60" y="125.0" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#0c0f0e" text-anchor="middle">you</text>
+<rect x="175" y="56" width="220" height="146" rx="0" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="189" y="79" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#116329" text-anchor="start">hooks</text>
 <text x="189" y="99" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">feedback-nudge.py</text>
 <text x="189" y="115" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skill-router.py</text>
 <text x="189" y="131" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">prompt-nudge.py</text>
@@ -15,7 +15,7 @@
 <text x="189" y="163" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">scan-corrections.py</text>
 <text x="189" y="179" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skill-usage-log.py</text>
 <text x="189" y="195" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#0c0f0e" text-anchor="start">add a line or log, never block</text>
-<rect x="495" y="56" width="220" height="72" rx="3" fill="#f4f6f5" stroke="url(#pearl)" stroke-width="1.6"/>
+<rect x="495" y="56" width="220" height="72" rx="3" fill="#ffffff" stroke="#5d6662" stroke-width="1.6"/>
 <text x="509" y="79" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#0c0f0e" text-anchor="start">Claude</text>
 <text x="509" y="99" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#0c0f0e" text-anchor="start">in your session</text>
 <path d="M94 92L172 92" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
@@ -28,8 +28,8 @@
 <text x="189" y="311" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skill-usage.log</text>
 <path d="M285 202L285 267" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <text x="295" y="240" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">a quoted line, a skill used</text>
-<rect x="495" y="270" width="220" height="88" rx="3" fill="#fde7f0" stroke="#e0156f" stroke-width="1.6"/>
-<text x="509" y="293" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#c4105f" text-anchor="start">your library</text>
+<rect x="495" y="270" width="220" height="88" rx="3" fill="#fbeee8" stroke="#d97757" stroke-width="1.6"/>
+<text x="509" y="293" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#a8492a" text-anchor="start">your library</text>
 <text x="509" y="313" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#0c0f0e" text-anchor="start">skills, e.g. workflow-design</text>
 <text x="509" y="331" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#0c0f0e" text-anchor="start">your style skill</text>
 <text x="509" y="349" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#0c0f0e" text-anchor="start">project memory</text>
@@ -42,8 +42,8 @@
 <text x="175" y="420" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" font-weight="500" fill="#5d6662" text-anchor="start" letter-spacing="1.2">EVERY WEEK</text>
 <path d="M285 334L285 433" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <text x="295" y="370" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">the week's lines</text>
-<rect x="175" y="436" width="220" height="92" rx="0" fill="#e3f8ef" stroke="#00a876" stroke-width="1.6"/>
-<text x="189" y="459" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#00704f" text-anchor="start">weekly scripts</text>
+<rect x="175" y="436" width="220" height="92" rx="0" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="189" y="459" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#116329" text-anchor="start">weekly scripts</text>
 <text x="189" y="479" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skills-watch.py</text>
 <text x="189" y="497" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">trigger-misses.py</text>
 <text x="189" y="515" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">practice-watch.py</text>
@@ -58,7 +58,7 @@
 <path d="M535 358L535 414L440 414L440 454L398 454" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <text x="543" y="414" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">last week's</text>
 <text x="543" y="429" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">text: landed?</text>
-<rect x="175" y="594" width="220" height="64" rx="3" fill="#f4f6f5" stroke="url(#pearl)" stroke-width="1.6"/>
+<rect x="175" y="594" width="220" height="64" rx="3" fill="#ffffff" stroke="#5d6662" stroke-width="1.6"/>
 <text x="189" y="617" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#0c0f0e" text-anchor="start">weekly agent</text>
 <text x="189" y="637" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">weekly-watch.md</text>
 <path d="M285 528L285 591" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
@@ -76,13 +76,13 @@
 <path d="M175 778L60 778L60 133" fill="none" stroke="#8a928f" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <text x="70" y="634" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">your yes,</text>
 <text x="70" y="649" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">one per lane</text>
-<circle cx="31" cy="817" r="4" fill="#e0156f"/><path d="M24 828C24 822 38 822 38 828Z" fill="#e0156f"/>
+<circle cx="31" cy="817" r="4" fill="#0c0f0e"/><path d="M24 828C24 822 38 822 38 828Z" fill="#0c0f0e"/>
 <text x="45" y="826" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">you</text>
-<rect x="86" y="814" width="14" height="14" rx="0" fill="#e3f8ef" stroke="#00a876" stroke-width="1.5"/>
+<rect x="86" y="814" width="14" height="14" rx="0" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
 <text x="107" y="826" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">code: a check a program can fail</text>
-<rect x="340" y="814" width="14" height="14" rx="2" fill="#f4f6f5" stroke="url(#pearl)" stroke-width="1.5"/>
+<rect x="340" y="814" width="14" height="14" rx="2" fill="#ffffff" stroke="#5d6662" stroke-width="1.5"/>
 <text x="361" y="826" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">Claude</text>
-<rect x="422" y="814" width="14" height="14" rx="2" fill="#fde7f0" stroke="#e0156f" stroke-width="1.5"/>
+<rect x="422" y="814" width="14" height="14" rx="2" fill="#fbeee8" stroke="#d97757" stroke-width="1.5"/>
 <text x="443" y="826" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">what it keeps</text>
 <path d="M550 814H559L564 819V828H550Z" fill="#f1f3f2" stroke="#a9b0ad" stroke-width="1.3"/>
 <text x="571" y="826" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#5d6662" text-anchor="start">a file</text>

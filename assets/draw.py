@@ -3,11 +3,12 @@
 
 Usage: python3 assets/draw.py          writes assets/*-light.svg and assets/*-dark.svg; the home-screen icon and share
                                        card (light only: assets/render_png.py turns them into PNGs); and the tab icon
-                                       and specimen mark into index.html, between their markers
-Each colour has one meaning, in every figure and on index.html: pink is yours (you, your corrections and what it
-keeps of them), mint is code (a check a program can fail, drawn as a square box), the pearl edge is Claude, grey pages
-are files. The mark is a specimen: your pink corrections tracked into one pink drop, a principle, inside the mint
-bounding box of the check that holds it. Exits 1 if any text colour falls under WCAG AA (4.5:1) on the fill it sits on, or
+                                       and the mark into index.html, between their markers
+Each colour has one meaning, in every figure and on index.html: orange is what goes into Claude (the principles it
+keeps), green is code (a check a program can fail, drawn as a square box, and each correction as a commit square), ink
+is you, Claude's own boxes are grey-edged, grey pages are files. The mark: the tagline's baseline runs on as a time
+line, a green square per correction stands on it, fewer each week, and they end in one orange drop, the principle.
+Exits 1 if any text colour falls under WCAG AA (4.5:1) on the fill it sits on, or
 any icon mark under 3:1 on its ground.
 """
 import math, os, sys
@@ -22,15 +23,15 @@ SANS = "Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-s
 # kinds are (stroke, fill, title ink); claude's stroke is the pearl gradient each Svg defines
 THEMES = {
     'light': dict(bg='#ffffff', hair='#e3e7e5', ink='#0c0f0e', muted='#5d6662', edge='#8a928f',
-                  you=('#e0156f', '#fde7f0', '#c4105f'), pearl=('#6e9a8b', '#7d8582', '#a5788b'),
-                  claude=('url(#pearl)', '#f4f6f5', '#0c0f0e'), code=('#00a876', '#e3f8ef', '#00704f'),
-                  keep=('#e0156f', '#fde7f0', '#c4105f'), file=('#a9b0ad', '#f1f3f2', '#0c0f0e')),
+                  you=('#0c0f0e', '#f1f3f2', '#0c0f0e'), pearl=('#8a928f', '#8a928f', '#8a928f'),
+                  claude=('#5d6662', '#ffffff', '#0c0f0e'), code=('#1a7f37', '#dafbe1', '#116329'),
+                  keep=('#d97757', '#fbeee8', '#a8492a'), file=('#a9b0ad', '#f1f3f2', '#0c0f0e')),
     'dark': dict(bg='#000000', hair='#1f2322', ink='#f3f5f4', muted='#8e9894', edge='#6b7370',
-                 you=('#ff4d94', '#2a0b19', '#ff6fa8'), pearl=('#cdeee0', '#f3f5f4', '#f5d2e1'),
-                 claude=('url(#pearl)', '#0f1211', '#f3f5f4'), code=('#4ef0b0', '#06261b', '#4ef0b0'),
-                 keep=('#ff4d94', '#2a0b19', '#ff6fa8'), file=('#4a5250', '#141817', '#f3f5f4')),
+                 you=('#f3f5f4', '#141817', '#f3f5f4'), pearl=('#9aa3a0', '#9aa3a0', '#9aa3a0'),
+                 claude=('#8e9894', '#000000', '#f3f5f4'), code=('#3fb950', '#0b2a16', '#3fb950'),
+                 keep=('#d97757', '#2e1a12', '#e8875f'), file=('#4a5250', '#141817', '#f3f5f4')),
 }
-BRAND = THEMES['dark']   # the banner, the icons and the share card are light on black in either theme
+BRAND = THEMES['dark']   # the icons and the share card are light on black; the banner follows the theme
 
 
 def lum(h):
@@ -152,99 +153,79 @@ KEY = [('you', 'you'), ('code', 'code: a check a program can fail'), ('claude', 
        ('keep', 'what it keeps'), ('file', 'a file')]
 
 
-# the specimen: twelve corrections (pink points, x and y in a 0-1 field left of the box) tracked into one principle
-# (the pink drop) inside the check's mint bounding box; the label's number echoes the pull request that filed lessons under principles
-CORRECTIONS = [(.30, .04), (.58, .33), (.12, .62), (.86, .86), (.44, 1.0), (1.0, .0), (.0, .94), (.94, 1.0),
-               (.72, .55), (.16, .27), (.98, .71), (.80, .18)]
-LABEL = ('PRINCIPLE-049', f'from {len(CORRECTIONS)} corrections')
+# the mark: the sentence's baseline runs on as a time line; corrections stand on it as green squares, one per
+# correction, like commits in a contribution graph, fewer each week as the principle forms; the principle is the one
+# orange drop at its end, what goes into Claude
+WEEKS = (4, 3, 2, 2, 1)   # corrections per week, twelve in all, tapering to none
 GRAPHIC = []   # (mark, ground) pairs a graphic must hold at 3:1
 STALE = []   # PNG sources this run changed
 URI_SAFE = "=:/;,()-.'"   # left readable in the data URI; < > # { } and spaces are escaped
 
 
-def drop(cx, cy, r, h):
-    """A drop, tip up and sharp: the tip h above the centre of a circle of radius r."""
+def drop(cx, by, r, k=2.15):
+    """A drop, tip up and sharp, its round bottom resting on the line y = by."""
+    cy, h = by - r, r * k
     th = math.acos(r / h)
     lx, rx, y = cx - r * math.sin(th), cx + r * math.sin(th), cy - r * math.cos(th)
-    return f'M{cx:.2f} {cy - h:.2f}L{rx:.2f} {y:.2f}A{r:g} {r:g} 0 1 1 {lx:.2f} {y:.2f}Z'
+    return f'M{cx:.2f} {cy - h:.2f}L{rx:.2f} {y:.2f}A{r:.2f} {r:.2f} 0 1 1 {lx:.2f} {y:.2f}Z'
 
 
-def corners(x0, y0, x1, y1, tick):
-    """A HUD bounding box: four corner ticks."""
-    return (f'M{x0} {y0 + tick}V{y0}H{x0 + tick}M{x1 - tick} {y0}H{x1}V{y0 + tick}M{x1} {y1 - tick}V{y1}H{x1 - tick}'
-            f'M{x0 + tick} {y1}H{x0}V{y1 - tick}')
-
-
-def specimen(c, x0, y0, x1, y1, field=None, labels=True, glow='g'):
-    """The mark, in a box from (x0, y0) to (x1, y1). c: colours (pink, mint, muted, glow opacity), hexes or CSS
-    vars. field: (fx0, fy0, fx1, fy1), where the corrections sit; None draws the principle alone."""
-    pink, mint, muted, a = c
-    w = x1 - x0
-    r = w * 0.214
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2 + r * 0.4
-    out = [f'<defs><radialGradient id="{glow}"><stop offset="0" stop-color="{pink}" stop-opacity="{a}"/>'
-           f'<stop offset="1" stop-color="{pink}" stop-opacity="0"/></radialGradient></defs>']
-    if field:
-        fx0, fy0, fx1, fy1 = field
-        pts = [(fx0 + px * (fx1 - fx0), fy0 + py * (fy1 - fy0)) for px, py in CORRECTIONS]
-        out.append(f'<path d="{"".join(f"M{x:.1f} {y:.1f}L{cx:.1f} {cy - r * .4:.1f}" for x, y in pts)}" '
-                   f'stroke="{pink}" stroke-width=".8" opacity=".3"/>')
-        out.append(''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{max(2, w * .021):.1f}" fill="{pink}"/>'
-                           for x, y in pts))
-    out.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r * 2.6:.1f}" fill="url(#{glow})"/>')
-    out.append(f'<path d="{drop(cx, cy, r, r * 2.15)}" fill="{pink}"/>')
-    out.append(f'<path d="{corners(x0, y0, x1, y1, round(w * .1))}" stroke="{mint}" stroke-width="{max(1.6, w * .011):.1f}" '
-               f'fill="none"/>')
-    if labels:
-        size = max(12, round(w * .093))
-        out.append(f'<text x="{x0}" y="{y0 - 10}" font-family="{MONO}" font-size="{size}" fill="{muted}">{LABEL[0]}</text>')
-        out.append(f'<text x="{x1}" y="{y1 + size + 9}" font-family="{MONO}" font-size="{size}" fill="{muted}" '
-                   f'text-anchor="end">{LABEL[1]}</text>')
+def ledger(green, orange, line, x0, x1, base, sq, axis=True):
+    """The mark from x0 to x1 on the line y = base: squares of side sq, a column per week, then the drop."""
+    gap = round(sq * .3)
+    r = sq * 1.3
+    dx = x1 - 2 * r                       # the drop's left edge: the week after the last correction
+    cols = len(WEEKS)
+    cx0 = dx - gap * 2 - cols * (sq + gap)   # the first week's column
+    out = [f'<path d="M{x0:.1f} {base:.1f}H{x1:.1f}" stroke="{line}" stroke-width="{max(1, sq / 14):.1f}"/>'] if axis else []
+    for c, n in enumerate(WEEKS):
+        x = cx0 + c * (sq + gap)
+        out += [f'<rect x="{x:.1f}" y="{base - (k + 1) * (sq + gap):.1f}" width="{sq:g}" height="{sq:g}" '
+                f'rx="{sq * .14:.1f}" fill="{green}"/>' for k in range(n)]
+    out.append(f'<path d="{drop(dx + r, base - gap, r)}" fill="{orange}"/>')
     return ''.join(out)
 
 
-def brand_colours(t, a=0.5):
-    return t['keep'][0], t['code'][0], t['muted'], a
-
-
 def banner(name):
-    """The thesis, and the specimen: many corrections, one principle kept. Light on black in either theme."""
-    t = BRAND
+    """The tagline, and its baseline running on into the mark. Follows the reader's theme."""
+    t = THEMES[name]
     s = Svg(1280, 300, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
-    s.text(72, 138, THESIS[0], 96, t['ink'], MONO, 500, spacing=-2)
-    s.text(72, 240, THESIS[1], 96, t['keep'][2], MONO, 500, spacing=-2)
-    CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg']), (t['muted'], t['bg'])])
-    s.add(specimen(brand_colours(t), 1080, 66, 1220, 250, field=(900, 52, 1022, 266)))
-    GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
+    s.text(72, 132, THESIS[0], 112, t['ink'], MONO, 500, spacing=-2)
+    s.text(72, 262, THESIS[1], 112, t['keep'][2], MONO, 500, spacing=-2)
+    CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], 72 + 7 * (112 * .6 - 2) + 10, 1208, 262, 28))
+    GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
     s.save(f'banner-{name}.svg')
 
 
 def mark_inline():
-    """The specimen for index.html's hero, coloured by the page's own tokens so it follows its theme."""
-    w, h = 220, 150
-    body = specimen(('var(--keep)', 'var(--code)', 'var(--dim)', 0.3), 124, 18, 208, 132,
-                    field=(6, 14, 92, 136), labels=False, glow='hero-glow')
-    return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
-            f'aria-label="Twelve corrections tracked into one principle, a drop in a bounding box">{body}</svg>')
+    """The mark for index.html's hero, coloured by the page's own tokens so it follows its theme."""
+    w, h = 220, 120
+    body = ledger('var(--code)', 'var(--keep)', 'var(--bar)', 0, w - 4, h - 6, 17)
+    return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Corrections, one green square '
+            f'each, fewer every week, distilled into one orange drop">{body}</svg>')
 
 
-def icon_svg(size, ticks=True):
-    """The icon: the principle on black, in its bounding box from 32 px up; at 16 px the drop alone."""
+def icon_svg(size, full=True):
+    """The icon on black: the last weeks and the drop from 32 px up; at 16 px the drop alone."""
     t, k = BRAND, size / 180
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
     s += f'<rect width="{size}" height="{size}" fill="{t["bg"]}"/>'
-    if ticks:
-        s += specimen(brand_colours(t, .5), 36 * k, 30 * k, 144 * k, 150 * k, labels=False).replace(
-            f'stroke-width="1.6"', f'stroke-width="{max(1.5, 7 * k):.1f}"')
+    if full:
+        sq, gap, base = 26 * k, 8 * k, 140 * k
+        for c, n in enumerate((3, 2, 1)):
+            s += ''.join(f'<rect x="{26 * k + c * (sq + gap):.1f}" y="{base - (j + 1) * (sq + gap):.1f}" width="{sq:.1f}" '
+                         f'height="{sq:.1f}" rx="{3 * k:.1f}" fill="{t["code"][0]}"/>' for j in range(n))
+        s += f'<path d="{drop(132 * k, base - gap, 28 * k)}" fill="{t["keep"][0]}"/>'
     else:
-        s += f'<path d="{drop(size / 2, size * .62, size * .3, size * .62)}" fill="{t["keep"][0]}"/>'
+        s += f'<path d="{drop(size / 2, size * .9, size * .3)}" fill="{t["keep"][0]}"/>'
     GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
     return s + '</svg>'
 
 
 def favicon_link():
     """The tab icon for index.html's head, as one inline SVG: the drop on its own black square."""
-    svg = icon_svg(16, ticks=False).replace('"', "'")
+    svg = icon_svg(16, full=False).replace('"', "'")
     return f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{quote(svg, safe=URI_SAFE)}">'
 
 
@@ -254,18 +235,18 @@ def apple_touch_icon():
 
 
 def share_card():
-    """The link preview (og:image), 1200 x 630: the title, the thesis and the specimen."""
+    """The link preview (og:image), 1200 x 630: the name, the tagline running into the mark, the address."""
     t = BRAND
     w, h, margin = 1200, 630, 80
     s = Svg(w, h, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
     s.add(f'<style>@import url({FONT_CSS});</style>')   # render_png.py fetches it first, so offline fails loudly
     s.text(margin, 128, 'claude-code-learns', 34, t['ink'], MONO, 500)
-    s.text(margin, 306, THESIS[0], 80, t['ink'], MONO, 500, spacing=-1.6)
-    s.text(margin, 404, THESIS[1], 80, t['keep'][2], MONO, 500, spacing=-1.6)
+    s.text(margin, 316, THESIS[0], 104, t['ink'], MONO, 500, spacing=-2)
+    s.text(margin, 436, THESIS[1], 104, t['keep'][2], MONO, 500, spacing=-2)
     s.text(margin, 546, 'github.com/kat-titter/claude-code-learns', 24, t['muted'], MONO)
     CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg']), (t['muted'], t['bg'])])
-    s.add(specimen(brand_colours(t), 930, 210, 1120, 460, field=(720, 190, 860, 450)))
-    GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], margin + 7 * (104 * .6 - 2) + 10, w - margin, 436, 24))
+    GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
     write_png_source('share-card.svg', s.head + '\n'.join(s.out) + '\n</svg>\n')
 
 
