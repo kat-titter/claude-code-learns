@@ -85,7 +85,7 @@ skills/code-practice/         clean code and repo layout; code_audit.py reads
                               leftovers (each with a test); review3.py and
                               review-3.js (each with its test) and
                               review3-hook.py run review by three
-skills/*/                     34 example skills, installed with --examples:
+skills/*/                     35 example skills, installed with --examples:
                               how work runs, code, pages and apps, figures,
                               measuring, writing and science, audio
 templates/, *.example*        starting files the installer copies
