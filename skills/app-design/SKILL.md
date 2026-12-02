@@ -10,7 +10,7 @@ How the apps people come back to (a studio, a tool, a dashboard, a game) and the
 Eight principles come first; every rule below is a case of one, tagged P1 to P8, with a few words of where it came
 from. Long cases and the words behind them: [references/cases.md](references/cases.md). The sections run in the order a
 person meets an app: the first screen (§1), its controls (§2), the hovers that explain them (§3), the states that answer
-back (§4), and what makes great apps great (§5). Every screen also follows design-practice, whose P1 to P7 apply here as
+back (§4), and what makes great apps great (§5). Every screen also follows design-practice P1 to P7, which apply here as
 written and are cited by name; figures that respond add interactive-figures.
 
 ## Principles

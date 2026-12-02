@@ -46,10 +46,25 @@ can block a prompt:
 use it: a general guideline, a taste, a project fact. Feedback about this task only stays in the inbox, and the
 weekly watch promotes it if it comes back.
 
-## 2. Generalize: the family, then the case
+## 2. Generalize: the principle, then the case
 
-Ask what family of problems this belongs to and write for the siblings. One deck's mislabelled control becomes "name
-each control by what was in the well"; one page's separator dots become a taste note for that person.
+A lesson is a principle with an example, never an example alone. Climb until the line would have prevented the
+siblings too: "3/8 of what?" is a case of *nothing leaves the reader asking "of what?"*, which also covers a table
+with no headers, an acronym never spelled out and a mask that does not say what it masks. Then file it:
+- **A principle already covers it** (most lessons): add the case to that line as one more example, a few words and a
+  date, or move it to the skill's references when the line already carries two.
+- **It opens a new question**: write the principle as a line of its own, the case as its example.
+- **It is about this one piece only**: it stays in the inbox.
+
+Each large skill opens with its principles, five to nine, one line each, so the first screen carries the why and the
+cases sit beneath them. (2026-11-21, measured: in seven days 2,119 lines were added and 20 were marked as a repeat;
+the design skills ran 68 to 78% dated cases at about 90 words a bullet, so one principle showed up as many literal
+rules: "the skills seem a little bit too literal".)
+Once rules keep short dated cases, dated share stays near 70% by design, so words a bullet and quoted share are the
+literalness signal: four skills restructured this way here went from 41-99 to 28-47 words a bullet and from
+9-17% to 2-5% quoted (2026-12-01, `audit-skills.py`). Principle numbers are addresses: rules tag them, cases.md files
+under them, and other skills cite them ("design-practice P2"). So a new principle takes the next number and none
+moves.
 
 **Climb as high as the reason holds, and no higher.** A lesson sits on one rung of a ladder: this case, this project,
 this person, everyone. Test each rung with a sibling. Would the reason hold in another project? Then it's at least

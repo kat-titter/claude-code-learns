@@ -119,7 +119,8 @@ You appear twice: once with a correction, once with a yes. Every arrow names wha
 across every figure here and on the explainer page. [`AGENTS.md`](AGENTS.md#map) has the same map as text.
 
 1. **Notice.** Hooks spot feedback ("no", "from now on", "too much text") and add one line to route it.
-2. **Generalize.** Claude asks which family of problems the correction belongs to, and writes for the whole family.
+2. **Generalize.** Claude finds the principle the correction is a case of, and files it under that principle as one
+   more example. Only a new question gets a new principle.
 3. **Route.** Each lesson climbs as high as its reason holds, and no higher — the four rows above.
 4. **Write the gist.** One line: what to do, an example, the reason, the date. A second case folds into that same line.
 5. **Check it loads.** A lesson nothing ever loads may as well not exist. So the setup tests loading twice over, in
@@ -144,7 +145,7 @@ Upstream   1 new skill (pdf-forms): overlaps nothing you have
 Practice   a post you pasted, "gate on the exit code": 0 of 103 do it
 Gaps       2 inbox notes no skill covers, e.g. numbers missing sources
 Misses     github-practice loaded for 3 of 9 matching requests
-Health     one skill is 540 lines: split by task
+Health     2 big skills open with no principles; cases read as rules
 Proposed   at most five changes, grouped by undo cost
 ```
 

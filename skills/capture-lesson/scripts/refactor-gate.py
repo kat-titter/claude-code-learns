@@ -31,13 +31,15 @@ def first_number(note):
 
 
 def audit(skills_dir, skill, personal):
-    """{flag key: its number} for skill in that folder, and the audit's output."""
+    """{flag key: its number} for skill in that folder, and those flags as lines. Read from --json, so the audit's
+    advice (which --strict does not count) never counts here either."""
     r = subprocess.run([sys.executable, os.path.join(HERE, 'audit-skills.py'), skills_dir, '--strict', '--only', skill,
-                        '--personal', personal], capture_output=True, text=True)
+                        '--personal', personal, '--json'], capture_output=True, text=True)
     if r.returncode and 'strict:' not in r.stderr:
         sys.exit(f'gate: FAIL, the audit could not run on {skills_dir}: {r.stderr.strip()}')
-    notes = [l[4:] for l in r.stdout.splitlines() if l.startswith('  - ')]
-    return {flag_key(n): first_number(n) for n in notes}, r.stdout
+    v = json.loads(r.stdout)
+    notes = v['skills'].get(skill, {}).get('flags', []) + [x for sec in v['library'] for x in sec['items']]
+    return {flag_key(n): first_number(n) for n in notes}, '\n'.join(f'  - {n}' for n in notes)
 
 
 def main():
@@ -72,6 +74,8 @@ def main():
         before, _ = audit(old_tree, a.skill, personal)
     finally:
         shutil.rmtree(old_tree, ignore_errors=True)
+    if a.clears and not any(flag_key(a.clears) in k for k in before):     # a typo, or advice, which is never gated
+        sys.exit(f'gate: FAIL, --clears "{a.clears}" matches no flag of {a.skill} at {a.baseline} (advice is not gated)')
     after, report = audit(SKILLS, a.skill, personal)
     cleared = sorted(set(before) - set(after))
     worse = sorted(k for k in after if k not in before or after[k] > before[k])
