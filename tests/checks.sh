@@ -8,6 +8,10 @@ ALL="python audit install watch check-repair mermaid privacy formatting"
 S=skills/capture-lesson/scripts
 MMDC=@mermaid-js/mermaid-cli@11.17.1
 say() { printf '%s\n' "$*"; }
+# seed_skill DIR NAME DESCRIPTION BODY: one skill folder with frontmatter the rubric reads, for the seeded checks
+seed_skill() { mkdir -p "$1/$2"; printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' "$2" "$3" "$4" > "$1/$2/SKILL.md"; }
+# big_body N: a Gotchas list of N bullets, the shape of a big skill that opens with no principles
+big_body() { printf '## Gotchas\n'; i=0; while [ $i -lt "$1" ]; do printf -- '- **rule %s** with case %s.\n' $i $i; i=$((i+1)); done; }
 SELF=$(cd "$(dirname "$0")" && pwd)/checks.sh   # before the cd, so a relative $0 still finds it
 cd "$(dirname "$0")/.." || exit 1
 
@@ -58,30 +62,37 @@ one() {
   audit)    # the skill library passes its own audit with no flag at all; on a seeded pair the only flags are refs
             # to principles a skill lacks (its own, a one-word peer's, a chained run); the refactor gate skips advice
     python3 "$S/audit-skills.py" --strict skills
-    r=$(mktemp -d); mkdir "$r/seeded" "$r/other"
-    d="is seeded for the audit's own check; its rubric counts characters"
-    printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
-      seeded "Citing skill $d, cites three numbered principles from itself and a peer, two missing" '## Gotchas
-- **one** (P3): x; **two** (other P5): y; **three** (other P2 and P4): z.' > "$r/seeded/SKILL.md"
-    printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
-      other "Peer under citation, holding exactly two lines at its top so that a reference past them breaks; it $d" '## Principles
+    r=$(mktemp -d)
+    seed_skill "$r" seeded "Citing skill, seeded for the audit's own check, cites three numbered principles from itself and from a peer, of which two are missing" \
+      '## Gotchas
+- **one** (P3): x; **two** (other P5): y; **three** (other P2 and P4): z.'
+    seed_skill "$r" other "Peer under citation, holding exactly two numbered principle lines at its top, so that any reference past the second one breaks" \
+      '## Principles
 1. **A.** a.
 2. **B.** b.
 ## Gotchas
-- **one** (P1): x.' > "$r/other/SKILL.md"
+- **one** (P1): x.'
     o=$(python3 "$S/audit-skills.py" --strict --index "$r/none" --inbox "$r/none" "$r" 2>&1) &&
       { say "the audit passed broken principle refs"; return 1; }
-    case "$o" in *"seeded: P3"*"seeded: other P4"*"seeded: other P5"*"strict: 3 flag(s)"*) ;;
+    case "$o" in *"seeded: other P4"*"seeded: other P5"*"seeded: P3"*"strict: 3 flag(s)"*) ;;
       *) say "the audit misread principle refs:"; say "$o"; return 1 ;; esac
-    # the refactor gate counts flags, never the audit's advice: a big skill with no principles but no flag gives none
-    mkdir "$r/big"; { printf -- '---\nname: big\ndescription: %s\nwhen_to_use: never\n---\n## Gotchas\n' \
-      "A long seeded skill with no principles at its top, which the audit advises on and must never flag, for the gate"
-      i=0; while [ $i -lt 210 ]; do echo "- **rule $i** with case number $i."; i=$((i+1)); done; } > "$r/big/SKILL.md"
-    python3 -c 'import importlib.util as u, sys
-s = u.spec_from_file_location("g", sys.argv[1]); g = u.module_from_spec(s); s.loader.exec_module(g)
+    o=$(python3 "$S/audit-skills.py" --only other --index "$r/none" --inbox "$r/none" "$r" 2>&1)
+    case "$o" in *"seeded: other P5"*) ;; *) say "--only other hid a broken ref made to it:"; say "$o"; return 1 ;; esac
+    # the refactor gate counts flags, never advice: a big skill with no principles is advised on, and gives no flag
+    n=$(sed -n 's/^BIG_SKILL_LINES = \([0-9]*\).*/\1/p' "$S/audit-skills.py")
+    seed_skill "$r" big "A long seeded skill with no principles at its top, which the audit advises on and must never flag" \
+      "$(big_body $((n + 10)))"
+    python3 -c 'import importlib.util as u, json, subprocess, sys
+s = u.spec_from_file_location("g", sys.argv[1] + "/refactor-gate.py"); g = u.module_from_spec(s); s.loader.exec_module(g)
+v = json.loads(subprocess.run([sys.executable, sys.argv[1] + "/audit-skills.py", sys.argv[2], "--only", "big", "--json"],
+                              capture_output=True, text=True).stdout)
+advice = v["skills"].get("big", {}).get("advice", [])
 flags, _ = g.audit(sys.argv[2], "big", "none-style")
 bad = [k for k in flags if k.startswith("no principles")]
-sys.exit(f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$S/refactor-gate.py" "$r" ;;
+refs = [k for k in g.audit(sys.argv[2], "seeded", "none-style")[0] if k.startswith("seeded: ")]
+sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no principles") for a in advice) else
+         f"the refactor gate counted advice as a flag: {bad}" if bad else
+         f"the refactor gate folded three broken refs into {refs}" if len(refs) != 3 else 0)' "$S" "$r" ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)
@@ -106,9 +117,9 @@ sys.exit(f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills skills --out "$h/out" --upstream
     [ -s "$h/out/$(date +%Y-%m-%d).md" ] || { say "skills-watch wrote no report"; return 1; }
     # a big skill with no principles reaches the report's Health through the audit's own block
-    mkdir -p "$h/seed/big"
-    { printf -- '---\nname: big\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n- **a** (P4).\n'
-      i=0; while [ $i -lt 210 ]; do echo "- **rule $i** with a case."; i=$((i+1)); done; } > "$h/seed/big/SKILL.md"
+    n=$(sed -n 's/^BIG_SKILL_LINES = \([0-9]*\).*/\1/p' "$S/audit-skills.py")
+    seed_skill "$h/seed" big "a seeded skill" "$(big_body $((n + 10)) | sed '2i\
+- **a** (P4).')"
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills "$h/seed" --out "$h/seedout" --upstream
     w="$h/seedout/$(date +%Y-%m-%d).md"
     grep -q 'big\*\*: .*no principles' "$w" || { say "the weekly report lost the audit's no-principles note"; return 1; }

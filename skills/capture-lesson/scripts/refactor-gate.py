@@ -38,8 +38,10 @@ def audit(skills_dir, skill, personal):
     if r.returncode and 'strict:' not in r.stderr:
         sys.exit(f'gate: FAIL, the audit could not run on {skills_dir}: {r.stderr.strip()}')
     v = json.loads(r.stdout)
-    notes = v['skills'].get(skill, {}).get('flags', []) + [x for sec in v['library'] for x in sec['items']]
-    return {flag_key(n): first_number(n) for n in notes}, '\n'.join(f'  - {n}' for n in notes)
+    notes = v['skills'].get(skill, {}).get('flags', [])
+    items = [x for sec in v['library'] for x in sec['items']]          # each with the key and size the audit gave it
+    flags = {flag_key(n): first_number(n) for n in notes} | {x['key']: x['n'] for x in items}
+    return flags, '\n'.join(f'  - {n}' for n in notes + [x['text'] for x in items])
 
 
 def main():

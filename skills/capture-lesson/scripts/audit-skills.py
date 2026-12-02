@@ -107,23 +107,22 @@ def print_literalness(lit, shown):
               f'{r.principles or "-":>10}{flag}')
 
 
-def section(report, head, items, hint, shown_items=None):
-    """Print one library-wide section (head, hint, its first ten items) and record it for --json when it has any."""
-    print(f'\n{head}' + (f' ({hint})' if items else ''))
-    for x in (shown_items or items)[:10]: print(f'  - {x}')
-    if items: report['library'].append({'head': head, 'items': items[:10]})
-    return len(items)
+def section(report, head, rows, hint, shown_items=None):
+    """Print one library-wide section (head, hint, its first ten rows) and record every row for --json when it has
+    any. Each row is (key, n, text): the key names the finding whatever its numbers, n is its size."""
+    print(f'\n{head}' + (f' ({hint})' if rows else ''))
+    for x in (shown_items or [t for _, _, t in rows])[:10]: print(f'  - {x}')
+    if rows: report['library'].append({'head': head, 'items': [{'key': k, 'n': n, 'text': t} for k, n, t in rows]})
+    return len(rows)
 
 
 def bad_principle_refs(bodies, lit):
-    """Each "(Pn)" past its own skill's principle count, and each "<skill> Pn" past that skill's: (skill, ref)."""
+    """Each "(Pn)" past its own skill's principle count, and each "<skill> Pn" past that skill's: (citer, target, Pn)."""
     bad = []
     for name, prov in bodies.items():
-        for word, run in PREF.findall(re.sub(r'"[^"\n]*"|“[^”\n]*”|`[^`\n]*`', '', prov)):   # a quoted example cites nothing
+        for word, run in PREF.findall(QUOTE.sub('', re.sub(r'`[^`\n]*`', '', prov))):   # a quoted example cites nothing
             target = word if word in lit else name          # a skill's name just before the run cites that skill
-            for num in re.findall(r'P([1-9])', run):
-                if int(num) > lit[target].principles:
-                    bad.append((name, f'{target + " " if target != name else ""}P{num}'))
+            bad += [(name, target, f'P{n}') for n in re.findall(r'P([1-9])', run) if int(n) > lit[target].principles]
     return sorted(set(bad))
 
 
@@ -220,7 +219,8 @@ def main():
 
     # literalness: long, quote-heavy, dated bullets and no principles mean cases were filed as rules (capture-lesson 2)
     print_literalness(lit, shown)
-    refs = [f'{n}: {r}' for n, r in bad_principle_refs(bodies, lit) if shown(n)]
+    refs = [(t, 1, t) for t in (f'{c}: {"" if g == c else g + " "}{p}'      # --only SKILL keeps refs made to it too
+            for c, g, p in bad_principle_refs(bodies, lit) if shown(c, g))]
     flags += section(report, f'principle refs: {len(refs)} broken', refs, 'a rule cites a principle number that skill does not have')
 
     # collisions: two descriptions that share most of their words fire on the same prompts (merge, or give each its own use)
@@ -232,8 +232,9 @@ def main():
             if len(A) >= 5 and len(B) >= 5 and len(A & B) / len(A | B) > 0.5:
                 collide.append((len(A & B) / len(A | B), x, y))
     collide = sorted((c for c in collide if shown(c[1], c[2])), key=lambda t: (-t[0], t[1], t[2]))
-    flags += section(report, f'trigger collisions: {len(collide)}', [f'{x} / {y} ({jac:.0%} of description words shared)'
-                     for jac, x, y in collide], 'descriptions share most words: merge, or give each its own use')
+    flags += section(report, f'trigger collisions: {len(collide)}', [(f'{x} / {y}', round(jac * 100),
+                     f'{x} / {y} ({jac:.0%} of description words shared)') for jac, x, y in collide],
+                     'descriptions share most words: merge, or give each its own use')
 
     # repeats: the same guideline written in two skills (keep it in its owner, link from the other). Lines are compared
     # only when they share rare words (an inverted index), so the cost grows with the number of real candidates, not n^2.
@@ -260,10 +261,11 @@ def main():
             jac = len(A & B) / len(A | B)
             if jac >= 0.35 and shown(lines_[i][0], lines_[j][0]): repeats.append((jac, i, j))
     repeats.sort(key=lambda t: (-t[0], t[1], t[2]))
-    rows = [f'{lines_[i][0]} / {lines_[j][0]} ({jac:.0%} shared): "{lines_[i][1][:90]}"' for jac, i, j in repeats]
+    rows = [(f'{lines_[i][0]} / {lines_[j][0]}: {lines_[i][1][:60]}', round(jac * 100),
+             f'{lines_[i][0]} / {lines_[j][0]} ({jac:.0%} shared): "{lines_[i][1][:90]}"') for jac, i, j in repeats]
     flags += section(report, f'repeats across skills: {len(repeats)}', rows,
                      'same guideline in two places: keep one owner, link from the other',
-                     [r + f'\n      > {lines_[j][1][:150]}' for r, (_, _, j) in zip(rows, repeats)] if a.lines else None)
+                     [r[2] + f'\n      > {lines_[j][1][:150]}' for r, (_, _, j) in zip(rows, repeats)] if a.lines else None)
     if a.only:
         pass                                        # the inbox belongs to no one skill
     elif os.path.exists(a.inbox):

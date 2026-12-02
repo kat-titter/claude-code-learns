@@ -405,16 +405,16 @@ def gaps_section(inbox, have_inbox, recent, routed, unmatched, recurring, fills)
     return md
 
 
-def health_section(audit_error, flagged, library, inbox_line):
+def health_section(audit_error, skill_notes, library, inbox_line):
     md = ['', '## Library health', '']
     if audit_error:
         md.append(f'- audit FAILED ({audit_error}): the library was not checked this run')
-    md += [f"- **{n}**: " + '; '.join(v['flags'] + v['advice']) for n, v in flagged.items()]
+    md += [f"- **{n}**: " + '; '.join(v['flags'] + v['advice']) for n, v in skill_notes.items()]
     for sec in library:
-        md += [f"- {sec['head']}"] + [f'  - {x}' for x in sec['items']]
+        md += [f"- {sec['head']}"] + [f"  - {x['text']}" for x in sec['items'][:10]]
     if inbox_line:
         md.append(f'- {inbox_line}')
-    if not audit_error and not flagged and not library:
+    if not audit_error and not skill_notes and not library:
         md.append('- the audit flags nothing')
     return md
 
@@ -458,7 +458,7 @@ def main():
     updated, unmatched, routed, after = route_feedback(recent, local, vocab, a.skills)
     recurring, fills = find_fills(unmatched, upstream_seen, offered, offer_desc, local, plugin_skills)
 
-    flagged, library, inbox_line, audit_error = run_audit(a.skills)
+    skill_notes, library, inbox_line, audit_error = run_audit(a.skills)
     foot, enabled, biggest, prev, state['footprint'] = measure_footprint(local, a.skills, claude_md, a.memory, today, state)
     # last week's proposals: a loop that waits on a person must say when it is stuck, at the top of the report
     corpus = flat(' '.join(open(f, encoding='utf-8', errors='replace').read() for d in [a.skills] + a.memory
@@ -476,7 +476,7 @@ def main():
     md += upstream_section(first, changed, upstream_notes, unreadable, offered, before_offer, new_offer, offer_desc)
     md += effect_section(after, updated)
     md += gaps_section(a.inbox, have_inbox, recent, routed, unmatched, recurring, fills)
-    md += health_section(audit_error, flagged, library, inbox_line)
+    md += health_section(audit_error, skill_notes, library, inbox_line)
     md += footprint_section(foot, enabled, biggest, prev)
     path = report_path(a.out, today.isoformat())
     write_atomic(path, '\n'.join(md) + '\n')
@@ -487,7 +487,7 @@ def main():
     print((f"{stalled} of last week's proposals stalled, " if stalled else '') +
           f"{len(changed)} upstream changes" + (f", {unreadable} upstream repos unreadable" if unreadable else '') +
           f", {len(new_offer)} new in marketplaces, {len(unmatched)} unmatched feedback lines, " +
-          ('audit FAILED' if audit_error else f"{sum(bool(v['flags']) for v in flagged.values())} skills flagged by the audit") +
+          ('audit FAILED' if audit_error else f"{sum(bool(v['flags']) for v in skill_notes.values())} skills flagged by the audit") +
           (', state.json was corrupt and moved aside' if state_note else ''))
 
 
