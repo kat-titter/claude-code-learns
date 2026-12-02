@@ -20,10 +20,11 @@ one() {
             # four rules and passes a clean one; and the router's skill pick fires only where no skill has loaded:
             # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
             # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
-            # self-tests
+            # self-tests, and so does the model ladder
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
+    python3 skills/prompt-practice/scripts/model-guard.py --test >/dev/null
     python3 skills/code-practice/scripts/py_style_test.py >/dev/null
     python3 skills/code-practice/scripts/slop_check_test.py >/dev/null
     python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
@@ -63,7 +64,7 @@ one() {
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci --dry-run
     [ -z "$(ls -A "$h")" ] || { say "the dry run wrote files:"; ls -A "$h"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci >/dev/null
-    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 6 ] || { say "install added $n hooks, want 6"; return 1; }
+    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 10 ] || { say "install added $n hooks, want 10"; return 1; }
     grep -q capture-lesson "$h/.claude/CLAUDE.md" || { say "install wrote no routing to CLAUDE.md"; return 1; }
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci)   # in $(), so a failing re-run stops the check
     case "$o" in *'hooks: nothing to add'*) ;; *) say "a re-run added hooks again"; return 1 ;; esac
