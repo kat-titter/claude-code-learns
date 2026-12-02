@@ -173,7 +173,7 @@ example skill [`workflow-design`](skills/workflow-design/SKILL.md) holds them, w
 
 A good brief still gets a weak answer from the wrong model. The app's model picker can remember an older model
 without a word, and on one machine it did: in a day, 18 of 23 sessions and 82% of the replies ran on an older model
-before anyone noticed. So one hook keeps a ladder of every model it has seen. The strongest plans, the next one is the
+before anyone noticed. So one hook keeps a two-step ladder. The top model plans, the one below it is the
 floor for any work, and subagents go as small as their check allows. Below the floor, you see one line and Claude says
 so first. When a stronger model ships, the first session on it moves the whole ladder up, with no edit.
 `model-guard.py --report` counts each day's slips. How it works:

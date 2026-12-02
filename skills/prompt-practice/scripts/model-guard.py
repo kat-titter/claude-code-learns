@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Model ladder: the strongest model plans, the next one is the floor for any work, and fan-out goes smaller.
 
-The ladder is every model this machine has seen, strongest first: families rank haiku < sonnet < opus < fable, then
-by version. Its top is the planning model; the one below it is the floor. A model is learned the first time a hook
-sees it, so when a stronger model ships, it becomes the top and the old top becomes the floor, with no edit.
+The ladder is two models in <config>/.model-ladder.json: the top (plans) and the floor (any work). Families rank
+haiku < sonnet < opus < fable, then by version. Only a model stronger than the top moves it: the first time a hook
+sees one, it becomes the top and the old top becomes the floor, with no edit. An older model never moves either.
 
 Hook, on four events (reads the hook's JSON on stdin, never blocks, exits 0):
   SessionStart, UserPromptSubmit  below the floor: you see one line and the session says so first. Starting a
                                   session, or in plan mode, below the top: one softer line (fine if the top is out
                                   of tokens).
-  PostModelSwitch                 the floor line the moment the picker drops below it, not one reply later.
+  PostModelSwitch                 the floor line for you the moment the picker drops below it; the next prompt
+                                  still tells the session.
   PreToolUse (Agent|Task)         a subagent with no model named inherits the session's: once per session, a line
                                   asking for the smallest model its check allows.
 Each line shows once per session, so a choice made on purpose is named once, not nagged.
@@ -17,11 +18,11 @@ Each line shows once per session, so a choice made on purpose is named once, not
 Report: model-guard.py --report [--days N] prints the ladder, then per day the sessions and replies below the floor
 and the subagent replies per model, so a slip, or a fan-out left on the top model, shows even when nobody saw it.
 
-Pin the floor with one line in <config>/model-floor (such as "fable-5.2") or MODEL_FLOOR. A family Anthropic adds
-goes into "families" in <config>/.model-ladder.json; until then its models are listed in the report, never judged.
+To pin a floor, edit "floor" in <config>/.model-ladder.json; it holds until a stronger top arrives. A family
+Anthropic adds goes into "families" there; until then its models are listed in the report, never judged.
 
 Why: a model picker remembered an older model without a word; the day this was written, 18 of 23 sessions and 82% of
-replies ran below the floor before anyone noticed (the README's model floor section).
+replies ran below the floor before anyone noticed (the README's model ladder section).
 
 Install: {"type": "command", "command": "python3 ~/.claude/skills/prompt-practice/scripts/model-guard.py"} under
 SessionStart, UserPromptSubmit, PostModelSwitch and PreToolUse (matcher "Agent|Task") in settings.json. Standard
@@ -32,8 +33,8 @@ import contextlib, datetime, glob, io, json, os, re, sys, tempfile
 CONFIG = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STATE = os.path.join(CONFIG, '.model-guard.json')
 LADDER = os.path.join(CONFIG, '.model-ladder.json')
-FAMILIES = ['haiku', 'sonnet', 'opus', 'fable']                # weakest to strongest
-SEED = ['haiku-5.5', 'sonnet-5.5', 'opus-5.5', 'fable-5.2']    # current on 2026-12-01; newer ones join when seen
+FAMILIES = ['haiku', 'sonnet', 'opus', 'fable']   # weakest to strongest
+SEED = {'top': 'fable-5.2', 'floor': 'opus-5.5'}   # current on 2026-12-01; a stronger release moves both
 # family, then version; a dated suffix (8 digits), [1m] and a provider's prefix or -v1:0 are not part of it
 MODEL_ID = re.compile(r'(?:claude-)?([a-z]+)-(\d{1,2}(?:[-.]\d{1,2})*)(?!\d)')
 
@@ -46,36 +47,41 @@ def parse(name):
     return f'{m.group(1)}-' + '.'.join(str(int(p)) for p in re.split(r'[-.]', m.group(2)))
 
 
+def rank(model, families):
+    """Sortable strength of a parsed model, or None when its family is not on the ladder."""
+    family, version = model.rsplit('-', 1)
+    if family not in families:
+        return None
+    return families.index(family), tuple(int(p) for p in version.split('.'))
+
+
 def load_ladder(path):
+    """{'families', 'top', 'floor', 'note'}: a top or floor that does not parse falls back to the seed, with a note."""
     try:
         with open(path) as f:
             ladder = json.load(f)
     except (OSError, ValueError):
         ladder = {}
-    ladder.setdefault('families', list(FAMILIES))
-    ladder.setdefault('seen', {m: '2026-12-01' for m in SEED})
-    return ladder
-
-
-def rank(model, ladder):
-    """Sortable strength of a parsed model, or None when its family is not on the ladder."""
-    family, version = model.rsplit('-', 1)
-    if family not in ladder['families']:
-        return None
-    return ladder['families'].index(family), tuple(int(p) for p in version.split('.'))
-
-
-def rungs(ladder):
-    """Known models, strongest first."""
-    return sorted((m for m in ladder['seen'] if rank(m, ladder)), key=lambda m: rank(m, ladder), reverse=True)
+    families = ladder.get('families') or list(FAMILIES)
+    out, notes = {'families': families}, []
+    for tier in ('top', 'floor'):
+        text = str(ladder.get(tier) or SEED[tier])
+        model = parse(text)
+        if model and rank(model, families):
+            out[tier] = model
+        else:
+            out[tier] = SEED[tier]
+            notes.append(f'the {tier} "{text}" in .model-ladder.json was not understood, so it is {SEED[tier]}')
+    out['note'] = f' ({"; ".join(notes)})' if notes else ''
+    return out
 
 
 def learn(model, ladder, path):
-    """Adds a model the first time it is seen; this is how a new release becomes the top."""
-    if model in ladder['seen']:
+    """A model stronger than the top becomes the top, and the old top the floor; anything else changes nothing."""
+    if rank(model, ladder['families']) <= rank(ladder['top'], ladder['families']):
         return
-    ladder['seen'][model] = datetime.date.today().isoformat()
-    save(ladder, path)
+    ladder['floor'], ladder['top'] = ladder['top'], model
+    save({k: ladder[k] for k in ('families', 'top', 'floor')}, path)
 
 
 def save(obj, path):
@@ -86,25 +92,6 @@ def save(obj, path):
         os.replace(tmp, path)
     except OSError:
         pass
-
-
-def tiers(ladder):
-    """(top, floor, note): the planning model, the floor, and a line when a pinned floor does not parse."""
-    top_down = rungs(ladder)
-    top, floor = top_down[0], top_down[min(1, len(top_down) - 1)]
-    text = os.environ.get('MODEL_FLOOR', '')
-    if not text:
-        try:
-            with open(os.path.join(CONFIG, 'model-floor')) as f:
-                text = f.readline().strip()
-        except OSError:
-            pass
-    if not text:
-        return top, floor, ''
-    pinned = parse(text)
-    if pinned and rank(pinned, ladder):
-        return top, pinned, ''
-    return top, floor, f' (the model-floor value "{text}" was not understood, so the floor is {floor})'
 
 
 def reply_model(entry):
@@ -151,7 +138,7 @@ def reply(name, user, context):
     out = {}
     if user:
         out['systemMessage'] = user
-    if context and name in ('SessionStart', 'UserPromptSubmit', 'PreToolUse'):
+    if context and name != 'PostModelSwitch':   # a switch tells you; the next prompt tells the session
         out['hookSpecificOutput'] = {'hookEventName': name, 'additionalContext': context}
     return out
 
@@ -162,7 +149,8 @@ def check(event, state=STATE, ladder_path=LADDER):
     session = event.get('session_id') or '?'
     if name == 'PreToolUse':
         tool = event.get('tool_input') or {}
-        if tool.get('model') or tool.get('subagent_type') == 'fork' or not first_time(session, 'fanout', state):
+        if tool.get('model') or tool.get('subagent_type') not in (None, '', 'general-purpose') \
+                or not first_time(session, 'fanout', state):   # other agent types may set their own model
             return None
         return reply(name, '', 'Fan-out: this subagent names no model, so it inherits the session\'s. Name the '
                      'smallest one its check allows: "haiku" to search or read, "sonnet" for routine edits a check '
@@ -171,12 +159,14 @@ def check(event, state=STATE, ladder_path=LADDER):
     if not model:
         model = last_reply_model(event.get('transcript_path'))
     ladder = load_ladder(ladder_path)
-    if not model or not rank(model, ladder):
+    fam = ladder['families']
+    if not model or not rank(model, fam):
         return None
     learn(model, ladder, ladder_path)
-    top, floor, note = tiers(ladder)
-    if rank(model, ladder) < rank(floor, ladder):
-        if not first_time(session, 'floor:' + model, state):
+    top, floor, note = ladder['top'], ladder['floor'], ladder['note']
+    if rank(model, fam) < rank(floor, fam):
+        tag = ('switch:' if name == 'PostModelSwitch' else 'floor:') + model
+        if not first_time(session, tag, state):
             return None
         return reply(name, f'Model floor: this session runs {model}, below {floor}{note}. Switch in the model picker '
                            f'(or /model) unless that is on purpose.',
@@ -185,7 +175,7 @@ def check(event, state=STATE, ladder_path=LADDER):
                      f'carry on with the request.')
     planning = (name == 'SessionStart' and event.get('source') in (None, 'startup', 'clear')) or \
         event.get('permission_mode') == 'plan'
-    if planning and rank(model, ladder) < rank(top, ladder) and first_time(session, 'plan:' + model, state):
+    if planning and rank(model, fam) < rank(top, fam) and first_time(session, 'plan:' + model, state):
         return reply(name, f'Planning model: starting on {model}; the top is {top}. For big planning switch to it, '
                            f'unless its tokens are out.',
                      f'Planning model: this session started on {model}; the strongest model is {top}. If this is big '
@@ -196,7 +186,7 @@ def check(event, state=STATE, ladder_path=LADDER):
 def report(days, root=CONFIG, ladder_path=LADDER):
     """Prints the ladder, then per local day: main sessions and replies below the floor, subagent replies per model."""
     ladder = load_ladder(ladder_path)
-    top, floor, note = tiers(ladder)
+    fam, top, floor, note = ladder['families'], ladder['top'], ladder['floor'], ladder['note']
     start = datetime.date.today() - datetime.timedelta(days=days - 1)
     cutoff = datetime.datetime.combine(start, datetime.time()).timestamp()
     main, subs, unknown = {}, {}, set()
@@ -217,7 +207,7 @@ def report(days, root=CONFIG, ladder_path=LADDER):
                 model = parse((e.get('message') or {}).get('model')) if is_sub else reply_model(e)
                 if not model or when < start:
                     continue
-                if not rank(model, ladder):
+                if not rank(model, fam):
                     unknown.add(model)
                     continue
                 day = when.isoformat()
@@ -227,14 +217,14 @@ def report(days, root=CONFIG, ladder_path=LADDER):
                     continue
                 d = per_day.setdefault(day, {'replies': 0, 'below': 0})
                 d['replies'] += 1
-                d['below'] += rank(model, ladder) < rank(floor, ladder)
+                d['below'] += rank(model, fam) < rank(floor, fam)
         for day, d in per_day.items():
             r = main.setdefault(day, {'sessions': 0, 'sessions_below': 0, 'replies': 0, 'below': 0})
             r['sessions'] += 1
             r['sessions_below'] += d['below'] > 0
             r['replies'] += d['replies']
             r['below'] += d['below']
-    print('ladder: ' + ', '.join(rungs(ladder)[:5]) + f'; top (planning) {top}, floor {floor}{note}')
+    print(f'ladder: top (planning) {top}, floor {floor}{note}; every day is judged against today\'s floor')
     print(f'{"day":<11} {"sessions":>8} {"below":>6} {"replies":>8} {"below":>6}  subagent replies by model')
     for day in sorted(set(main) | set(subs)):
         r = main.get(day, {'sessions': 0, 'sessions_below': 0, 'replies': 0, 'below': 0})
@@ -249,7 +239,6 @@ def selftest():
     import shutil
     t = tempfile.mkdtemp()
     state, ladder = os.path.join(t, 'state.json'), os.path.join(t, 'ladder.json')
-    os.environ.pop('MODEL_FLOOR', None)
 
     def transcript(name, *models, sub=False):
         p = os.path.join(t, 'projects', 'p', *(['s', 'subagents'] if sub else []), name + '.jsonl')
@@ -266,6 +255,8 @@ def selftest():
         return (want in text) if want else not out
 
     start = {'hook_event_name': 'SessionStart', 'source': 'startup'}
+    main_i = transcript('i', 'claude-opus-5-5')
+    transcript('i2', 'claude-haiku-5-5', sub=True)   # a subagent's own file, beside session i
     cases = [  # (label, event, a word the reply must carry, or '' for quiet)
         ('start low', {**start, 'session_id': 'a', 'model': 'claude-opus-4-8'}, 'Model floor'),
         ('same model, next prompt', {'session_id': 'a', 'transcript_path': transcript('a', 'claude-opus-4-8')}, ''),
@@ -278,8 +269,7 @@ def selftest():
         ('alias not judged', {'session_id': 'g', 'model': 'opus'}, ''),
         ('provider id', {'session_id': 'h', 'model': 'us.anthropic.claude-opus-4-8-v1:0'}, 'opus-4.8'),
         ('one model, two spellings: one line', {'session_id': 'h', 'model': 'claude-opus-4-8[1m]'}, ''),
-        ('subagent replies ignored', {'session_id': 'i', 'transcript_path': transcript('i', 'claude-opus-5-5') and
-                                      transcript('i2', 'claude-haiku-5-5', sub=True)}, ''),
+        ('subagent replies ignored', {'session_id': 'i', 'transcript_path': main_i}, ''),
         ('family not on the ladder', {'session_id': 'j', 'model': 'claude-zeta-7'}, ''),
         ('switch below the floor', {'hook_event_name': 'PostModelSwitch', 'session_id': 'k', 'to_model': 'claude-sonnet-5-5'}, 'systemMessage'),
         ('fan-out, no model named', {'hook_event_name': 'PreToolUse', 'session_id': 'l', 'tool_input': {'prompt': 'x'}}, 'haiku'),
@@ -287,23 +277,29 @@ def selftest():
         ('fan-out, model named', {'hook_event_name': 'PreToolUse', 'session_id': 'm', 'tool_input': {'model': 'haiku'}}, ''),
         ('a new top arrives', {**start, 'session_id': 'n', 'model': 'claude-fable-6'}, ''),
         ('the old top is the floor now', {'session_id': 'o', 'model': 'claude-opus-5-5'}, 'below fable-5.2'),
+        ('an older model moves nothing', {'session_id': 'o2', 'model': 'claude-fable-5-1'}, 'below fable-5.2'),
+        ('a switch, then the next prompt tells the session',
+         {'session_id': 'k', 'transcript_path': transcript('k', 'claude-sonnet-5-5')}, 'additionalContext'),
     ]
     bad = [label for label, ev, want in cases if not says(ev, want)]
     if check({'hook_event_name': 'PostModelSwitch', 'session_id': 'p', 'to_model': 'claude-haiku-5-5'}, state, ladder).get('hookSpecificOutput'):
         bad.append('a switch reply carries only systemMessage')
-    os.environ['MODEL_FLOOR'] = 'opsu-5.5'
-    if not says({'session_id': 'q', 'model': 'claude-opus-5-5'}, 'was not understood'):
+    with open(ladder, 'w') as f:
+        json.dump({'top': 'fable-6', 'floor': 'opsu-5.5'}, f)
+    if not says({'session_id': 'q', 'model': 'claude-opus-4-8'}, 'was not understood'):
         bad.append('a floor that does not parse is named')
-    os.environ['MODEL_FLOOR'] = 'opus-5'
+    with open(ladder, 'w') as f:
+        json.dump({'top': 'fable-6', 'floor': 'opus-5'}, f)
     if not says({'session_id': 'r', 'model': 'claude-opus-5-5'}, ''):
         bad.append('a pinned floor holds')
-    os.environ.pop('MODEL_FLOOR')
+    with open(ladder, 'w') as f:
+        json.dump({'top': 'fable-6', 'floor': 'fable-5.2'}, f)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         report(1, t, ladder)
     rows = [line.split() for line in buf.getvalue().splitlines() if line[:2] == '20']
-    # transcripts a, a2, b, i on fable-6's ladder (floor fable-5.2): every one is below; i2 is a subagent
-    if not rows or rows[0][1:5] != ['4', '4', '4', '4'] or 'haiku-5.5' not in buf.getvalue():
+    # transcripts a, a2, b, i, k on fable-6's ladder (floor fable-5.2): every one is below; i2 is a subagent
+    if not rows or rows[0][1:5] != ['5', '5', '5', '5'] or 'haiku-5.5' not in buf.getvalue():
         bad.append('report rows: ' + buf.getvalue().replace('\n', ' | '))
     shutil.rmtree(t)
     print('ok' if not bad else 'FAIL: ' + '; '.join(bad))

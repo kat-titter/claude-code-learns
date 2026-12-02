@@ -111,18 +111,17 @@ prompt is being written, or when asked.
 
 `${CLAUDE_SKILL_DIR}/scripts/model-guard.py` holds the **model ladder**: the best prompt still gets a weak answer
 from a model below the one you meant, and a model picker can remember an older model without a word. The ladder is
-every model the machine has seen, strongest first (haiku < sonnet < opus < fable, then version). Its top plans; the
-one below it is the floor for any work; fan-out goes as small as each job's check allows.
+two models, a top that plans and a floor for any work (families rank haiku < sonnet < opus < fable, then version); fan-out goes as small as each job's check allows.
 
 | moment | model | the hook says |
 |---|---|---|
-| starting, or plan mode | the top (now fable-5.2); the floor when the top is out of tokens | one soft line, below the top |
-| any turn | the floor or above (now opus-5.5) | you see a line, and the session says it first |
+| starting, or plan mode | the top (fable-5.2 on 2026-12-01); the floor when the top is out of tokens | one soft line, below the top |
+| any turn | the floor or above (opus-5.5 on 2026-12-01) | you see a line, and the session says it first |
 | a subagent | `"haiku"` to search or read, `"sonnet"` for routine edits a check verifies, `"opus"` or the session's for judgement | one line, when a call names no model |
 
-A model is learned the first time a hook sees it, so a stronger release becomes the top and the old top becomes the
+Only a model stronger than the top moves the ladder: it becomes the top and the old top becomes the
 floor with no edit; family names in a subagent call already follow each family's newest release. Each line shows
-once per session, so a choice made on purpose is named once. `~/.claude/model-floor` pins the floor;
+once per session, so a choice made on purpose is named once. Edit `floor` in `~/.claude/.model-ladder.json` to pin it;
 `model-guard.py --report --days 7` prints the ladder, each day's sessions and replies below the floor, and the
 subagent replies per model, so a slip, or a fan-out left on the top model, still shows.
 
