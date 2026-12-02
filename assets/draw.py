@@ -16,7 +16,7 @@ from urllib.parse import quote
 HERE = os.path.dirname(os.path.abspath(__file__))
 MONO = "'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 FONT_CSS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap'   # the page's mono
-THESIS = ('Learns in one turn.', 'Keeps it for good.')
+THESIS = ('Your taste,', 'on tap.')
 SANS = "Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif"
 
 # kinds are (stroke, fill, title ink); claude's stroke is the pearl gradient each Svg defines
@@ -211,8 +211,8 @@ def banner(name):
     """The thesis, and the specimen: many corrections, one principle kept. Light on black in either theme."""
     t = BRAND
     s = Svg(1280, 300, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
-    s.text(72, 136, THESIS[0], 72, t['ink'], MONO, 500, spacing=-1.5)
-    s.text(72, 226, THESIS[1], 72, t['keep'][2], MONO, 500, spacing=-1.5)
+    s.text(72, 138, THESIS[0], 96, t['ink'], MONO, 500, spacing=-2)
+    s.text(72, 240, THESIS[1], 96, t['keep'][2], MONO, 500, spacing=-2)
     CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg']), (t['muted'], t['bg'])])
     s.add(specimen(brand_colours(t), 1080, 66, 1220, 250, field=(900, 52, 1022, 266)))
     GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
@@ -260,11 +260,11 @@ def share_card():
     s = Svg(w, h, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
     s.add(f'<style>@import url({FONT_CSS});</style>')   # render_png.py fetches it first, so offline fails loudly
     s.text(margin, 128, 'claude-code-learns', 34, t['ink'], MONO, 500)
-    s.text(margin, 300, THESIS[0], 56, t['ink'], MONO, 500, spacing=-1.2)
-    s.text(margin, 384, THESIS[1], 56, t['keep'][2], MONO, 500, spacing=-1.2)
+    s.text(margin, 306, THESIS[0], 80, t['ink'], MONO, 500, spacing=-1.6)
+    s.text(margin, 404, THESIS[1], 80, t['keep'][2], MONO, 500, spacing=-1.6)
     s.text(margin, 546, 'github.com/kat-titter/claude-code-learns', 24, t['muted'], MONO)
     CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg']), (t['muted'], t['bg'])])
-    s.add(specimen(brand_colours(t), 930, 210, 1120, 460, field=(750, 150, 900, 520)))
+    s.add(specimen(brand_colours(t), 930, 210, 1120, 460, field=(720, 190, 860, 450)))
     GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
     write_png_source('share-card.svg', s.head + '\n'.join(s.out) + '\n</svg>\n')
 
