@@ -75,7 +75,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **The person's chosen colours** (Colour). a pitch deck, 04c, 2026-10-26: "red ring: this is not color in guide"; the
   flagged batches' rings went to the guide's pink.
 
-## P3. Every quantity answers "of what?"
+## P3. Everything shown answers "of what?"
 
 - **Every table says what it is** (Text). an essay, 2026-11-19: "what is this table describing? tables
   need headers"; "table column titles should fit in 1 line, minimal". The title became "Who has tried to tabulate
