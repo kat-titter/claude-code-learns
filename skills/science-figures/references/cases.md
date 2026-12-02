@@ -15,7 +15,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **Draw the things that differ** (§2). A peptide explainer, 2026-11-05: after an abstract mass-vs-contact-area plot, "gotta
   show more, actually illustrate pockets small mol can bind vs peptide vs antibody".
 
-## P2. One level of abstraction, one scale
+## P2. One level of abstraction and one scale per figure
 
 - **Same realism for every element** (§2). A peptide explainer's Figure 2, 2026-11-20: a cartoon enzyme beside a full skeletal
   formula and a near-realistic antibody: "a bit toy, more faithful biology, more like biorender, same level of
@@ -54,7 +54,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **A condition's colour across panels** (§5). Cell Painting figure, 2026-11-08: "change row 2 text orange yellow to
   connect the information".
 
-## P5. A hue codes a class; the page's subject decides the class
+## P5. A hue codes a class, and the page's subject decides the class
 
 - **Classes on one axis** (§3). A peptide explainer, 2026-11-21: "GLP-1 drugs / mitochondria and brain / repair and skin"
   mixed a drug class, an organelle with an organ, and a process with an organ: "keep these all in the same degree of
@@ -76,7 +76,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   the same seven-helix bundle: "what makes these different? showing same symbol for both". Only the receptor's name
   was in dispute, so it became one bundle with a question mark and the two claims as labelled arrows.
 
-## P7. Notes sit on the part they describe
+## P7. A note sits on the part it describes
 
 - **Brackets on the residues** (§1). A peptide explainer's MOTS-c residue notes, 2026-11-21: "spatial positioning of elements
   should show semantic understanding ... maybe show each section on the peptide?".

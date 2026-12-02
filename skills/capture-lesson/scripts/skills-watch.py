@@ -14,8 +14,7 @@ when the network is down or the audit fails, and says so in the report and the s
   Gaps       feedback lines in the inbox from the window that no skill's description covers (local or installed by a
              plugin), and the words that recur among them; a skill not installed whose description shares those words
              is named as a possible fill
-  Health     the audit's flags per skill, big skills with no principles, trigger collisions, repeats and inbox noise
-             (audit-skills.py, same folder)
+  Health     the audit's verdict: per-skill flags and advice, library-wide sections, inbox (audit-skills.py --json)
   Footprint  what loads every session (skill descriptions, CLAUDE.md, a project's memory index) against what sits on
              disk until needed
 """
@@ -313,19 +312,15 @@ def find_fills(unmatched, upstream_seen, offered, offer_desc, local, plugin_skil
 
 
 def run_audit(skills):
-    """Health: the audit, condensed to one line per flagged skill, plus its library-wide sections."""
+    """Health: the audit's verdict as it prints it with --json, so this file parses none of its report."""
     audit = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audit-skills.py')
     try:
-        r = subprocess.run([sys.executable, audit, skills], capture_output=True, text=True, timeout=120)
-        out = r.stdout
-        audit_error = '' if r.returncode == 0 else \
-            (r.stderr.strip().splitlines() or [f'exit code {r.returncode}'])[-1]
+        r = subprocess.run([sys.executable, audit, skills, '--json'], capture_output=True, text=True, timeout=120)
+        verdict, audit_error = json.loads(r.stdout), ''
+        if r.returncode: audit_error = (r.stderr.strip().splitlines() or [f'exit code {r.returncode}'])[-1]
     except Exception as e:
-        out, audit_error = '', str(e)
-    flagged = re.findall(r'^([^\s:]+): *\n((?:  - .*\n)+)', out, re.M)
-    library = re.findall(r'^((?:trigger collisions|repeats across skills): [1-9].*\n(?:  - .*\n)*)', out, re.M)
-    inbox_line = re.search(r'^inbox: .*$', out, re.M)
-    return flagged, library, inbox_line, audit_error
+        verdict, audit_error = {}, str(e) or type(e).__name__
+    return verdict.get('skills', {}), verdict.get('library', []), verdict.get('inbox', ''), audit_error
 
 
 def measure_footprint(local, skills, claude_md, memory, today, state):
@@ -413,12 +408,11 @@ def health_section(audit_error, flagged, library, inbox_line):
     md = ['', '## Library health', '']
     if audit_error:
         md.append(f'- audit FAILED ({audit_error}): the library was not checked this run')
-    md += [f"- **{n}**: " + '; '.join(x.strip()[2:] for x in body.strip().splitlines()) for n, body in flagged]
-    for block in library:
-        head, *rest = block.strip().splitlines()
-        md += [f'- {head}'] + [f'  {x.strip()}' for x in rest]
+    md += [f"- **{n}**: " + '; '.join(v['flags'] + v['advice']) for n, v in flagged.items()]
+    for sec in library:
+        md += [f"- {sec['head']}"] + [f'  - {x}' for x in sec['items']]
     if inbox_line:
-        md.append(f'- {inbox_line.group(0)}')
+        md.append(f'- {inbox_line}')
     if not audit_error and not flagged and not library:
         md.append('- the audit flags nothing')
     return md
@@ -492,7 +486,7 @@ def main():
     print((f"{stalled} of last week's proposals stalled, " if stalled else '') +
           f"{len(changed)} upstream changes" + (f", {unreadable} upstream repos unreadable" if unreadable else '') +
           f", {len(new_offer)} new in marketplaces, {len(unmatched)} unmatched feedback lines, " +
-          ('audit FAILED' if audit_error else f'{len(flagged)} skills flagged by the audit') +
+          ('audit FAILED' if audit_error else f"{sum(bool(v['flags']) for v in flagged.values())} skills flagged by the audit") +
           (', state.json was corrupt and moved aside' if state_note else ''))
 
 

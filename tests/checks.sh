@@ -55,14 +55,24 @@ one() {
       done
     done
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
-  audit)    # the skill library passes its own audit with no flag at all, and a rule citing a principle its skill
-            # lacks fails it
+  audit)    # the skill library passes its own audit with no flag at all; seeded refs to principles a skill lacks,
+            # its own or another's (a one-word name too), are the only two flags on a seeded pair
     python3 "$S/audit-skills.py" --strict skills
-    r=$(mktemp -d); mkdir "$r/seeded"
-    printf -- '---\nname: seeded\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n- **one** (P3): x.\n' \
-      > "$r/seeded/SKILL.md"
-    o=$(python3 "$S/audit-skills.py" --strict "$r" 2>&1) && { say "the audit passed a broken principle ref"; return 1; }
-    case "$o" in *"seeded: P3"*) ;; *) say "the audit missed a broken principle ref:"; say "$o"; return 1 ;; esac ;;
+    r=$(mktemp -d); mkdir "$r/seeded" "$r/other"
+    d="is seeded for the audit's own check; its rubric counts characters"
+    printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
+      seeded "Citing skill $d, cites three numbered principles from itself and a peer, two missing" '## Gotchas
+- **one** (P3): x; **two** (other P5): y; **three** (other P2): z.' > "$r/seeded/SKILL.md"
+    printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' \
+      other "Peer under citation, holding exactly two lines at its top so that a reference past them breaks; it $d" '## Principles
+1. **A.** a.
+2. **B.** b.
+## Gotchas
+- **one** (P1): x.' > "$r/other/SKILL.md"
+    o=$(python3 "$S/audit-skills.py" --strict --index "$r/none" --inbox "$r/none" "$r" 2>&1) &&
+      { say "the audit passed broken principle refs"; return 1; }
+    case "$o" in *"seeded: P3"*"seeded: other P5"*"strict: 2 flag(s)"*) ;;
+      *) say "the audit misread principle refs:"; say "$o"; return 1 ;; esac ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)
@@ -88,11 +98,12 @@ one() {
     [ -s "$h/out/$(date +%Y-%m-%d).md" ] || { say "skills-watch wrote no report"; return 1; }
     # a big skill with no principles reaches the report's Health through the audit's own block
     mkdir -p "$h/seed/big"
-    { printf -- '---\nname: big\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n'
+    { printf -- '---\nname: big\ndescription: a seeded skill\nwhen_to_use: never\n---\n## Gotchas\n- **a** (P4).\n'
       i=0; while [ $i -lt 210 ]; do echo "- **rule $i** with a case."; i=$((i+1)); done; } > "$h/seed/big/SKILL.md"
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills "$h/seed" --out "$h/seedout" --upstream
-    grep -q 'big\*\*: .*no principles' "$h/seedout/$(date +%Y-%m-%d).md" ||
-      { say "the weekly report lost the audit's no-principles note"; return 1; }
+    w="$h/seedout/$(date +%Y-%m-%d).md"
+    grep -q 'big\*\*: .*no principles' "$w" || { say "the weekly report lost the audit's no-principles note"; return 1; }
+    grep -q 'principle refs: 1 broken' "$w" || { say "the weekly report lost the broken principle ref"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --test
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --no-gh --no-state --roots "$h")
     case "$o" in '# Loose ends'*) ;; *) say "loose-ends printed no report"; return 1 ;; esac

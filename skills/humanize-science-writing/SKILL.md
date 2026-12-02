@@ -40,12 +40,6 @@ P2); the field's own words (field-vocabulary, with a checker).
 - **"I" in a science post from an author who writes "we"** (P2): choose grammatical person on purpose (§2).
 - **Colon counts on target while 50-word run-ons remain** (P4): judge sentence shapes, not only the count (§2).
 
-## Integrity first (the one thing that isn't a style choice)
-
-- **A rewrite keeps every fact, name, number and quote** (P1) from the source or the author.
-- **The author's voice stays** (P1), even when a metric would score a flatter version higher.
-- **Detectors are not verdicts** (P9); they misfire both ways.
-
 ## 1 · Measure first
 
 ```bash
@@ -226,7 +220,8 @@ screen asks for every term at once (an essay; cases.md). The fix is structural:
 
 ## 5 · Style signals worth a second look
 
-From Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and common chatbot leftovers (P4, P6):
+From Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and common chatbot leftovers (P4, P6). These are
+signals, not verdicts (P9): detectors misfire both ways.
 
 - inflated significance ("stands as a testament", "plays a pivotal role");
 - the AI vocabulary cluster (delve, tapestry, intricate, showcase, foster, landscape);
