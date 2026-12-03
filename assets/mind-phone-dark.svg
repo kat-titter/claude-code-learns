@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="880" viewBox="0 0 320 880" role="img" aria-label="Memory and cognition: short-term memory is the session and the inbox; long-term memory is skills, project memory and CLAUDE.md, sorted in weekly; cognition about you is your style skill and the feedback hook; cognition about itself is the miss report, the watcher and the audit.">
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="896" viewBox="0 0 320 896" role="img" aria-label="Memory and cognition: short-term memory is the session and the inbox; long-term memory is skills, project memory and CLAUDE.md, sorted in weekly; cognition about you is your style skill and the feedback hook; cognition about itself is the miss report, the watcher and the audit.">
 <title>Memory and cognition: short-term memory is the session and the inbox; long-term memory is skills, project memory and CLAUDE.md, sorted in weekly; cognition about you is your style skill and the feedback hook; cognition about itself is the miss report, the watcher and the audit.</title>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#6b7370" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa3a0"/><stop offset=".5" stop-color="#9aa3a0"/><stop offset="1" stop-color="#9aa3a0"/></linearGradient></defs>
-<rect x="0.5" y="0.5" width="319" height="879" fill="#000000" stroke="#1f2322"/>
+<rect x="0.5" y="0.5" width="319" height="895" fill="#000000" stroke="#1f2322"/>
 <text x="16" y="36" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" font-weight="500" fill="#8e9894" text-anchor="start" letter-spacing="1.2">MEMORY</text>
 <rect x="16" y="52" width="288" height="138" fill="none" stroke="#1f2322" stroke-width="1.4"/>
 <text x="32" y="78" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f3f5f4" text-anchor="start">short-term</text>
 <text x="32" y="98" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#8e9894" text-anchor="start">this session; fast, small</text>
-<rect x="32" y="116" width="14" height="14" rx="2" fill="#000000" stroke="#8e9894" stroke-width="1.5"/>
+<rect x="32" y="116" width="14" height="14" rx="2" fill="#000000" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="128" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">the session's context</text>
 <path d="M32 140H41L46 145V154H32Z" fill="#141817" stroke="#4a5250" stroke-width="1.3"/>
 <text x="54" y="152" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">lessons-inbox.md, a quick notebook</text>
@@ -17,23 +17,23 @@
 <rect x="16" y="234" width="288" height="138" fill="none" stroke="#1f2322" stroke-width="1.4"/>
 <text x="32" y="260" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f3f5f4" text-anchor="start">long-term</text>
 <text x="32" y="280" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#8e9894" text-anchor="start">every later session; slow, general</text>
-<rect x="32" y="298" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
+<rect x="32" y="298" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="310" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">skills: how to do the work</text>
-<rect x="32" y="322" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
+<rect x="32" y="322" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="334" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">project memory: one project's facts</text>
-<rect x="32" y="346" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
+<rect x="32" y="346" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="358" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">CLAUDE.md: read every session</text>
 <text x="16" y="412" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" font-weight="500" fill="#8e9894" text-anchor="start" letter-spacing="1.2">COGNITION</text>
 <rect x="16" y="428" width="288" height="162" fill="none" stroke="#1f2322" stroke-width="1.4"/>
 <text x="32" y="454" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f3f5f4" text-anchor="start">about you</text>
 <text x="32" y="474" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#8e9894" text-anchor="start">relational: who it works with</text>
-<rect x="32" y="492" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
+<rect x="32" y="492" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="504" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">your style skill: your taste</text>
 <rect x="32" y="516" width="14" height="14" rx="0" fill="#0b2a16" stroke="#3fb950" stroke-width="1.5"/>
 <text x="54" y="528" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">feedback-nudge.py: hears a correction</text>
-<rect x="32" y="540" width="14" height="14" rx="2" fill="#000000" stroke="#8e9894" stroke-width="1.5"/>
+<rect x="32" y="540" width="14" height="14" rx="2" fill="#000000" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="552" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">routes it: your taste, or for all?</text>
-<rect x="32" y="564" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
+<rect x="32" y="564" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="576" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">memory notes about you</text>
 <rect x="16" y="606" width="288" height="162" fill="none" stroke="#1f2322" stroke-width="1.4"/>
 <text x="32" y="632" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#f3f5f4" text-anchor="start">about itself</text>
@@ -44,16 +44,16 @@
 <text x="54" y="706" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">skills-watch.py: did last week's land?</text>
 <rect x="32" y="718" width="14" height="14" rx="0" fill="#0b2a16" stroke="#3fb950" stroke-width="1.5"/>
 <text x="54" y="730" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">audit-skills.py: too long, repeated</text>
-<rect x="32" y="742" width="14" height="14" rx="2" fill="#000000" stroke="#8e9894" stroke-width="1.5"/>
+<rect x="32" y="742" width="14" height="14" rx="2" fill="#000000" stroke="#d97757" stroke-width="1.5"/>
 <text x="54" y="754" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="13" font-weight="400" fill="#f3f5f4" text-anchor="start">asks which family a mistake is in</text>
-<circle cx="31" cy="795" r="4" fill="#f3f5f4"/><path d="M24 806C24 800 38 800 38 806Z" fill="#f3f5f4"/>
-<text x="45" y="804" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">you</text>
-<rect x="24" y="816" width="14" height="14" rx="0" fill="#0b2a16" stroke="#3fb950" stroke-width="1.5"/>
-<text x="45" y="828" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">code: a check a program can fail</text>
-<rect x="24" y="840" width="14" height="14" rx="2" fill="#000000" stroke="#8e9894" stroke-width="1.5"/>
-<text x="45" y="852" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">Claude</text>
-<rect x="106" y="840" width="14" height="14" rx="2" fill="#2e1a12" stroke="#d97757" stroke-width="1.5"/>
-<text x="127" y="852" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">what it keeps</text>
-<path d="M234 840H243L248 845V854H234Z" fill="#141817" stroke="#4a5250" stroke-width="1.3"/>
-<text x="255" y="852" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">a file</text>
+<circle cx="31" cy="811" r="4" fill="#f3f5f4"/><path d="M24 822C24 816 38 816 38 822Z" fill="#f3f5f4"/>
+<text x="45" y="820" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">you</text>
+<rect x="24" y="832" width="14" height="14" rx="0" fill="#0b2a16" stroke="#3fb950" stroke-width="1.5"/>
+<text x="45" y="844" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">code: a check a program can fail</text>
+<rect x="24" y="856" width="14" height="14" rx="2" fill="#000000" stroke="#d97757" stroke-width="1.5"/>
+<text x="45" y="868" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">Claude</text>
+<rect x="106" y="856" width="14" height="14" rx="2" fill="#5a2a17" stroke="#d97757" stroke-width="1.5"/>
+<text x="127" y="868" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">what it keeps</text>
+<path d="M234 856H243L248 861V870H234Z" fill="#141817" stroke="#4a5250" stroke-width="1.3"/>
+<text x="255" y="868" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" fill="#8e9894" text-anchor="start">a file</text>
 </svg>

@@ -4,10 +4,10 @@
 Usage: python3 assets/draw.py          writes assets/*-light.svg and assets/*-dark.svg; the home-screen icon and share
                                        card (light only: assets/render_png.py turns them into PNGs); and the tab icon
                                        and the mark into index.html, between their markers
-Each colour has one meaning, in every figure and on index.html: orange is what goes into Claude (the principles it
-keeps), green is code (a check a program can fail, drawn as a square box, and each correction as a commit square), ink
-is you, Claude's own boxes are grey-edged, grey pages are files. The mark: the tagline's baseline runs on as a time
-line, a green square per correction stands on it, fewer each week, and they end in one orange drop, the principle.
+Each colour has one meaning, in every figure and on index.html: orange is Claude (an orange outline is Claude, a
+filled orange box what it keeps), green is code (a check a program can fail, drawn as a square box, and each correction
+as a commit square), ink is you, grey pages are files. The mark: the tagline's baseline runs on as a time line, a green
+square per correction stands on it, fewer each week, and they flow into one glowing orange drop with Claude inside.
 Exits 1 if any text colour falls under WCAG AA (4.5:1) on the fill it sits on, or
 any icon mark under 3:1 on its ground.
 """
@@ -24,12 +24,12 @@ SANS = "Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-s
 THEMES = {
     'light': dict(bg='#ffffff', hair='#e3e7e5', ink='#0c0f0e', muted='#5d6662', edge='#8a928f',
                   you=('#0c0f0e', '#f1f3f2', '#0c0f0e'), pearl=('#8a928f', '#8a928f', '#8a928f'),
-                  claude=('#5d6662', '#ffffff', '#0c0f0e'), code=('#1a7f37', '#dafbe1', '#116329'),
-                  keep=('#d97757', '#fbeee8', '#a8492a'), file=('#a9b0ad', '#f1f3f2', '#0c0f0e')),
+                  claude=('#d97757', '#ffffff', '#a8492a'), code=('#1a7f37', '#dafbe1', '#116329'),
+                  keep=('#d97757', '#f6c9b6', '#8a3a1f'), file=('#a9b0ad', '#f1f3f2', '#0c0f0e')),
     'dark': dict(bg='#000000', hair='#1f2322', ink='#f3f5f4', muted='#8e9894', edge='#6b7370',
                  you=('#f3f5f4', '#141817', '#f3f5f4'), pearl=('#9aa3a0', '#9aa3a0', '#9aa3a0'),
-                 claude=('#8e9894', '#000000', '#f3f5f4'), code=('#3fb950', '#0b2a16', '#3fb950'),
-                 keep=('#d97757', '#2e1a12', '#e8875f'), file=('#4a5250', '#141817', '#f3f5f4')),
+                 claude=('#d97757', '#000000', '#e8875f'), code=('#3fb950', '#0b2a16', '#3fb950'),
+                 keep=('#d97757', '#5a2a17', '#f0a284'), file=('#4a5250', '#141817', '#f3f5f4')),
 }
 BRAND = THEMES['dark']   # the icons and the share card are light on black; the banner follows the theme
 
@@ -170,19 +170,39 @@ def drop(cx, by, r, k=2.15):
     return f'M{cx:.2f} {cy - h:.2f}L{rx:.2f} {y:.2f}A{r:.2f} {r:.2f} 0 1 1 {lx:.2f} {y:.2f}Z'
 
 
-def ledger(green, orange, line, x0, x1, base, sq, axis=True):
-    """The mark from x0 to x1 on the line y = base: squares of side sq, a column per week, then the drop."""
+# Claude, the pixel character, drawn white inside the drop; E marks its eyes, left open
+CLAUDE = ("..ooooo..", ".ooooooo.", ".oEoooEo.", ".ooooooo.", "ooooooooo", ".ooooooo.", "..o...o..", "..o...o..")
+
+
+def ledger(green, orange, line, x0, x1, base, sq, axis=True, uid='m', weeks=WEEKS):
+    """The mark from x0 to x1 on the line y = base: a column of commit squares per week, then the drop they flow
+    into, larger, up and to the right, glowing, shaded green to orange, Claude inside; the squares sit in front."""
     gap = round(sq * .3)
-    r = sq * 1.3
-    dx = x1 - 2 * r                       # the drop's left edge: the week after the last correction
-    cols = len(WEEKS)
-    cx0 = dx - gap * 2 - cols * (sq + gap)   # the first week's column
-    out = [f'<path d="M{x0:.1f} {base:.1f}H{x1:.1f}" stroke="{line}" stroke-width="{max(1, sq / 14):.1f}"/>'] if axis else []
-    for c, n in enumerate(WEEKS):
-        x = cx0 + c * (sq + gap)
-        out += [f'<rect x="{x:.1f}" y="{base - (k + 1) * (sq + gap):.1f}" width="{sq:g}" height="{sq:g}" '
+    r = sq * 2.1
+    cx, by = x1 - r, base - sq * .55                     # the drop's centre line and the foot it stands on
+    end = cx - r * .7                                    # the last column tucks in front of the drop's left side
+    c0 = end - len(weeks) * (sq + gap) + gap
+    d = drop(cx, by, r)
+    out = [f'<defs><radialGradient id="{uid}-glow"><stop offset="0" stop-color="{orange}" stop-opacity=".45"/>'
+           f'<stop offset="1" stop-color="{orange}" stop-opacity="0"/></radialGradient>'
+           f'<linearGradient id="{uid}-fill" x1="0" y1="1" x2=".9" y2=".1"><stop offset="0" stop-color="{green}"/>'
+           f'<stop offset=".26" stop-color="{orange}"/><stop offset="1" stop-color="#f6b394"/></linearGradient>'
+           f'<radialGradient id="{uid}-shade" cx=".38" cy=".42" r=".72"><stop offset=".55" stop-color="#000" '
+           f'stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>']
+    if axis:
+        out.append(f'<path d="M{x0:.1f} {base:.1f}H{x1:.1f}" stroke="{line}" stroke-width="{max(1, sq / 14):.1f}"/>')
+    out.append(f'<circle cx="{cx:.1f}" cy="{by - r * 1.1:.1f}" r="{r * 1.6:.1f}" fill="url(#{uid}-glow)"/>')
+    out.append(f'<path d="{d}" fill="url(#{uid}-fill)"/><path d="{d}" fill="url(#{uid}-shade)"/>')
+    out.append(f'<ellipse cx="{cx - r * .45:.1f}" cy="{by - r * 1.35:.1f}" rx="{r * .12:.1f}" ry="{r * .3:.1f}" '
+               f'fill="#fff" opacity=".55" transform="rotate(24 {cx - r * .45:.1f} {by - r * 1.35:.1f})"/>')
+    cell = r * .13
+    ax, ay = cx - 4.5 * cell, by - r - 3.6 * cell
+    out.append('<path fill="#fff" d="' + ''.join(f'M{ax + c * cell:.1f} {ay + j * cell:.1f}h{cell:.2f}v{cell:.2f}h-{cell:.2f}z'
+               for j, row in enumerate(CLAUDE) for c, ch in enumerate(row) if ch == 'o') + '"/>')
+    for c, n in enumerate(weeks):
+        x = c0 + c * (sq + gap)
+        out += [f'<rect x="{x:.1f}" y="{base - (k + 1) * (sq + gap) + gap:.1f}" width="{sq:g}" height="{sq:g}" '
                 f'rx="{sq * .14:.1f}" fill="{green}"/>' for k in range(n)]
-    out.append(f'<path d="{drop(dx + r, base - gap, r)}" fill="{orange}"/>')
     return ''.join(out)
 
 
@@ -191,17 +211,17 @@ def banner(name):
     t = THEMES[name]
     s = Svg(1280, 300, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
     s.text(72, 132, THESIS[0], 112, t['ink'], MONO, 500, spacing=-2)
-    s.text(72, 262, THESIS[1], 112, t['keep'][2], MONO, 500, spacing=-2)
-    CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg'])])
-    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], 72 + 7 * (112 * .6 - 2) + 10, 1208, 262, 28))
+    s.text(72, 262, THESIS[1], 112, t['claude'][2], MONO, 500, spacing=-2)
+    CHECK.extend([(t['ink'], t['bg']), (t['claude'][2], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], 72 + 7 * (112 * .6 - 2) + 10, 1212, 262, 26, uid=name))
     GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
     s.save(f'banner-{name}.svg')
 
 
 def mark_inline():
     """The mark for index.html's hero, coloured by the page's own tokens so it follows its theme."""
-    w, h = 220, 120
-    body = ledger('var(--code)', 'var(--keep)', 'var(--bar)', 0, w - 4, h - 6, 17)
+    w, h = 236, 136
+    body = ledger('var(--code)', 'var(--keep)', 'var(--bar)', 0, w - 24, h - 8, 14, uid='hero')
     return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Corrections, one green square '
             f'each, fewer every week, distilled into one orange drop">{body}</svg>')
 
@@ -212,11 +232,8 @@ def icon_svg(size, full=True):
     s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
     s += f'<rect width="{size}" height="{size}" fill="{t["bg"]}"/>'
     if full:
-        sq, gap, base = 26 * k, 8 * k, 140 * k
-        for c, n in enumerate((3, 2, 1)):
-            s += ''.join(f'<rect x="{26 * k + c * (sq + gap):.1f}" y="{base - (j + 1) * (sq + gap):.1f}" width="{sq:.1f}" '
-                         f'height="{sq:.1f}" rx="{3 * k:.1f}" fill="{t["code"][0]}"/>' for j in range(n))
-        s += f'<path d="{drop(132 * k, base - gap, 28 * k)}" fill="{t["keep"][0]}"/>'
+        s += ledger(t['code'][0], t['keep'][0], t['edge'], 0, 172 * k, 156 * k, 20 * k, axis=False, uid='icon',
+                    weeks=(3, 2, 1))
     else:
         s += f'<path d="{drop(size / 2, size * .9, size * .3)}" fill="{t["keep"][0]}"/>'
     GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
@@ -242,10 +259,10 @@ def share_card():
     s.add(f'<style>@import url({FONT_CSS});</style>')   # render_png.py fetches it first, so offline fails loudly
     s.text(margin, 128, 'claude-code-learns', 34, t['ink'], MONO, 500)
     s.text(margin, 316, THESIS[0], 104, t['ink'], MONO, 500, spacing=-2)
-    s.text(margin, 436, THESIS[1], 104, t['keep'][2], MONO, 500, spacing=-2)
+    s.text(margin, 436, THESIS[1], 104, t['claude'][2], MONO, 500, spacing=-2)
     s.text(margin, 546, 'github.com/kat-titter/claude-code-learns', 24, t['muted'], MONO)
-    CHECK.extend([(t['ink'], t['bg']), (t['keep'][2], t['bg']), (t['muted'], t['bg'])])
-    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], margin + 7 * (104 * .6 - 2) + 10, w - margin, 436, 24))
+    CHECK.extend([(t['ink'], t['bg']), (t['claude'][2], t['bg']), (t['muted'], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], margin + 7 * (104 * .6 - 2) + 10, w - margin, 436, 24, uid='card'))
     GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
     write_png_source('share-card.svg', s.head + '\n'.join(s.out) + '\n</svg>\n')
 
@@ -273,7 +290,7 @@ HOOKS = [('feedback-nudge.py', 1), ('skill-router.py', 1), ('prompt-nudge.py', 1
 
 
 def how_it_works(t):
-    s = Svg(740, 850, t, 'How it works: every turn, your correction becomes a one-line lesson; every week, scripts '
+    s = Svg(740, 866, t, 'How it works: every turn, your correction becomes a one-line lesson; every week, scripts '
             'read the notebook and outside posts, a weekly agent drafts at most five proposals, and the ones that '
             'need you come back to you, one yes per lane.')
     M, R, W = 175, 495, 220
@@ -308,13 +325,13 @@ def how_it_works(t):
     s.label(716, 714, ['open lane, and evidence', 'on a pass, if you opt in'], 'end')
     s.edge([(M, 778), (60, 778), (60, 133)])
     s.label(70, 634, ['your yes,', 'one per lane'])
-    s.key(826, KEY)
+    s.key(842, KEY)
     s.save(f'how-it-works-{name_of(t)}.svg')
 
 
 def how_it_works_phone(t):
     """The same graph in one column for a phone: the spine top to bottom, one rail each side."""
-    s = Svg(320, 1386, t, 'How it works, phone layout: every turn, your correction reaches a hook, Claude writes a '
+    s = Svg(320, 1402, t, 'How it works, phone layout: every turn, your correction reaches a hook, Claude writes a '
             'one-line lesson into your library; every week, scripts read the logs and outside posts, a weekly agent '
             'drafts at most five proposals, and they come back to you, one yes per lane.')
     X, W, A = 44, 246, 80
@@ -346,12 +363,12 @@ def how_it_works_phone(t):
                                                                  ('evidence: on a pass, opt-in', 0), ('closed: hooks, installs', 0)])
     s.edge([(100, 1228), (100, 1250), (14, 1250), (14, 84), (55, 84)])
     s.label(X, 1272, ['back to you: one yes per lane'])
-    s.key(1310, KEY)
+    s.key(1326, KEY)
     s.save(f'how-it-works-phone-{name_of(t)}.svg')
 
 
 def check_repair(t):
-    s = Svg(740, 330, t, 'check-repair.js: each unit is built by an agent and checked by its exit code; a failing unit '
+    s = Svg(740, 346, t, 'check-repair.js: each unit is built by an agent and checked by its exit code; a failing unit '
             'is repaired alone, up to three rounds; a repair that passes becomes a candidate rule, and a unit still '
             'failing comes to you.')
     s.band(24, 40, 'each unit, in parallel')
@@ -365,13 +382,13 @@ def check_repair(t):
     s.edge([(430, 196), (430, 131)]); s.label(438, 156, ['a fix, up to', 'three rounds'])
     s.human(640, 182)
     s.edge([(476, 228), (610, 228)]); s.label(543, 220, ['still failing:'], 'middle'); s.label(543, 247, ['what was tried'], 'middle')
-    s.key(306, [k for k in KEY if k[0] != 'file'])
+    s.key(322, [k for k in KEY if k[0] != 'file'])
     s.save(f'check-repair-{name_of(t)}.svg')
 
 
 def check_repair_phone(t):
     """The same loop in one column for a phone; the pass branch takes the right rail."""
-    s = Svg(320, 672, t, 'check-repair.js, phone layout: an agent builds each unit, a check reads its exit code, a '
+    s = Svg(320, 688, t, 'check-repair.js, phone layout: an agent builds each unit, a check reads its exit code, a '
             'failing unit is repaired alone up to three rounds, a unit still failing comes to you, and a repair that '
             'passes becomes a candidate rule.')
     X, W, A = 40, 240, 80
@@ -387,7 +404,7 @@ def check_repair_phone(t):
     s.edge([(X + W, 202), (300, 202), (300, 532), (X + W + 3, 532)])
     s.label(292, 492, ['exit 0, after a fix'], 'end')
     s.node(X, 500, W, 64, 'keep', 'candidate rule', [('for the next split', 0)])
-    s.key(600, [k for k in KEY if k[0] != 'file'])
+    s.key(616, [k for k in KEY if k[0] != 'file'])
     s.save(f'check-repair-phone-{name_of(t)}.svg')
 
 
@@ -432,7 +449,7 @@ def mind_cell(s, x, y, w, cell):
 
 def mind(t):
     """Memory, short and long, and cognition, about you and about itself: which files play each part."""
-    s = Svg(740, 476, t, MIND_TITLE)
+    s = Svg(740, 492, t, MIND_TITLE)
     cw, gap = 316, 60
     xs = (24, 24 + cw + gap)
     s.band(24, 36, 'memory')
@@ -441,13 +458,13 @@ def mind(t):
     s.label(370, 117, ['sorted'], 'middle'); s.label(370, 144, ['weekly'], 'middle')
     s.band(24, 236, 'cognition')
     mind_cell(s, xs[0], 252, cw, MIND[2]); mind_cell(s, xs[1], 252, cw, MIND[3])
-    s.key(456, KEY)
+    s.key(472, KEY)
     s.save(f'mind-{name_of(t)}.svg')
 
 
 def mind_phone(t):
     """The same four cells in one column for a phone."""
-    s = Svg(320, 880, t, MIND_TITLE)
+    s = Svg(320, 896, t, MIND_TITLE)
     x, w, y = 16, 288, 52
     s.band(x, 36, 'memory')
     y += mind_cell(s, x, y, w, MIND[0])
@@ -457,7 +474,7 @@ def mind_phone(t):
     s.band(x, y, 'cognition')
     y += 16
     y += mind_cell(s, x, y, w, MIND[2]) + 16
-    y += mind_cell(s, x, y, w, MIND[3]) + 36
+    y += mind_cell(s, x, y, w, MIND[3]) + 52
     s.key(y, KEY)
     s.save(f'mind-phone-{name_of(t)}.svg')
     return y

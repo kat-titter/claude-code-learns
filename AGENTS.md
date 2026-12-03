@@ -39,8 +39,8 @@ flowchart TB
   props -->|"the rest: one yes per lane"| you
   classDef person fill:#0c0f0e,stroke:#0c0f0e,color:#ffffff,font-weight:bold
   classDef code fill:#dafbe1,stroke:#1a7f37,stroke-width:2px,color:#0c0f0e
-  classDef claude fill:#ffffff,stroke:#5d6662,stroke-width:2px,color:#0c0f0e
-  classDef keep fill:#fbeee8,stroke:#d97757,stroke-width:2px,color:#0c0f0e
+  classDef claude fill:#ffffff,stroke:#d97757,stroke-width:2px,color:#0c0f0e
+  classDef keep fill:#f6c9b6,stroke:#d97757,stroke-width:2px,color:#0c0f0e
   classDef file fill:#f1f3f2,stroke:#a9b0ad,color:#0c0f0e
   class you person
   class hooks,scripts code
@@ -49,10 +49,10 @@ flowchart TB
   class logs,outside,props file
 ```
 
-Colours, here and in every figure: orange is what goes into Claude (the principles it keeps), green is code (a check
-a program can fail, drawn square), you are the one ink person, Claude's own boxes are grey-edged, and grey pages are
+Colours, here and in every figure: orange is Claude (an orange outline is Claude, a filled orange box is what it
+keeps), green is code (a check a program can fail, drawn square), you are the one ink person, and grey pages are
 files. The mark: the tagline's baseline runs on as a time line, a green square per correction stands on it like a
-commit, fewer each week, and they end in one orange drop, the principle.
+commit, fewer each week, and they flow into one glowing orange drop with Claude inside: the principle.
 
 ## Install and undo
 
