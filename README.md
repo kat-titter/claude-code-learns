@@ -56,7 +56,7 @@ Claude first has to work out what you meant.
 
 ## Your nudges boil down to rules of thumb
 
-A library that keeps every correction as its own rule fills up with the same idea in many costumes. One real library
+A library that keeps every correction as its own rule fills up with the same idea in many costumes. A working library
 learned this the hard way: its design skills ran about 90 words a bullet, 68–78% of them dated one-off cases, so one
 principle showed up as many literal rules.
 
@@ -141,15 +141,13 @@ stay. To quiet one hook alone, delete its line under `"hooks"` in `~/.claude/set
   <img alt="How it works. Every turn: your correction reaches a hook, which hands Claude a one-line reminder and the likely skill; Claude writes a one-line lesson into your library and reads skills from it on a match; hooks log a quoted line and each skill use. Every week: scripts read the logs, new upstream skills and X posts, and whether last week's text landed; a weekly agent drafts at most five proposals by undo cost; the open lane, and the evidence lane on a passing check, can apply themselves; the rest come back to you, one yes per lane." src="assets/how-it-works-light.svg" width="740">
 </picture>
 
-*You appear twice, drawn as a person: once with a correction, once with a yes. Every arrow names what it carries.*
-
 1. **Notice.** A hook hears feedback ("no", "from now on", "too much text") and adds one line asking where it
    belongs. Pushback said in passing ("why is this taking so long?") gets filed in `lessons-inbox.md` after the
    reply, and a note that comes back next week becomes a proposed lesson.
 2. **Find the principle.** Claude asks which principle the correction is a case of and files it there.
 3. **Choose the level.** Project, taste, everyone or every session: the four rows above.
 4. **Write what to do.** One line: the behaviour, an example, the reason, the date. A second case folds into it.
-5. **Make sure it loads.** In one person's real sessions, a skill that plainly matched the request loaded on its own
+5. **Make sure it loads.** In real sessions, a skill that plainly matched the request loaded on its own
    about 1 time in 5. So a hook matches each request's rare words against skill descriptions and names the likely
    one: ask about *references* whose *numbering* has *drifted*, and it names
    [`citations`](skills/citations/SKILL.md). Trigger tests and a miss report check the rest.
