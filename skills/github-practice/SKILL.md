@@ -37,6 +37,10 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - **A title of 50 characters or less, a blank line, then the why** (git's own guidance: `git help commit`, Discussion).
   The title says what changed, in the imperative, led by the area it touches when the repo has several
   ("capture-lesson: validate in proportion, grep first"); the body says why and how it was checked.
+- **Describe the change, not the conversation.** Titles, bodies, PR text and review replies say what happened to the
+  code and its effect, in neutral, concise terms: "Rename owner to account in review3.py; placeholder OWNER becomes
+  ACCOUNT", not "as asked", "per the prompt", "after a yes", "I/we/you" or why a word felt wrong. The why is the
+  code's reason (a test, a bug, a constraint), never who wanted it or how the session went.
 - **Read the staged diff before committing** (`git diff --staged`) and stage paths by name; `git add -A` sweeps in
   scratch files, renders and secrets (section 3 says which).
 - **Commit at working points**: each commit builds and runs, so a revert or `git bisect` lands on something usable.
