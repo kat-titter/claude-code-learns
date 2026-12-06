@@ -55,8 +55,8 @@ respect one of those.
 - **Long jobs stay awake and resumable** (macos-long-render; work-practice, "Do each piece of work once").
 - **Shell scripts quote and use arrays** for lists of arguments; zsh does not word-split `$VAR` the way bash does
   (2026-10-06: a list of ids passed as one string crashed a parser).
-- **Tunnels and public addresses are deliberate**: named, temporary by default, and on a personal domain only with
-  the owner's yes.
+- **Tunnels and public addresses are deliberate**: named, temporary by default, and on a personal domain only
+  after a yes.
 
 ## Privacy
 
@@ -64,7 +64,7 @@ respect one of those.
   Commit with a no-reply identity (github-practice). (2026-10-26: a public repo's history carried a laptop hostname as
   the author address on 15 commits.)
 - **Local first**: process private data on the machine; send only what the task needs, to services the person chose.
-- **Public only on purpose**: an audit of the whole history and the owner's yes before a repo, page or tunnel opens.
+- **Public only on purpose**: an audit of the whole history and a yes before a repo, page or tunnel opens.
 
 ## Related
 

@@ -58,14 +58,14 @@ A good commit still has to reach the shared line without breaking it or overwrit
 - **Small PRs that say what changed, why, and how it was checked** (commands run, links; screenshots only for visual
   changes), the same why the commit body gives. A PR one reviewer can read in one sitting gets reviewed.
 - **Bring the branch up to date before pushing**, resolve conflicts locally, and read CI before asking for review.
-- **Shared history is rewritten only with the owner's yes**, and pushed with `--force-with-lease`, which refuses to
+- **Shared history is rewritten only after a yes**, and pushed with `--force-with-lease`, which refuses to
   overwrite a newer commit someone else pushed (section 5, step 5, for the fresh-clone case).
 - **Close the loop on a publishing push**: after a GitHub Pages push, wait for the build
   (`gh api repos/<o>/<r>/pages/builds/latest`) and load the live URL (html-slide-deck, "Publish and confirm").
 - **Use `gh` for GitHub operations** (PRs, issues, checks, visibility), so each step is scriptable and visible.
 - **Two sessions in one checkout each commit only their own paths**: another session's uncommitted edit is its work in
   progress, so stage by name, and give parallel writers their own worktree (`git worktree add ../<repo>-<task> -b <task>`).
-  (2026-10-26: a skills audit found 25 paths of other sessions' edits uncommitted and, with the owner's yes, committed
+  (2026-10-26: a skills audit found 25 paths of other sessions' edits uncommitted and, after a yes, committed
   them as one labelled snapshot before its own per-skill commits.)
 - **A session that writes code starts in its own worktree.** When the app cannot make one, its first step is
   `git worktree add ../<repo>-<task> -b <task>` before any edit, and the brief says so (a DJ tool, 2026-10-27: a proposed
@@ -146,7 +146,7 @@ once, so the flip comes last, after each is checked:
 4. **Verify the rewrite**: the identity count shows one line; `git rev-parse HEAD^{tree}` matches the old head when the
    files should not change; each commit's tree, dates and message match
    (`git log --format='%T %ad %cd %s' --date=raw` on both sides, diffed).
-5. **Force-push with the owner's yes and an explicit lease**, `--force-with-lease=main:<old sha>`: a fresh clone has no
+5. **Force-push after a yes, with an explicit lease**, `--force-with-lease=main:<old sha>`: a fresh clone has no
    tracking ref, so a bare lease has nothing to compare against. Re-point other clones with `git reset --keep origin/main`.
 6. **Flip, then check live**: `gh repo edit --visibility public --accept-visibility-change-consequences`; read the log
    as GitHub serves it (`gh api repos/<owner>/<repo>/commits`) and load the Pages URL (section 2).

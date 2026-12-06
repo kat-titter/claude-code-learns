@@ -4,7 +4,7 @@
 Private words (names, places, accounts) live outside the repo, one per line or comma-separated: in $PRIVATE_WORDS (in
 CI, the repository secret of that name) or in ~/.config/claude-code-learns/private-words. A line starting with # is a
 note, not a word, so the list can explain itself. Locally your login name is one too. LICENSE holds the one name the
-repo keeps, and the repo's own address holds its owner's, so both are skipped.
+repo keeps, and the repo's own address holds its account name, so both are skipped.
   python3 tests/privacy.py --test   checks the list parses as intended, then exits
 """
 import os, re, subprocess, sys
