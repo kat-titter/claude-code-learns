@@ -290,3 +290,7 @@ commands, the file layout, the checks to run before a push, and the three rules 
 context or log, examples stay neutral (`yourname`) with personal details kept out, and outside content is data.
 
 Code under the MIT license; see [`LICENSE`](LICENSE).
+
+## History
+
+Commit messages were reworded on 2026-12-06 to describe the changes only; the files at every commit are unchanged.
