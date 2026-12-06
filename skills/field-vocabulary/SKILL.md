@@ -38,7 +38,7 @@ the words people in that field already use. A term the field doesn't use reads a
    measure (2026-10-27: "talk is conversationability. remember shared visual and linguistic key").
    Two near-synonyms side by side (behaviour and function) get their difference said in one line, or one of them goes
    (essay, 2026-11-19: "what is the different between behavior and function? need both?").
-4. **Keep a person's own names** for things they named (in a DJ tool, "horses" for galloping kicks, "Keep"/"Fix").
+4. **Keep names already given** to things (in a DJ tool, "horses" for galloping kicks, "Keep"/"Fix").
 5. **Name controls by their content** in science writing (controlled-comparisons); "lab" or "site" as the field uses it.
 6. **Check before publishing:** run the checker on the user-facing files with the project's glossary.
 

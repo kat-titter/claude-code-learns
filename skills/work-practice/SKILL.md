@@ -22,7 +22,7 @@ once (§6), and hand off to a new session when it serves (§7).
 5. **Few checks, each able to fail.** The prompt first, then the fastest check where an error would cost and stay hidden.
 6. **Report what is true, the null first, in the chat.** Every change, choice and skip, with its why and its cost.
 7. **The direct path, the indirect one named.** One line names the shorter route; take it when it reaches the same place.
-8. **Work lands once.** Resume where it stopped, redo only what changed, one owner per file, one rebuild after the edits.
+8. **Work lands once.** Resume where it stopped, redo only what changed, one session per file, one rebuild after the edits.
 
 Where they come from, linked rather than copied: P2's key-choice form is design space analysis (hci-principles §1–3),
 P4's close-to-shore refactor is grug-brain's, P6's controls are controlled-comparisons'; when two rules collide,
@@ -55,7 +55,7 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   (measured, sourced or "from memory"), your pick first. Smaller choices are decided and listed (2026-11-21).
 - **Err on the side of making more** (P1): a next step on the vector, within reach and reversible, is built in the same
   pass, on a branch when it touches shared code, carried through every place it touches. A proposal is for what needs
-  the person's yes or would take over the session (an options logger built on a study's branch, 2026-10-27).
+  a yes or would take over the session (an options logger built on a study's branch, 2026-10-27).
 - **A note names a family** (P1): feedback on one instance applies to every place it holds (sibling slides, other
   cards, matching guidance lines); fix them all in one pass (one rule restated in five places, 2026-10-26).
 - **"Every", "each", "all" gets a per-item plan and a per-item measure** (P1, P5): before, one line per item on what
@@ -103,7 +103,7 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   their order and status (done, in progress, next); the plan resumes after, and the report names both (2026-10-26).
 - **Take a correction at once** (P1, P4): change the next step and every place the correction holds; keep the plan
   unless the correction says it is wrong.
-- **The person's own version is the base** (P4): a pasted edit is kept word for word, with changes proposed as a
+- **The pasted version is the base** (P4): a pasted edit is kept word for word, with changes proposed as a
   per-line diff (their line, the new line, the why), each theirs to take (a Suno lyric, 2026-11-05).
 - **A redesign keeps what was refined with the person** (P4, P8): before restructuring, list the elements that went
   through rounds of their feedback (search memory and changelog for their words) and carry each into the new design,
@@ -167,7 +167,7 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
 - **Say it in one line, with the direct path** (P7): this goes through a screenshot, and a DOM read gives the same text
   in one call; this re-renders every track for one transition, and rendering that one answers the same question.
 - **Take the direct path when it reaches the same outcome** (P7), and say so, the request's own route included; when
-  the routes reach different outcomes, name it once and carry on toward the person's, since the choice is theirs.
+  the routes reach different outcomes, name it once and carry on toward the one asked for, since that choice is made.
 - **Common detours** (P7): a screenshot where an API, CLI or DOM read answers; a manual repeat a short script does; a
   full rebuild for a local change; data copied between tools; a long wait with no estimate; a new tool where an
   existing one fits; a question the files already answer.
@@ -189,7 +189,7 @@ Work lands once (P8) is owned here; other skills link to this section.
   the sessions still changing its source (an open call, 2026-11-19).
 - **Rebuild safely** (P8): write to a new file and swap on success; a rebuild removes the stale output first and fails
   loudly (a stale mix shipped after a crash, 2026-10-09; an in-place edit cost a seven-minute rebuild, 2026-10-15).
-- **One owner per file in parallel work** (P8): each session or agent gets its own files; before editing a shared one,
+- **One session per file in parallel work** (P8): each session or agent gets its own files; before editing a shared one,
   check what others changed (`git status` and `git diff`, or the modification time) and commit only your own. A queued
   run takes its own copy of the settings (2026-10-09, 10-15 and 10-25).
 - **Code duplication** has its own skill: code-practice.

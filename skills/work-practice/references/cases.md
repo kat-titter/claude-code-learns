@@ -49,7 +49,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   one content requires change in related content. harmony".
 - **Bank each step** (§3). 2026-10-26: "incremental progress, dont lose progress".
 - **A new prompt joins the plan** (§3). 2026-10-26: "additional prompts should not ruin plan, track progress subtasks".
-- **The person's own version is the base** (§3). 2026-11-05: a pasted Suno lyric had restored lines an earlier steer
+- **The pasted version is the base** (§3). 2026-11-05: a pasted Suno lyric had restored lines an earlier steer
   softened; the diff table let them pick per line.
 - **A redesign keeps what was refined** (§3). 2026-11-06: "always try to work it back in".
 - **A session finishes its task** (§7). 2026-10-26: a history cleanup started a skill split, which started a worktree
@@ -102,7 +102,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **Rebuild safely** (§6). A DJ-set pipeline, 2026-10-09: a "render if stale" step kept the old mix when the render
   crashed, and a broken version shipped. 2026-10-15: an in-place edit broke a built page and cost a seven-minute
   rebuild.
-- **One owner per file** (§6). 2026-10-09: an A/B lost its A to a setting changed mid-queue. 2026-10-15: a message to
+- **One session per file** (§6). 2026-10-09: an A/B lost its A to a setting changed mid-queue. 2026-10-15: a message to
   an agent inside a workflow forked it, and the two copies overwrote each other's script. 2026-10-25: two sessions
   edited the skills index a minute apart.
 - **Keep the work here** (§7). 2026-10-26: after six passes on one skill library, each building on the last and so

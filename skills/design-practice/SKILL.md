@@ -162,7 +162,7 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
 - **Three real examples beat a word list** (P7): one table of three cases in the field's own words, each with exactly
   what changes, reads as professional; a word list beside a history table reads as clutter (a DJ tool's process page,
   2026-10-27).
-- **The field's own words** (P7, field-vocabulary); a person's own names for their things stay as they named them.
+- **The field's own words** (P7, field-vocabulary); names already given to things stay as given.
 - **Generated prose reads its own numbers** (P7): edge values read like a person wrote them, "both at 123 bpm" and
   "none" (a DJ tool's about page, 2026-11-03).
 - **Explaining a process, a method or a long argument** (a loop of steps, an overview beside its details, a methods
@@ -212,7 +212,7 @@ before putting a number on a card, chip or dashboard.
   lightness and chroma ranges, then let a search push pairs apart inside those bounds; a search left free to
   maximise distance wrecks the look. One hue family per category,
   members as lightness steps; deep oranges go brick red, since dark orange reads brown (a peptide explainer, 2026-11-21).
-- **Keep to the person's chosen colours** (P2; their style profile lists any set aside): an alarm takes the guide's colour for its meaning, so an outlier wears
+- **Keep to the chosen colours** (P2; the style profile lists any set aside): an alarm takes the guide's colour for its meaning, so an outlier wears
   the outlier's colour, never a new red (a pitch deck, 04c, 2026-10-26).
 - **Hold a distance floor on the pairs that meet** (P6): list where colours appear together and require each meeting
   pair to clear a floor (0.12 in OkLab, say) under normal, protan, deutan and tritan vision, light and dark; pairs
@@ -264,7 +264,7 @@ app-design (apps, controls, hovers, states), figure-design (axes, legends, spaci
 (the science inside a figure), page-legibility-check
 (measure), field-vocabulary (words), storytelling (order), tufte-principles (data-ink and chartjunk: P1 for
 charts), hci-principles (design rationale, heuristics, affordances), html-slide-deck and pitch-deck-story (decks),
-controlled-comparisons (scientific figures), the person's style skill.
+controlled-comparisons (scientific figures), the style skill.
 
 ## Provenance
 

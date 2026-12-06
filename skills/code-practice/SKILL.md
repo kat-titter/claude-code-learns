@@ -158,11 +158,11 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
 
 ## Review by three
 
-Three reviewers with different opinions review each pull request apart, their consensus stands in for a person's
-review, and only the taste calls reach the person. Agents judge; `scripts/review3.py` holds everything with one right
+Three reviewers with different opinions review each pull request apart, their consensus stands in for a review
+by hand, and only the taste calls are asked about. Agents judge; `scripts/review3.py` holds everything with one right
 answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit status and the merge gate.
 
-- **Run it**: `review3.py prep OWNER/REPO N --repo-dir CLONE`, then do what it prints: the exact `Workflow` call,
+- **Run it**: `review3.py prep ACCOUNT/REPO N --repo-dir CLONE`, then do what it prints: the exact `Workflow` call,
   which names the `review-3.js` beside review3.py by its path and hands it review3.py's own path as `script` (one
   install path, `CLAUDE_CONFIG_DIR` included, no link to keep), then `review3.py ready RUN`. If the head was
   already reviewed, prep prints only the ready command. A link in `$CLAUDE_CONFIG_DIR/workflows/` only adds
@@ -185,7 +185,7 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
   the other two), inline comments on consensus lines only, the audit delta folded. Reviewers never approve or block.
 - **The gate lives on GitHub**: prep sets the `review-3` commit status to pending on the head; post sets success at 0
   blocking or failure otherwise, linked to the review. Require `review-3` on the default branch (strict off, admins
-  not enforced) and the merge button waits for a review of the current head, while an owner can still override on
+  not enforced) and the merge button waits for a review of the current head, while an admin merge can still override on
   purpose. A private repo on a free plan cannot require a check, but the status still shows. The lesson behind it: a
   PR was merged from the web page while its second review ran, and that review found 5 blockers; a gate only
   protects a merge that waits for it.
@@ -202,7 +202,7 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
   ```
 - **Ready is a gate a program can fail**: open, based on the default branch, no conflicts, the review covers the
   current head, 0 blocking, CI not failing or running. Other open PRs on the same files and uncommitted edits in
-  worktrees print as warnings with a merge order. Then, on the person's word,
+  worktrees print as warnings with a merge order. Then, after a yes,
   `gh pr merge N --squash --match-head-commit SHA`.
 - **Why this shape**: hosted review bots never approve, post inline plus a summary, and verify before posting; the
   noisiest tools catch the most and get read the least, so findings are capped and 1 of 3 never blocks; correlated

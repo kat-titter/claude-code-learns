@@ -155,7 +155,7 @@ last and only where a mistake is hard to undo.
 2. **Agent review.** Review by three (code-practice) runs in a local session: three reviewers of different schools
    review apart, vote blind, and `review3.py` counts 2 of 3 and posts one comment review. It sets the `review-3` commit
    status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
-   push leaves the new head with no status, so the merge button waits for a fresh review; the owner can still override
+   push leaves the new head with no status, so the merge button waits for a fresh review; an admin merge can still override
    on purpose. The code-practice hook starts it after `gh pr create`, `gh pr ready` or a push; without the hook, a
    fresh session, not the one that wrote the change, runs it by hand. `/code-review high --comment <PR#>` is a second
    opinion, and `/code-review ultra` the deep cloud review, which only a person starts and which is billed. Reviews
@@ -168,7 +168,7 @@ last and only where a mistake is hard to undo.
 |---|---|---|
 | open | wording, a skill's body, a test, a new check, an isolated script change | checks pass and a review of the last push has every finding answered: an agent may merge it |
 | evidence | a skill's `description` or `when_to_use` (it changes when the skill loads), a shared script such as `lessonlib.py` | as open, and `refactor-gate.py` exits 0 for that skill |
-| closed | anything that publishes (`index.html` and `assets/`, which GitHub Pages serves from `main`; a tag or release), hooks, `settings.hooks.example.json`, `install.sh`, `.github/workflows/`, or a deletion | the owner merges it, whatever passed |
+| closed | anything that publishes (`index.html` and `assets/`, which GitHub Pages serves from `main`; a tag or release), hooks, `settings.hooks.example.json`, `install.sh`, `.github/workflows/`, or a deletion | it merges by hand, whatever passed |
 
 A change in two lanes takes the stricter one. Pushes to `main` are blocked by a hook, so every change arrives as a pull
 request.

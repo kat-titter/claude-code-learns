@@ -1,7 +1,7 @@
 # Mechanism-of-action figures
 
 For drawing how a therapeutic works: a drug, peptide, biologic or candidate at its target. Read with science-figures §2 and §4
-(shape over boxes) and the person's style skill (palette, type). Written for a novel therapeutic domain, where
+(shape over boxes) and the style skill (palette, type). Written for a novel therapeutic domain, where
 the mechanism is partly open and the evidence is uneven — the figure has to show both.
 
 ## What the figure carries

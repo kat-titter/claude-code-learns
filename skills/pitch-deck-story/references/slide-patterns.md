@@ -84,9 +84,9 @@ path, the methods behind each key number, the free alternative.
 
 ## Problem: today, and what it costs
 
-- **Job**: one person's pain in the room's terms (Sequoia: "Describe the pain of your customer"; YC: how it impacts
+- **Job**: one customer's pain in the room's terms (Sequoia: "Describe the pain of your customer"; YC: how it impacts
   real people).
-- **Layout**: the person's question as the headline; two or three ways it's done today side by side, specific enough to
+- **Layout**: the customer's question as the headline; two or three ways it's done today side by side, specific enough to
   recognise (the query as typed, the email to a paper's authors), the cost under each in money or months.
 - **Miss**: a market statistic standing in for a person; four slides proving the problem.
 - **Example**: a pitch deck, 02b–02c, "Do my cells look 'normal'?", then search, ask, guess: "$100,000s", "months".

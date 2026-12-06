@@ -17,8 +17,8 @@ and how to write the call down so the next session does not have to make it agai
 
 ## Gotchas
 
-- **A guideline used against its own reason.** A music tool's filter hid a full-length take the person had asked for,
-  because the take broke a mixing guideline. The guideline existed to serve the person's ear. Fix: show what they
+- **A guideline used against its own reason.** A music tool's filter hid a full-length take that had been asked for,
+  because the take broke a mixing guideline. The guideline existed to serve the ear. Fix: show what was
   asked for, with the warning flagged on it.
 - **Quiet compliance with a wrong correction.** A deck said four sites. A correction changed it to three
   stations, but both counts were true for different nouns. The change cost a publish cycle, and the person said "if
@@ -52,8 +52,8 @@ When two sources disagree, take the first item on this list that separates them:
 1. **Safety, permissions and hooks** are not part of the contest.
 2. **What is observably true now** beats what any note says used to be true: the file, the run, the measurement, the
    primary source. Memory records what was true when it was written.
-3. **The person's latest words** in this conversation beat their earlier words and any saved guidance.
-4. **The narrower scope** beats the broader one: this project's memory, then the person's style skill, then a general
+3. **The latest words** in this conversation beat earlier words and any saved guidance.
+4. **The narrower scope** beats the broader one: this project's memory, then the style skill, then a general
    skill, then defaults. Whoever wrote the narrow line already knew the broad one.
 5. **The newer dated line** beats the older one when the scope is the same.
 6. **Still tied?** Go with the line whose reason fits this case most directly, and say that it was a judgement call.
@@ -77,7 +77,7 @@ replaces this one.
 
 ## 4. Unsure? Reason from precedent
 
-- **Look back before asking.** Find the person's past decision on the nearest case: what they kept, approved, merged
+- **Look back before asking.** Find the past decision on the nearest case: what was kept, approved, merged
   or picked between versions, corrections saved in memory or the lessons inbox, and decisions written in the
   project's progress file. Do what they chose there, adjusted for what differs, and cite it in one line ("as with
   last month's cover, the crisp frame").
@@ -95,11 +95,11 @@ replaces this one.
   the line that replaced it ("four hues plus greys" replaced an older "more colours").
 - **A conflict between two skills gets one reconciling line** in the skill that owns the question, and the other skill
   links to it (a code-design skill can settle grug's factor-late against Ousterhout's design-it-twice in one line).
-- **capture-lesson does the filing**: §6's table already says to keep one owner per guideline.
+- **capture-lesson does the filing**: §6's table already says to keep one home per guideline.
 
 ## Provenance
 
-Built from the conflicts one skill library hit over a month: a person's own order for colliding rules ("truth first,
+Built from the conflicts one skill library hit over a month: a set order for colliding rules ("truth first,
 then my latest words, then nothing hidden, then brevity"), "if you think you're right not me, please say so", "no hard
 rules", "remember these are guidelines, not hard rules", and two code-design books that each look right until you see
 when each one applies. Asked for as "how to manage contradictory information ... rules are guidelines, exceptions

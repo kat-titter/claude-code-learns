@@ -4,7 +4,7 @@
 The judgement comes from three agents (the review-3 workflow); everything with one right answer lives here:
 the PR's facts, the audit delta, the 2-of-3 tally, the one GitHub review and the merge gate.
 
-  prep  OWNER/REPO N --repo-dir DIR   snapshot head and base, save the diff and the audit delta; prints the run
+  prep  ACCOUNT/REPO N --repo-dir DIR   snapshot head and base, save the diff and the audit delta; prints the run
                                       folder and the next two steps: the exact Workflow call, then ready
   tally RUN                           RUN/raw.json (findings + votes) -> tally.json, review.md, comments.json
   post  RUN [--again]                 one COMMENT review: the body, plus inline comments on consensus lines only
@@ -331,8 +331,8 @@ def private_hits(run, repo, text):
         if words:  # whole words in any case, as privacy.py matches them
             rules.append(("private word", re.compile(r"(?<![a-z0-9])(" + "|".join(map(re.escape, sorted(words)))
                                                      + r")(?![a-z0-9])", re.I)))
-    owner = repo.split("/")[0]  # the PR page names its own repo and owner in its header
-    text = re.sub(rf"{re.escape(repo)}|github\.com/{re.escape(owner)}/|{re.escape(owner)}\.github\.io", "OWNER",
+    account = repo.split("/")[0]  # the PR page names its own repo and account in its header
+    text = re.sub(rf"{re.escape(repo)}|github\.com/{re.escape(account)}/|{re.escape(account)}\.github\.io", "ACCOUNT",
                   text, flags=re.I)
     return sorted({kind for kind, rx in rules if rx.search(text)})
 

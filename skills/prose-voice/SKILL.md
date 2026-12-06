@@ -1,7 +1,7 @@
 ---
 name: prose-voice
 description: Gives prose a living voice - warm, candid, clever, sometimes funny, with a person plainly at the desk - for blog posts, essays, newsletters, launch notes and bios. Use when a draft is clear but flat, or when someone asks for writing that is "warm", "funny", "human", "has personality", "less dry", "less corporate" or "sounds like me".
-when_to_use: After the argument and arc are settled (storytelling) and before publishing; when matching a person's own voice (read their style skill too).
+when_to_use: After the argument and arc are settled (storytelling) and before publishing; when matching an existing voice (read the style skill too).
 ---
 
 # Prose voice
@@ -71,7 +71,7 @@ feel: what you notice, what you admit, where you linger, and when you let a sent
 
 ## Voice models: good human writing
 
-Model voice on writing people love that no machine drafted. A person's own voice comes from their best unassisted writing:
+Model voice on writing people love that no machine drafted. An existing voice comes from its best unassisted writing:
 posts and essays first, then casual email. Their application letters, statements and form writing are poor voice
 models, even their own (2026-10-26: "use non-ai generated, good writing examples. SOP probably
 not good"). Read a page of the nearest model before drafting, and take the one quality it teaches:

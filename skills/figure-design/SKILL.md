@@ -28,8 +28,8 @@ titles and edges (§2), spacing and sizing (§3), many channels (§4), diagrams 
 Where they come from, linked rather than copied: P1 is design-practice P3 ("of what?") on axes and marks, P2 Tufte's
 lie factor (tufte-principles §2), P3 his words on the data (§6), P4 his erase (§3), P5 design-practice P5 (nearness)
 for a figure's parts, P7 his small multiples (§5). Owned elsewhere: one meaning per colour (design-practice P2), one
-type and spacing scale (design-practice P6), praised examples before a new form (work-practice P3), the person's
-palette and fonts (their style skill).
+type and spacing scale (design-practice P6), praised examples before a new form (work-practice P3), the
+palette and fonts (the style skill).
 
 ## Gotchas
 
@@ -240,7 +240,7 @@ and the legend in its own `<g>` translated below it. Mermaid diagrams have no ax
 science-figures (molecules, cells, micrographs, mechanisms), tufte-principles (data-ink, lie factor, small multiples),
 hci-principles (design rationale, affordances), page-legibility-check (measure overlaps, contrast and size),
 design-practice (the page, colour), app-design (interaction), interactive-figures (figures that respond),
-controlled-comparisons (fair scientific comparisons, scale bars), the person's style skill (taste).
+controlled-comparisons (fair scientific comparisons, scale bars), the style skill (taste).
 
 ## Provenance
 

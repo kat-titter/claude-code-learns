@@ -23,7 +23,7 @@ the pre-publish pass; the mechanics behind each fix live in the skills named bes
   Count the stack before reworking.
 - **Restating mechanics that live elsewhere.** This skill carries the catalogue, the judgement and the audit; palette,
   layout and type mechanics are design-practice (artifact-design for Artifacts), long-form prose is
-  humanize-science-writing and prose-voice, and a person's own picks are their `<name>-style`. Reference them, rather
+  humanize-science-writing and prose-voice, and custom picks live in a `<name>-style`. Reference them, rather
   than restating them.
 
 ## Visual tells -> fixes
@@ -131,4 +131,4 @@ Built 2026-12-01 from the current de-slop discourse - `avoid-ai-design` and its 
 Slopstrap parody-CSS catalogue, and the "why every AI site looks the same" genre - and from design-practice's own
 tells line (Google `gemini-frontend-design`, 2026-11-28). The catalogue, the judgement and the audit live here;
 mechanics stay in design-practice (artifact-design for Artifacts), long-form prose in humanize-science-writing and
-prose-voice, and a person's own de-slop picks in their `<name>-style`.
+prose-voice, and custom de-slop picks in a `<name>-style`.

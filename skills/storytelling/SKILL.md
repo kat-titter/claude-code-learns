@@ -125,7 +125,7 @@ End on the strongest line and stop; summaries serve scanners best at the top.
 ## By medium
 
 Long-form writing: humanize-science-writing. Talks and pitch decks: pitch-deck-story. Posts: viral-tweet. READMEs:
-capture-lesson, "Share it". A person's own voice: their style skill.
+capture-lesson, "Share it". An existing voice: the style skill.
 
 ## Sources
 
@@ -156,4 +156,4 @@ doi:10.1111/j.1467-9280.1993.tb00589.x.
 
 2026-10-25, from "check skill for storytelling exists. human reasoning, how to open and close. engaging, clear". The
 openings and closings had lived in humanize-science-writing (open on one concrete event, end on a callback and an
-invitation) and pitch-deck-story; they moved here so each has one owner.
+invitation) and pitch-deck-story; they moved here so each has one home.

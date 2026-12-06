@@ -120,7 +120,7 @@ every build rather than at the end.
 ## Related
 
 science-figures (`references/moa-figures.md`, molecules and mechanisms), figure-design (axes, keys, spacing),
-the person's style skill (palette, strip plots, one accent with one meaning), html-docs (the page as a document), storytelling (the arc), humanize-science-writing, citations,
+the style skill (palette, strip plots, one accent with one meaning), html-docs (the page as a document), storytelling (the arc), humanize-science-writing, citations,
 page-legibility-check. A house style for micrograph panels, if the library has one, sets the channel layout.
 
 ## Provenance

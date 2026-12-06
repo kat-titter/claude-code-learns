@@ -24,7 +24,7 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - PDFs, renders and images committed "just this once": keep binaries out of history and share them from local storage (§3).
 - A push to a branch whose PR was merged in the meantime opens nothing and runs no CI, so it looks like waiting: check `gh pr view <n> --json state` before pushing to a PR's branch, and open a new PR when it says MERGED (claude-code-learns, 2026-11-06) (§2).
 - `git add -A` in a checkout other sessions share sweeps their edits into your commit: check `git status --short`, stage paths by name (§2).
-- A shared checkout can be mid-merge for another session (`MERGE_HEAD` present, `UU` files): leave its merge to its owner, wait until it closes, then merge yours (a DJ tool main, 2026-10-27: a voice-breath merge sat open with CHANGELOG.md unresolved; resolving it would have committed another session's half-done work) (§2).
+- A shared checkout can be mid-merge for another session (`MERGE_HEAD` present, `UU` files): leave its merge to that session, wait until it closes, then merge yours (a DJ tool main, 2026-10-27: a voice-breath merge sat open with CHANGELOG.md unresolved; resolving it would have committed another session's half-done work) (§2).
 
 - **Parallel sessions in one checkout merge as they go.** Each session commits its own work on its branch and merges it into main
   as soon as it is checked, or commits straight in main; none leaves live edits uncommitted in main's working tree while its branch
@@ -139,7 +139,7 @@ once, so the flip comes last, after each is checked:
    (`git log --all --format='%an <%ae> | %cn <%ce>' | sort | uniq -c`), grep `git log -p --all` for emails, home
    paths, scratch paths, tokens and private URLs, and read the Actions logs: workflow history becomes visible to
    everyone (GitHub docs, "Setting repository visibility").
-2. **Decide with the owner what stays private** (raw notes, verdicts, a blind-test reveal), and finish the front page:
+2. **Settle what stays private** (raw notes, verdicts, a blind-test reveal), and finish the front page:
    a LICENSE and the README of section 4.
 3. **Rewrite what the audit found, in a fresh clone**, with `git filter-repo` (2.47 or later): `--mailmap` maps each
    identity to the no-reply one, `--replace-text` swaps literals, `--invert-paths --path` drops files.
@@ -149,7 +149,7 @@ once, so the flip comes last, after each is checked:
 5. **Force-push after a yes, with an explicit lease**, `--force-with-lease=main:<old sha>`: a fresh clone has no
    tracking ref, so a bare lease has nothing to compare against. Re-point other clones with `git reset --keep origin/main`.
 6. **Flip, then check live**: `gh repo edit --visibility public --accept-visibility-change-consequences`; read the log
-   as GitHub serves it (`gh api repos/<owner>/<repo>/commits`) and load the Pages URL (section 2).
+   as GitHub serves it (`gh api repos/<account>/<repo>/commits`) and load the Pages URL (section 2).
 
 Why the rewrite comes before the first public day (GitHub docs, retrieved 2026-10-26): after a rewrite, old commits
 stay reachable "directly via their SHA-1 hashes in cached views", through pull requests that reference them, and in

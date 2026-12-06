@@ -87,7 +87,7 @@ def main():
     r = reason_for(cmd, data.get("cwd") or os.getcwd())
     if r:
         print(f"push-guard blocked this ({r}). Pushes to main/master and force-pushes "
-              f"are the person's to run. Stop and ask them to run it themselves, with the exact "
+              f"run by hand. Stop and hand over the exact "
               f"command and why.", file=sys.stderr)
         return 2
     return 0

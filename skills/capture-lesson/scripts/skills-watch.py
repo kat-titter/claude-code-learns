@@ -175,7 +175,7 @@ def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--skills', default=SKILLS, help='the local skills folder (default: %(default)s)')
     ap.add_argument('--upstream', nargs='*', default=['anthropics/skills'],
-                    help='GitHub repos to watch, as owner/repo or owner/repo:path when skills are not in skills/')
+                    help='GitHub repos to watch, as account/repo or account/repo:path when skills are not in skills/')
     ap.add_argument('--inbox', default=os.path.join(CONFIG, 'lessons-inbox.md'), help='the lessons inbox (default: %(default)s)')
     ap.add_argument('--memory', nargs='*', default=sorted(glob.glob(os.path.join(CONFIG, 'projects', '*', 'memory'))),
                     help='project memory folders (default: every <config>/projects/*/memory)')

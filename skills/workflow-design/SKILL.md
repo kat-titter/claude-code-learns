@@ -24,7 +24,7 @@ first, then the graph, then the step that writes each failure down as a rule. (A
 - Rerunning a whole workflow rewrites the units that passed. Resume (`resumeFromRunId`) or send back the failing unit.
 - A recurring workflow drawn fresh each time splits the work differently each run, so nothing it learns carries over.
 
-- Case, one person's harness (measured 2026-11-05, 103 workflows Oct 15 to Nov 4, 138 runs): 85 fanned out and 79 used
+- Case, one harness (measured 2026-11-05, 103 workflows Oct 15 to Nov 4, 138 runs): 85 fanned out and 79 used
   schemas, so the graphs were good; 0 read an exit code, 0 had a bounded repair cycle, 17 runs were resumes, one
   workflow ran six times whole, 21 reviews and audits were drawn fresh, none saved. The loops closed through the person.
   The weekly skills watch proposed 5 on 2026-11-02 and 0 of 4 drafts had landed three days later.
@@ -98,14 +98,14 @@ applies to the next.
 
 Several sessions on one project form the same graph, with long-lived nodes, and the person in it. The rules of
 §2–§4 hold; these lines cover what sessions add. When to start one at all: work-practice §7.
-- **One hub; each spoke owns a set of files.** The hub holds the plan, the person's answers and the merge order.
+- **One hub; each spoke owns a set of files.** The hub holds the plan, the answers and the merge order.
   Each spoke owns one deliverable (a PR, a figure, a doc) and the files it touches, and two spokes never write the
   same file. Key choices reach the person once, through the hub, with options in the chat (work-practice §1).
   (a peptide explainer, 2026-11-21: a design hub with palette, declutter, typography and docs spokes.)
 - **Every relay is a named value.** A message between sessions says what changed, the numbers, the commit or PR,
-  and what it asks for. The person's words go in quoted, never paraphrased. A file the message names is put in the
+  and what it asks for. Requests go in quoted, never paraphrased. A file the message names is put in the
   shared notes before the message is sent. (The palette spoke got the declutter spoke's floor, 0.12 OkLab with its
-  failing pairs, and the person's "Yes, go" quoted with its conditions; one relay named a progress file the shared
+  failing pairs, and the "Yes, go" quoted with its conditions; one relay named a progress file the shared
   folder lacked.)
 - **Shared state lives in files.** Keep one notes folder per hub, and in it one progress file per spoke (done,
   next, each decision with its reason), so any session, or a fresh one, resumes from the folder rather than from

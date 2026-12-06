@@ -12,7 +12,7 @@ respect one of those.
 ## Gotchas
 
 - Base64 images or PDFs embedded in a page or repo ("repos should be memory efficient"): link, compress, or keep them local.
-- A server or tunnel from an earlier session still holding the port: name ports and give each service one owner.
+- A server or tunnel from an earlier session still holding the port: name ports and give each service one keeper.
 - Home paths, emails or names in logs, URLs or commits: scrub before anything leaves the machine.
 
 ## Memory
@@ -51,7 +51,7 @@ respect one of those.
 ## Infrastructure
 
 - **Every waiter has a deadline**: a timeout or a loop counter, and a loud message when it expires.
-- **One owner per service and port**: a named process, a known port, a pid file or a supervisor; stop what you start.
+- **One keeper per service and port**: a named process, a known port, a pid file or a supervisor; stop what you start.
 - **Long jobs stay awake and resumable** (macos-long-render; work-practice, "Do each piece of work once").
 - **Shell scripts quote and use arrays** for lists of arguments; zsh does not word-split `$VAR` the way bash does
   (2026-10-06: a list of ids passed as one string crashed a parser).

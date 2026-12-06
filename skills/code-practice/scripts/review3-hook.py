@@ -54,14 +54,14 @@ def target(command, output):
     return ("" if branch == "HEAD" else branch, where)
 
 
-def needs_review(pr, owner, branch_sha=None):
+def needs_review(pr, account, branch_sha=None):
     """True for an open, non-draft PR in a repo the gh user owns whose head has no review-3 status: not reviewed,
     and no review running (prep sets pending first). branch_sha is the PR branch's commit on GitHub: while the PR
     still reports an older head (it catches up a moment after a push), that newer commit is the unreviewed one."""
     from review3 import STATUS  # here, not at the top: most Bash calls never get this far
     contexts = {c.get("context") for c in pr.get("statusCheckRollup") or []}
     lagging = branch_sha not in (None, pr["headRefOid"])
-    return (pr["state"] == "OPEN" and not pr["isDraft"] and pr["url"].split("/")[3] == owner
+    return (pr["state"] == "OPEN" and not pr["isDraft"] and pr["url"].split("/")[3] == account
             and (lagging or STATUS not in contexts))
 
 
@@ -82,10 +82,10 @@ def nudge(d):
         return None
     pr = json.loads(view.stdout)
     repo = "/".join(pr["url"].split("/")[3:5])
-    owner = run("gh", "config", "get", "user", "-h", "github.com").stdout.strip()
+    account = run("gh", "config", "get", "user", "-h", "github.com").stdout.strip()
     ref = run("gh", "api", f"repos/{repo}/git/ref/heads/{pr['headRefName']}", "--jq", ".object.sha")
     branch_sha = ref.stdout.strip() if ref.returncode == 0 else None
-    if not needs_review(pr, owner, branch_sha):
+    if not needs_review(pr, account, branch_sha):
         return None
     head, top = branch_sha or pr["headRefOid"], run("git", "rev-parse", "--show-toplevel").stdout.strip() or where
     return (f"review-3: {pr['url']} head {head[:7]} has no review-3 status (code-practice, Review by "
@@ -113,7 +113,7 @@ def selftest():
         ("git commit -q -F - <<'EOF'\nmsg\nEOF\ngit push -q origin feat; git rev-parse HEAD", "", ("feat", None)),
     ]
     bad = [f"target({c!r}): got {target(c, o)}, want {w}" for c, o, w in cases if target(c, o) != w]
-    pr = lambda rollup=(), state="OPEN", draft=False, owner="o": {"url": f"https://github.com/{owner}/r/pull/7",
+    pr = lambda rollup=(), state="OPEN", draft=False, account="o": {"url": f"https://github.com/{account}/r/pull/7",
                                                                   "state": state, "isDraft": draft, "headRefOid": "a",
                                                                   "statusCheckRollup": list(rollup)}
     ctx = lambda name, state: {"__typename": "StatusContext", "context": name, "state": state}
@@ -125,7 +125,7 @@ def selftest():
         (pr([ctx("review-3", "SUCCESS")]), False),
         (pr(draft=True), False),
         (pr(state="MERGED"), False),
-        (pr(owner="someone-else"), False),
+        (pr(account="someone-else"), False),
     ]
     reviewed = pr([ctx("review-3", "SUCCESS")])  # head "a" reviewed; the branch on GitHub is at "b" or still "a"
     pushes = [(reviewed, "b", True), (reviewed, "a", False), (pr(draft=True), "b", False)]

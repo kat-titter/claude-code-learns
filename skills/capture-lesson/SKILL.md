@@ -69,7 +69,7 @@ moves.
 **Climb as high as the reason holds, and no higher.** A lesson sits on one rung of a ladder: this case, this project,
 this person, everyone. Test each rung with a sibling. Would the reason hold in another project? Then it's at least
 personal. Would it hold for another person? Then it's general. Too low, and the next project learns it again. Too
-high, and one person's taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
+high, and one taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
 has drifted, so move the specific down a rung and keep the reason up top. (2026-11-20: 27 general skill files still
 named their author; the attributions kept their dates and quotes, the names went.)
 
@@ -78,7 +78,7 @@ named their author; the attributions kept their dates and quotes, the names went
 | lesson | goes to |
 |---|---|
 | how anyone does this kind of work well | the matching general skill (or a new one, for a new question) |
-| this person's taste, voice, way of working | their style skill, `<name>-style` (for example `jo-style`) |
+| taste, voice, way of working | the style skill, `<name>-style` (for example `jo-style`) |
 | a fact about one project | that project's memory (Claude Code's auto memory, one fact per note) |
 | something true in every session | `CLAUDE.md`, kept to a few lines |
 
@@ -119,7 +119,7 @@ Then update the index (`coding-skills.md`) and say the update in one line of the
 ## 6. Organize the library
 
 Every guideline should have one obvious home, so the next lesson knows where to go.
-- **Find the owner before writing.** Scan descriptions and headings (`grep -n '^## ' <config>/skills/*/SKILL.md`), then
+- **Find the home before writing.** Scan descriptions and headings (`grep -n '^## ' <config>/skills/*/SKILL.md`), then
   extend the line that already answers the question. A new section is for a new sub-question; a new skill for a new
   question someone would ask. Grep the lesson's key words too: a parallel session may have captured it minutes ago.
 - **See the library whole.** `python3 ${CLAUDE_SKILL_DIR}/scripts/skills-browser.py --open` draws every file as one
@@ -134,7 +134,7 @@ Every guideline should have one obvious home, so the next lesson knows where to 
 |---|---|
 | two descriptions overlap | merge, or sharpen both until a prompt picks one |
 | one skill answers several questions, or passes ~200 lines | split by task |
-| the same guideline in two skills | keep it in its owner, link from the other |
+| the same guideline in two skills | keep it in its home, link from the other |
 | personal taste in a general skill | move it to `<name>-style` |
 | a project fact in a skill | move it to that project's memory |
 | a name that no longer says what it does | rename, fix links |
@@ -160,7 +160,7 @@ A scheduled task runs `scripts/skills-watch.py` with the prompt in `weekly-watch
 alone). The script remembers what it saw, so each report shows only what changed: whether each skill's last update
 took effect, new or updated skills upstream (default `anthropics/skills`) and in local plugin marketplaces, feedback no
 skill covers, trigger misses, the audit's flags, and the footprint. The task drafts at most five proposals. Installing,
-editing and committing wait for the person's yes.
+editing and committing wait for a yes.
 
 ## 8. Keep it cheap as it grows
 

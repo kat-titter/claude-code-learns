@@ -183,12 +183,12 @@ targets) and page-legibility-check at desktop and phone widths.
 
 design-practice (composition, text, icons, colour, the page audit), hci-principles (design rationale, heuristics,
 affordances: the canon for P2, P3, P6 to P8), interactive-figures (figures that respond), figure-design (axes and
-legends), page-legibility-check (measure), field-vocabulary (labels), the person's style skill.
+legends), page-legibility-check (measure), field-vocabulary (labels), the style skill.
 
 ## Provenance
 
 Split from design-practice on 2026-10-27 at 251 lines, by task: pages and slides stayed there, apps and interaction came
-here ("Split design-practice by task: pages/slides vs apps/studios, keep one owner per guideline"). Cases from the
+here ("Split design-practice by task: pages/slides vs apps/studios, keep one home per guideline"). Cases from the
 a DJ studio (2026-10-14 to 2026-10-27, from "hover to explain flags instead of drop down (more legible text, less
 jumpy)" on), the an art doc and an art piece (2026-10-26) and the 2026-10-24 studio design audit behind great-apps.md.
 2026-11-21: restructured principle-first, eight principles with every rule tagged to one or to design-practice's,
