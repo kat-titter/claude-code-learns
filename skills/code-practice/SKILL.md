@@ -162,6 +162,10 @@ Three reviewers with different opinions review each pull request apart, their co
 by hand, and only the taste calls are asked about. Agents judge; `scripts/review3.py` holds everything with one right
 answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit status and the merge gate.
 
+- **When it runs, when it does not**: a run costs about 600k tokens even on a 2-file diff, so it is for code that
+  executes and can fail silently: scripts, hooks, workflows, CI, install and publish paths, privacy and security checks,
+  and logic changes over about 100 lines. Wording, docs, skill text, data, renames the tests cover and reverts merge on
+  green CI with `gh pr merge N --squash --admin`; the required `review-3` check stays for the rest.
 - **Run it**: `review3.py prep ACCOUNT/REPO N --repo-dir CLONE`, then do what it prints: the exact `Workflow` call,
   which names the `review-3.js` beside review3.py by its path and hands it review3.py's own path as `script` (one
   install path, `CLAUDE_CONFIG_DIR` included, no link to keep), then `review3.py ready RUN`. If the head was
