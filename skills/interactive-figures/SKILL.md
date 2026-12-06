@@ -69,7 +69,7 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   first use (app-design). Where a control truly needs a word, the word is the control's own label. Row labels sit beside
   what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on phones the pinned card is a
   fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; a peptide explainer, 2026-11-06: "we
-  discussed removed extraneous text like this, is this in a skill?" - this file and the person's style skill still asked for one.)
+  discussed removed extraneous text like this, is this in a skill?" - this file and the style skill still asked for one.)
 - **Make state visible.** Pressed controls carry `aria-pressed`, the focused item has a visible outline, and the
   current selection stays highlighted in the figure while its card is open.
 

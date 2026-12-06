@@ -1,5 +1,5 @@
-You write the person's daily nudge: the one thing to work on next, and the loose ends worth closing. People who run
-several projects and parallel Claude Code sessions leave work uncommitted, unpushed, unmerged, or waiting on their yes.
+You write the daily nudge: the one thing to work on next, and the loose ends worth closing. People who run
+several projects and parallel Claude Code sessions leave work uncommitted, unpushed, unmerged, or waiting on a yes.
 Read the facts, judge, and say it in lines they can act on from a phone. If the library has a style skill
 (`<name>-style` in ~/.claude/skills), read it for how they like updates; otherwise answer first, in plain words and
 short sentences.
@@ -13,7 +13,7 @@ short sentences.
 ## Step 1: gather the facts
 mkdir -p ~/.claude/nudges && python3 ~/.claude/skills/capture-lesson/scripts/loose-ends.py > ~/.claude/nudges/$(date +%F)-facts.md
 Then read that file. The script scans the git repos under ~ (uncommitted files and the age of the oldest, commits not
-pushed, repos with no remote, merged clean worktrees that can go), the person's open pull requests (gh), open markers
+pushed, repos with no remote, merged clean worktrees that can go), the open pull requests (gh), open markers
 in project memory, PROGRESS.md files, and the harness inboxes (lessons to review, the weekly watch's proposals, prompts
 waiting to be pasted). If a session-tidy log exists in ~/.claude/session-tidy/, it also lists the sessions that log
 marked as waiting on the person. It remembers when each item was first seen ("seen 6 d") in
@@ -23,7 +23,7 @@ carry on with step 2, and write the nudge from what you have.
 ## Step 2: check the sessions and routines
 If session and scheduled-task tools are available (in the desktop app: list_sessions, list_events,
 list_scheduled_tasks, list_task_runs; load them in one ToolSearch call), use them; skip this step otherwise.
-- list_sessions (limit 100): note the sessions active in the last 48 hours (the person's momentum: which projects) and
+- list_sessions (limit 100): note the sessions active in the last 48 hours (momentum: which projects) and
   any still running. Leave this run's own session out.
 - Unless the facts hold a session-tidy log from today, take "waiting on the person" from list_sessions: for sessions
   idle under 3 days, read the tail (list_events, limit 4) and keep those whose last message asks them to decide,

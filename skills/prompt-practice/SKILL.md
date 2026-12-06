@@ -29,7 +29,7 @@ Before the first tool call, fill seven slots from the prompt and from what is al
 | Deliverable | the artifact (file, page, commit, answer, render) and who reads or uses it | the prompt, the project's habits |
 | Context | what the person already has and decided | memory, project notes and PROGRESS files, sibling sessions' notes, `git log` |
 | Words | the field's terms and grammar; a dictated slip becomes the term it aimed at | the field's own docs and papers, the project's glossary |
-| Prior work | what already does most of it | the person's own repos and sessions first, then docs, libraries, papers, published prompts |
+| Prior work | what already does most of it | the project's own repos and sessions first, then docs, libraries, papers, published prompts |
 | Check | the fastest test that can fail and shows it is done | tests, a script, a measurement, a screenshot to compare |
 | Skills | the one to three skills whose guidance the work needs, named in the plan's first step | the skill list, read against the outcome, the medium and the field |
 
@@ -40,7 +40,7 @@ Before the first tool call, fill seven slots from the prompt and from what is al
   the person is for a decision only they can make, asked once, with the likely answer as the default.
 - **Show the rewrite only when it changes the work**, as one line: "Reading this as: ...". Otherwise the brief stays
   internal and the reply shows the result.
-- **A rewrite widens toward the person's direction**, not past it: it adds the follow-on the outcome needs (the other
+- **A rewrite widens toward the stated direction**, not past it: it adds the follow-on the outcome needs (the other
   repos, the mirror, the index row) and names each addition so it is easy to drop.
 
 Example (2026-10-26). In: "best practices: automatic worktreees". Brief: outcome, best practices for automatic git
@@ -89,7 +89,7 @@ Image, music and voice models read a different grammar from a chat model.
 
 ## 4. Build on others' work
 
-- **Search before writing a prompt from zero**: the person's earlier prompts and briefs that worked (PROGRESS files,
+- **Search before writing a prompt from zero**: earlier prompts and briefs that worked (PROGRESS files,
   session notes, transcripts), the tool's own documentation and examples, the field's published prompts and methods.
 - **Name the prior work in the brief**, by path or link, so the reader extends it rather than restarting.
 - **After two corrections on the same point, rewrite the prompt** with what was learned and start clean; a fresh

@@ -3,7 +3,7 @@
 
 Usage: practice-watch.py [--accounts ~/.claude/practice-accounts.txt] [--out ~/.claude/skills-watch] [--days 7] [--top 3]
 Reads public data through the api.fxtwitter.com mirror (x.com itself refuses scripted reads; the mirror has no search,
-so the watch list and the person's own links are the intake). Writes OUT/practices-<date>.md: the top posts in full,
+so the watch list and links in typed prompts are the intake). Writes OUT/practices-<date>.md: the top posts in full,
 article text included, for the weekly pass to judge, and one line for each runner-up. Every post written in full is
 remembered in OUT/practice-state.json and never comes back, whether it was proposed or rejected. Exits 0 when the
 network is down, and says so.
@@ -63,7 +63,7 @@ def main():
     except Exception:
         seen = set()
 
-    # intake 1: X links in the person's own prompts this window
+    # intake 1: X links in the typed prompts this window
     picked = {}
     for p in glob.glob(os.path.join(CONFIG, 'projects', '*', '*.jsonl')):
         if os.path.getmtime(p) >= time.time() - a.days * 86400:

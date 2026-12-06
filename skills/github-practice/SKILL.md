@@ -24,7 +24,7 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - PDFs, renders and images committed "just this once": keep binaries out of history and share them from local storage (§3).
 - A push to a branch whose PR was merged in the meantime opens nothing and runs no CI, so it looks like waiting: check `gh pr view <n> --json state` before pushing to a PR's branch, and open a new PR when it says MERGED (claude-code-learns, 2026-11-06) (§2).
 - `git add -A` in a checkout other sessions share sweeps their edits into your commit: check `git status --short`, stage paths by name (§2).
-- A shared checkout can be mid-merge for another session (`MERGE_HEAD` present, `UU` files): leave its merge to its owner, wait until it closes, then merge yours (a DJ tool main, 2026-10-27: a voice-breath merge sat open with CHANGELOG.md unresolved; resolving it would have committed another session's half-done work) (§2).
+- A shared checkout can be mid-merge for another session (`MERGE_HEAD` present, `UU` files): leave its merge to that session, wait until it closes, then merge yours (a DJ tool main, 2026-10-27: a voice-breath merge sat open with CHANGELOG.md unresolved; resolving it would have committed another session's half-done work) (§2).
 
 - **Parallel sessions in one checkout merge as they go.** Each session commits its own work on its branch and merges it into main
   as soon as it is checked, or commits straight in main; none leaves live edits uncommitted in main's working tree while its branch
@@ -37,6 +37,10 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - **A title of 50 characters or less, a blank line, then the why** (git's own guidance: `git help commit`, Discussion).
   The title says what changed, in the imperative, led by the area it touches when the repo has several
   ("capture-lesson: validate in proportion, grep first"); the body says why and how it was checked.
+- **Describe the change, not the conversation.** Titles, bodies, PR text and review replies say what happened to the
+  code and its effect, in neutral, concise terms: "Rename owner to account in review3.py; placeholder OWNER becomes
+  ACCOUNT", not "as asked", "per the prompt", "after a yes", "I/we/you" or why a word felt wrong. The why is the
+  code's reason (a test, a bug, a constraint), never who wanted it or how the session went.
 - **Read the staged diff before committing** (`git diff --staged`) and stage paths by name; `git add -A` sweeps in
   scratch files, renders and secrets (section 3 says which).
 - **Commit at working points**: each commit builds and runs, so a revert or `git bisect` lands on something usable.
@@ -58,14 +62,14 @@ A good commit still has to reach the shared line without breaking it or overwrit
 - **Small PRs that say what changed, why, and how it was checked** (commands run, links; screenshots only for visual
   changes), the same why the commit body gives. A PR one reviewer can read in one sitting gets reviewed.
 - **Bring the branch up to date before pushing**, resolve conflicts locally, and read CI before asking for review.
-- **Shared history is rewritten only with the owner's yes**, and pushed with `--force-with-lease`, which refuses to
+- **Shared history is rewritten only after a yes**, and pushed with `--force-with-lease`, which refuses to
   overwrite a newer commit someone else pushed (section 5, step 5, for the fresh-clone case).
 - **Close the loop on a publishing push**: after a GitHub Pages push, wait for the build
   (`gh api repos/<o>/<r>/pages/builds/latest`) and load the live URL (html-slide-deck, "Publish and confirm").
 - **Use `gh` for GitHub operations** (PRs, issues, checks, visibility), so each step is scriptable and visible.
 - **Two sessions in one checkout each commit only their own paths**: another session's uncommitted edit is its work in
   progress, so stage by name, and give parallel writers their own worktree (`git worktree add ../<repo>-<task> -b <task>`).
-  (2026-10-26: a skills audit found 25 paths of other sessions' edits uncommitted and, with the owner's yes, committed
+  (2026-10-26: a skills audit found 25 paths of other sessions' edits uncommitted and, after a yes, committed
   them as one labelled snapshot before its own per-skill commits.)
 - **A session that writes code starts in its own worktree.** When the app cannot make one, its first step is
   `git worktree add ../<repo>-<task> -b <task>` before any edit, and the brief says so (a DJ tool, 2026-10-27: a proposed
@@ -139,17 +143,17 @@ once, so the flip comes last, after each is checked:
    (`git log --all --format='%an <%ae> | %cn <%ce>' | sort | uniq -c`), grep `git log -p --all` for emails, home
    paths, scratch paths, tokens and private URLs, and read the Actions logs: workflow history becomes visible to
    everyone (GitHub docs, "Setting repository visibility").
-2. **Decide with the owner what stays private** (raw notes, verdicts, a blind-test reveal), and finish the front page:
+2. **Settle what stays private** (raw notes, verdicts, a blind-test reveal), and finish the front page:
    a LICENSE and the README of section 4.
 3. **Rewrite what the audit found, in a fresh clone**, with `git filter-repo` (2.47 or later): `--mailmap` maps each
    identity to the no-reply one, `--replace-text` swaps literals, `--invert-paths --path` drops files.
 4. **Verify the rewrite**: the identity count shows one line; `git rev-parse HEAD^{tree}` matches the old head when the
    files should not change; each commit's tree, dates and message match
    (`git log --format='%T %ad %cd %s' --date=raw` on both sides, diffed).
-5. **Force-push with the owner's yes and an explicit lease**, `--force-with-lease=main:<old sha>`: a fresh clone has no
+5. **Force-push after a yes, with an explicit lease**, `--force-with-lease=main:<old sha>`: a fresh clone has no
    tracking ref, so a bare lease has nothing to compare against. Re-point other clones with `git reset --keep origin/main`.
 6. **Flip, then check live**: `gh repo edit --visibility public --accept-visibility-change-consequences`; read the log
-   as GitHub serves it (`gh api repos/<owner>/<repo>/commits`) and load the Pages URL (section 2).
+   as GitHub serves it (`gh api repos/<account>/<repo>/commits`) and load the Pages URL (section 2).
 
 Why the rewrite comes before the first public day (GitHub docs, retrieved 2026-10-26): after a rewrite, old commits
 stay reachable "directly via their SHA-1 hashes in cached views", through pull requests that reference them, and in

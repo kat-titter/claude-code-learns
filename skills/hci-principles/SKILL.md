@@ -96,7 +96,7 @@ options. Full lists and sources: [references/canon.md](references/canon.md).
 - **In a design doc or essay, the decisive question gets its QOC table**, not every question; the reader sees the
   space around the one choice that mattered.
 - **In an app, the choices the user makes are a design space too**: a studio's takes are options, the verdict buttons
-  are assessments, and the person's taste is the criteria column; show the criteria and the choices read as reasons
+  are assessments, and the taste is the criteria column; show the criteria and the choices read as reasons
   instead of preferences.
 
 ## Provenance

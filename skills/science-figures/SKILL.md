@@ -28,7 +28,7 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 Where they come from, linked rather than copied: P4 applies design-practice P2 (one thing, one form) and
 design-practice P5 (nearness) to molecules, P5 is design-practice P2 for compounds, P3 is design-practice P7 (the real thing), P8 echoes
 Tufte's "compared to what?" (tufte-principles §1). Owned elsewhere: axes and keys (figure-design), fair comparisons
-and scale bars (controlled-comparisons), every number's source (citations), the person's palette (their style skill).
+and scale bars (controlled-comparisons), every number's source (citations), the palette (the style skill).
 
 ## Gotchas
 
@@ -126,7 +126,7 @@ and scale bars (controlled-comparisons), every number's source (citations), the 
   results below; where an identity code and an evidence code collide, identity wins the hue and the evidence goes in
   the heading or caption. A bar labelled where it sits needs no key row (a peptide explainer, 2026-11-05).
 - **An entity on two pages keeps its colour and name on both** (P4): that shared hue is what a reader uses to carry an
-  idea between them; say the link in the caption and tell the other page's owner which token you used (a peptide explainer,
+  idea between them; say the link in the caption and tell the other page's session which token you used (a peptide explainer,
   2026-11-05).
 
 ## 4. Mechanisms
@@ -179,7 +179,7 @@ and scale bars (controlled-comparisons), every number's source (citations), the 
 figure-design (axes, keys, spacing, flow diagrams), tufte-principles (data-ink, lie factor), hci-principles (design
 rationale), moa-explainer (the whole mechanism page, which reads `references/moa-figures.md`), controlled-comparisons
 (fair comparisons, named controls, true scale bars), design-practice (the page around the figure),
-page-legibility-check (measure overlaps, contrast and size), citations (every number's source), the person's style
+page-legibility-check (measure overlaps, contrast and size), citations (every number's source), the style
 skill (palette, type, strip plots).
 
 ## Provenance

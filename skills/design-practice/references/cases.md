@@ -72,7 +72,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   census there: `accent_census.py PAGE.html --accent ec3c6e=rose --accent 8da4bc=slate`.
 - **Fit a palette inside its look** (Colour). a peptide explainer's palette, 2026-11-21: three families by biology, searched
   from the electric palette after a free fit drifted off it.
-- **The person's chosen colours** (Colour). a pitch deck, 04c, 2026-10-26: "red ring: this is not color in guide"; the
+- **The chosen colours** (Colour). a pitch deck, 04c, 2026-10-26: "red ring: this is not color in guide"; the
   flagged batches' rings went to the guide's pink.
 
 ## P3. Nothing leaves the reader asking "of what?"

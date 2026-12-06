@@ -37,7 +37,7 @@ matched across projects, a match found can be echoed, an echo recorded is found 
   mechanism, a structure, a word, a figure form. Name the shared shape in one phrase.
 - **Test the match on the mechanism, not the word.** A connection holds when the same thing happens in both places: an
   installation's water cycle and a learning loop both return their output to their input, so they share one structure
-  (the person's full threads live in their style skill, §4). Two things that only share a name ("drop" of water, "drop"
+  (the full threads live in the style skill, §4). Two things that only share a name ("drop" of water, "drop"
   in a set) are a pun: keep it light.
 - **Borrow across the match**: a fix, a method or a form that worked in one place is tried in the other (a flow-cytometry
   gate for picking songs, chemical safety signs for warnings, a contribution grid for coverage). Say the source in one
@@ -72,15 +72,15 @@ reader who notices finds a second layer, and a reader who does not loses nothing
 - **Link the notes.** A memory note names its siblings with `[[name]]`, and a project's notes or README name the
   projects it borrows from, so the next session finds the match without searching.
 - **Route each lesson by kind** (§1): domain facts to the project's memory, method to the general skill, taste to the
-  person's style skill, through capture-lesson.
-- **Keep the person's threads in one list**: the themes that recur across their work, each with where it appears, in
+  style skill, through capture-lesson.
+- **Keep the threads in one list**: the themes that recur across the work, each with where it appears, in
   their style skill (`<name>-style`, its threads section). Read it before naming, titling or designing a mark.
 
 ## Related
 
 capture-lesson (feedback into skills and memory), storytelling (callbacks inside one piece), prompt-practice (context
 from notes and sibling sessions), work-practice (truthful reports), field-vocabulary (one word per thing across views),
-the person's style skill (their threads and taste).
+the style skill (threads and taste).
 
 ## Provenance
 

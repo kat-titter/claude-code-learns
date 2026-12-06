@@ -2,7 +2,7 @@
 
 One line per skill, to show the shape a library takes after a few months: one skill per question, a personal style
 layer beside the general ones, and a checker bundled wherever a claim can be measured. All 37 ship in this repo: `install.sh` installs
-the two that run the loop, and `--examples` copies the other 35. The style layer is the exception, since it holds one person's taste.
+the two that run the loop, and `--examples` copies the other 35. The style layer is the exception, since it holds one taste.
 
 ## Library upkeep
 

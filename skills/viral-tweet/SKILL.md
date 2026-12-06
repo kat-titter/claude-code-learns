@@ -57,4 +57,4 @@ question ("what does your agent keep re-forgetting?") invites replies.
 ## Provenance
 
 Built 2026-10 for one author's launches and build-in-public posts; reach patterns from X ranking write-ups read in 2026; when X changes its ranking, superseded patterns move to an "Old patterns" section. The voice
-notes moved to the person's style skill on 2026-10-20 so this skill works for any author.
+notes moved to the style skill on 2026-10-20 so this skill works for any author.

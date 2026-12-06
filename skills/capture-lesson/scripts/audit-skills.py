@@ -148,8 +148,8 @@ def main():
     personal = a.personal or style_skill(dirs[0])
     # siblings share the prefix (jo-style, jo-visual-house-style); a name without -style is its own prefix
     prefix = personal[:-len('style')] if personal.endswith('-style') else personal + '-'
-    owner = prefix.strip('-').capitalize() if prefix != 'my-' else None
-    PERSONAL = re.compile(r"\b(" + (re.escape(owner) + "|" if owner else "") +
+    account = prefix.strip('-').capitalize() if prefix != 'my-' else None
+    PERSONAL = re.compile(r"\b(" + (re.escape(account) + "|" if account else "") +
                           r"her taste|her notes|his taste|their taste|the user's (taste|style|preference)s?|my (taste|style))\b")
 
     print(f'{len(skills)} skills; style skill {personal}')
@@ -191,7 +191,7 @@ def main():
         prov = body.split('## Provenance')[0]
         neg = [l.strip() for l in prov.splitlines() if PROHIBIT.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]  # quotes and code are provenance, not advice
         if neg: notes.append(f'{len(neg)} line(s) phrased as prohibitions, e.g. "{neg[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in neg) if a.lines else ''))
-        if name != personal and not name.startswith(prefix):   # the person's sibling skills are personal too
+        if name != personal and not name.startswith(prefix):   # the style skill's siblings count as style too
             pers = [l.strip() for l in prov.splitlines() if PERSONAL.search(l) and personal not in l and not l.startswith('Provenance')]   # pointers and provenance are fine
             if pers: notes.append(f'{len(pers)} line(s) of personal taste outside {personal}, e.g. "{pers[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in pers) if a.lines else ''))
         if index and not is_index_entry(name, index): notes.append('missing from the index')
@@ -225,7 +225,7 @@ def main():
     flags += section(report, f'trigger collisions: {len(collide)}', [f'{x} / {y} ({jac:.0%} of description words shared)'
                      for jac, x, y in collide], 'descriptions share most words: merge, or give each its own use')
 
-    # repeats: the same guideline written in two skills (keep it in its owner, link from the other). Lines are compared
+    # repeats: the same guideline written in two skills (keep it in its home, link from the other). Lines are compared
     # only when they share rare words (an inverted index), so the cost grows with the number of real candidates, not n^2.
     lines_ = []
     for name, prov in bodies.items():
@@ -253,7 +253,7 @@ def main():
     flags += section(report, f'repeats across skills: {len(repeats)}',
                      [f'{lines_[i][0]} / {lines_[j][0]} ({jac:.0%} shared): "{lines_[i][1][:90]}"' +
                       (f'\n      > {lines_[j][1][:150]}' if a.lines else '') for jac, i, j in repeats],
-                     'same guideline in two places: keep one owner, link from the other')
+                     'same guideline in two places: keep one home, link from the other')
     if a.only:
         pass                                        # the inbox belongs to no one skill
     elif os.path.exists(a.inbox):
