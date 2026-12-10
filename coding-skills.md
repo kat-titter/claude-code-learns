@@ -55,7 +55,7 @@ the two that run the loop, and `--examples` copies the other 35. The style layer
 | [`moa-explainer`](skills/moa-explainer/SKILL.md) | A mechanism-of-action page: five beats from the molecule to what an assay sees, four figures, primary-source recipes, and the checks before publishing. |
 | [`controlled-comparisons`](skills/controlled-comparisons/SKILL.md) | Comparisons that are controlled and traceable: same dose, groups and chance level, named controls, leakage checks, true scale bars (`constant_within_group.py`). |
 | [`citations`](skills/citations/SKILL.md) | Numbered references checked against the real source, with in-text markers kept in sync (`check-citations.py`). |
-| [`storytelling`](skills/storytelling/SKILL.md) | The arc of anything with a reader: an opening that earns attention, a chain of cause and consequence, a close that lands. |
+| [`storytelling`](skills/storytelling/SKILL.md) | The arc of anything with a reader: a thesis on a skeleton (intro, context, one thread, conclusion), an opening that earns attention, a chain of cause and consequence, a close that lands. |
 | [`humanize-science-writing`](skills/humanize-science-writing/SKILL.md) | Long-form science writing that reads as a person wrote it, with a reviewer for cohesion, rhythm, argument and AI-style signals (`review_prose.py`). |
 | [`prose-voice`](skills/prose-voice/SKILL.md) | A living voice for posts, essays and bios: warm, candid, sometimes funny, a person plainly at the desk. |
 | [`viral-tweet`](skills/viral-tweet/SKILL.md) | High-reach posts and threads for launches and build-in-public, in the author's voice. |

@@ -36,6 +36,8 @@ palette and fonts (the style skill).
 - **Overlapping categories stacked** (P2): when a source counts one event under several categories, they sum past the
   total; draw each as a line under the total, say once that one event counts under both, and give counts on hover
   (a public-health dashboard, 2026-11-08).
+- **Bars with a dark outline, or every corner rounded** (P6): flat fills, no stroke, square corners (§3).
+- **A value label that flips to the left of its mark** (P4) when space runs out: reserve a measured right margin (§3).
 - **Keys of different kinds in one row** (P3), dots beside a shaded band: one row per kind of mark, each under its own
   minimal title ("fill", "left to right") with its keys below the title (§2).
 - **A legend showing colour when lines differ by dash** (P3): draw each key exactly as its mark is drawn (§2).
@@ -174,7 +176,20 @@ and the legend in its own `<g>` translated below it. Mermaid diagrams have no ax
 - **Margins hold what sits outside the plot** (P4): the plot-to-legend gap is about one tick-label height; tick steps
   clear their labels (`step × pitch ≥ 1.5 em + 2 px`).
 - **Marks fit their density** (P4): points shrink as the count grows and at phone width; guide lines break around marks
-  and labels; a number label tries right, left, above, below, then further out, and takes the first clear place.
+  and labels.
+- **Value labels sit on one side of their marks, right by default, in every row and figure** (P4). Reserve the margin
+  by measuring the widest label (canvas `measureText`) rather than flipping a crowded label to the left; row names
+  right-align against the y axis so name, mark and value read as one line. A key entry sits beside the mark it names,
+  aligned to the same edge, not in a strip that wraps onto a second row (ex. a resources page, 2026-12-02).
+- **A log axis shows that it is one** (P1): minor ticks at 2 to 9 in every decade so the squeeze is visible, and the
+  axis title says "log scale, each gridline 10×".
+- **Every figure names its winner and its control** (P8). The title states the comparison; the mark that wins is the
+  one in colour; the standard it is judged against is drawn (the year before, the decade's range, the deadline line
+  with the late zone hatched), so the reader never has to supply the baseline.
+- **Bars are flat fills with square corners** (P6). No stroke on a data mark: a dark outline is a second mark that
+  thickens thin bars and fights the fill; part neighbouring fills with a 2 px surface gap instead. The end on the axis
+  is always square. Rounding is the rare exception: a stacked bar (a share split, a pass/fail strip) may round its
+  outer free ends while its segment dividers stay square, so it reads as one object cut into parts.
 - **Figures share the reading column's left edge** (P5): keys, controls and captions left-align with the text; a solo
   panel fills the content width.
 - **Captions name, figures speak** (P8): cut a caption to number and title when the figure and the sentence above
