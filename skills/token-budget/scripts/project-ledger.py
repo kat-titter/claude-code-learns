@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """A running ledger per project: is it ongoing, how much time, how many human prompts, how many tokens.
 
-Usage: project-ledger.py [--days 365] [--ongoing 14] [--idle 10] [--out FILE] [--json]
+Usage: project-ledger.py [--days 365] [--week 7] [--ongoing 14] [--idle 10] [--out FILE] [--json]
        project-ledger.py --test
 Reads Claude Code's session transcripts (~/.claude/projects/<folder>/*.jsonl). A project is the folder Claude Code
 ran in. Per project: sessions, active hours, human prompts, output tokens, all tokens processed (input, cache write and
 cache read included), the list cost at usage.py's prices, the first and last day, and a status: ongoing when the last
-activity is within --ongoing days, else paused.
+activity is within --ongoing days, else paused. The same numbers for the last --week days sit beside the totals, for a
+weekly progress report.
 
 Active time sums the gaps between consecutive messages in a session, each gap capped at --idle minutes, so a session
 left open overnight counts the work, not the night. Human prompts are the person's typed messages: tool results,
@@ -46,7 +47,7 @@ def session_row(events, idle_min):
                 prompts=sum(e[1] == 'prompt' for e in events), out=out, tokens=tot, usd=usd)
 
 
-def ledger(rows_by_project, today, ongoing_days):
+def ledger(rows_by_project, today, ongoing_days, week_days=7):
     """{project: [session rows]} -> one summary per project, newest activity first."""
     out = []
     for proj, rows in rows_by_project.items():
@@ -54,19 +55,24 @@ def ledger(rows_by_project, today, ongoing_days):
         if not rows:
             continue
         last = max(r['end'] for r in rows).date()
+        wk = [r for r in rows if (today - r['end'].date()).days < week_days]
         out.append(dict(project=proj, status='ongoing' if (today - last).days <= ongoing_days else 'paused',
                         sessions=len(rows), hours=round(sum(r['active_s'] for r in rows) / 3600, 1),
                         prompts=sum(r['prompts'] for r in rows), output_tokens=sum(r['out'] for r in rows),
                         tokens=sum(r['tokens'] for r in rows), usd=round(sum(r['usd'] for r in rows), 2),
-                        first=min(r['start'] for r in rows).date().isoformat(), last=last.isoformat()))
+                        first=min(r['start'] for r in rows).date().isoformat(), last=last.isoformat(),
+                        week_sessions=len(wk), week_hours=round(sum(r['active_s'] for r in wk) / 3600, 1),
+                        week_prompts=sum(r['prompts'] for r in wk), week_tokens=sum(r['tokens'] for r in wk)))
     return sorted(out, key=lambda r: r['last'], reverse=True)
 
 
 def table(rows):
-    head = '| project | status | sessions | hours | prompts | output tokens | all tokens | list $ | first | last |'
+    head = ('| project | status | week: hours, prompts, tokens | total hours | total prompts | output tokens | all tokens '
+            '| list $ | first | last |')
     lines = [head, '|' + '---|' * 10]
     for r in rows:
-        lines.append(f"| {r['project']} | {r['status']} | {r['sessions']} | {r['hours']} | {r['prompts']} | "
+        week = f"{r['week_hours']} h, {r['week_prompts']}, {r['week_tokens']:,}" if r['week_sessions'] else '-'
+        lines.append(f"| {r['project']} | {r['status']} | {week} | {r['hours']} | {r['prompts']} | "
                      f"{r['output_tokens']:,} | {r['tokens']:,} | {r['usd']:,.2f} | {r['first']} | {r['last']} |")
     return '\n'.join(lines)
 
@@ -79,9 +85,10 @@ def self_test():
                       (m(600), 'assistant', u, 'x')], idle_min=10)          # a 595-minute gap counts as 10
     assert s1['prompts'] == 2 and s1['active_s'] == (2 + 3 + 10) * 60 and s1['out'] == 200 and s1['tokens'] == 2220, s1
     rows = ledger({'a': [s1], 'b': [dict(s1, start=m(-60 * 24 * 40), end=m(-60 * 24 * 40))], 'c': []},
-                  dt.date(2026, 12, 9), 14)
+                  dt.date(2026, 12, 5), 14)
     assert [(r['project'], r['status']) for r in rows] == [('a', 'ongoing'), ('b', 'paused')], rows
-    print('self-test ok: idle gaps capped, prompts and tokens summed, ongoing vs paused')
+    assert rows[0]['week_prompts'] == 2 and rows[1]['week_sessions'] == 0, rows
+    print('self-test ok: idle gaps capped, prompts and tokens summed, ongoing vs paused, this week apart')
 
 
 # ---- the shell: transcripts in, a table out ---------------------------------------------------------------------
@@ -112,6 +119,7 @@ def name_of(folder):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--days', type=int, default=365, help='only sessions touched in this many days')
+    ap.add_argument('--week', type=int, default=7, help='days in the this-week columns')
     ap.add_argument('--ongoing', type=int, default=14, help='days since last activity that still count as ongoing')
     ap.add_argument('--idle', type=int, default=10, help='minutes a gap counts at most')
     ap.add_argument('--out', help='also write the table to this file')
@@ -139,7 +147,7 @@ def main():
             else:
                 events.append((t, 'other', None, ''))
         by_project.setdefault(name_of(os.path.basename(os.path.dirname(path))), []).append(session_row(events, a.idle))
-    rows = ledger(by_project, dt.date.today(), a.ongoing)
+    rows = ledger(by_project, dt.date.today(), a.ongoing, a.week)
     if a.json:
         print(json.dumps(rows, indent=1)); return
     md = table(rows) if rows else 'no sessions found under ' + os.path.join(CONFIG, 'projects')
