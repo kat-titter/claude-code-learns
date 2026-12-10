@@ -159,13 +159,17 @@ Step by step: [`skills/capture-lesson/SKILL.md`](skills/capture-lesson/SKILL.md)
 ## The weekly pass
 
 Monday morning it leaves a short report, and every change waits for your yes. It reads new posts on X too (links you
-pasted that week, accounts in `~/.claude/practice-accounts.txt`) and proposes a practice only when your own sessions
-show you skip it today.
+pasted that week, accounts in `~/.claude/practice-accounts.txt`), ranks each by source quality out of 10 (the
+people who build the models first, then papers and long-form write-ups, then reach; hype counts against), and
+proposes a practice only when your own sessions show you skip it today. Every change it has made stays on trial for
+two weeks: corrections per prompt in the sessions that used that skill, before against after.
 
 ```
 Stalled    1 of last week's 4 proposals landed; 3 get one more week
 Upstream   1 new skill (pdf-forms): overlaps nothing you have
 Practice   a post you pasted, "gate on the exit code": 0 of 103 do it
+Trials     figure-design, 2 weeks on: 0.18 to 0.07 corrections a prompt
+Pruned     2 capital-letter boosters, each one revert away
 Gaps       2 inbox notes no skill covers, e.g. numbers missing sources
 Misses     github-practice loaded for 3 of 9 matching requests
 Health     2 big skills open with no principles; cases read as rules
