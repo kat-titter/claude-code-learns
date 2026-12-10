@@ -164,11 +164,11 @@ Read each text node's computed font family; a fallback such as Times means a mis
 10. **Explain once.** Captions that restate the figure ("last call to spray" under a 3:00 dial), tags that repeat the headline, agenda lines, and arrows between before/after columns add reading without adding meaning. Let the figure and the headline carry it.
 
 13. **Legends and axes follow figure-design**: one legend row per kind of key, outside the plot; every axis labelled with its unit and direction.
-14. **Measure what figure-design asks for**: no text on text or on marks, the legend clear of the data, text at or above the 11 px floor.
+14. **Measure what figure-design asks for**: P4's clear space for every element, text at or above the 11 px floor.
 15. **Views that share a time axis share its pixels.** A scrub bar and the plots under it use one x-scale and one left gutter; verify t=0, a mid time and the end land within 1 px in every view.
 16. **Explain in floating hover/tap cards.** Cards keep text large, cause no layout shift, stay inside the viewport beside the hovered thing; keyboard focus opens them; measure the table height before and after hover (shift must be 0).
-17. **No separator dots, no repeated text.** Run a separator-and-repeat checker (design-practice has one, not in this repo) and judge each repeated phrase; separate inline items by space, weight or alignment.
-18. **No transforms on figure text.** a path checker that reads `text.getBBox()` in the element's own coordinates, so a `translate` on a label's group (or a rotated label) reports `clipped` or checks the wrong spot. Draw labels and glyphs at absolute coordinates; keep axis words horizontal.
+17. **Inline items apart by space, weight or alignment; each phrase once.** Run a separator-and-repeat checker (design-practice has one, not in this repo) and judge each repeated phrase.
+18. **Figure text at absolute coordinates.** A `translate` or rotation throws off a path checker that reads `text.getBBox()` in the element's own coordinates: a transformed label reports `clipped` or checks the wrong spot. Keep axis words horizontal.
 19. **Check with the hover open.** A hover ring (radius + 4) touches labels placed just outside the dot: make every label obstacle the ring's box (r + 5). Two points on one spot (one bpm, one energy) starve their labels: let a leader leave through its own neighbour, test leaders against the dots themselves (not their rings), and fall back to the nearest free spot on a grid over the whole plot.
 
 For SVG figures with lines and curves (not just text and dots), add a checker that samples points along each path; this one tests text boxes only.

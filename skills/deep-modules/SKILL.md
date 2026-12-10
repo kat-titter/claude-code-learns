@@ -161,7 +161,7 @@ define the errors away (§7), design it twice (§8), write the comments first (�
 
 ## 9. Comments are the design tool
 
-- **Without comments there is no abstraction**: the informal interface, what a method does and what its result means,
+- **Comments carry the abstraction**: the informal interface, what a method does and what its result means,
   cannot be written in code, and a reader who must read the body to use the method has no abstraction at all. The four
   excuses (self-documenting code, no time, comments go stale, all comments are worthless) each answer to this.
 - **Comments say what is not obvious from the code**, at a different level than the code: lower for precision (units,
