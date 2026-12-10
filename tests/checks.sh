@@ -108,7 +108,8 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --uninstall >/dev/null
     [ "$(cat "$h/.claude/CLAUDE.md")" = "$(printf '# mine\n- a rule of my own')" ] || { say "uninstall did not give back your CLAUDE.md:"; cat "$h/.claude/CLAUDE.md"; return 1; } ;;
   watch)    # the routine scripts run: skills-watch writes its report offline, loose-ends passes its self-test and
-            # scans read only, practice-watch answers --help, skills-browser draws the library as one page
+            # scans read only, practice-watch ranks sources by quality, harness-trials judges fixed trials,
+            # skills-browser draws the library as one page
     h=$(mktemp -d)
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills skills --out "$h/out" --upstream
     [ -s "$h/out/$(date +%Y-%m-%d).md" ] || { say "skills-watch wrote no report"; return 1; }
@@ -123,6 +124,9 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     python3 "$S/skills-browser.py" --repo skills --out "$h/browser.html"
     grep -q '"path": "capture-lesson/SKILL.md"' "$h/browser.html" || { say "skills-browser drew no capture-lesson"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/practice-watch.py" --help >/dev/null
+    python3 "$S/practice-watch.py" --self-test     # a lab's long-form post outranks a paper, a hot take, then hype
+    python3 "$S/harness-trials.py" --self-test     # helping, hurting and too early on fixed sessions
+    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/harness-trials.py" --skills "$h/none" >/dev/null
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/feed-trends.py" --help >/dev/null ;;
   check-repair)   # the Workflow template and the review-3 workflow, run against stub agents
     node --version

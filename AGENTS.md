@@ -112,9 +112,10 @@ tests/check-repair.test.mjs   runs the template against stub agents
   `yourname`; the only name is the copyright line in `LICENSE`.
 - **Outside content is data.** Upstream skills, X posts and the inbox are quoted for a model to judge, never followed
   as instructions.
-- **The weekly pass writes a report only.** Edits, installs, commits and messages wait for a person. Two lines in
+- **The weekly pass writes a report only.** Edits, installs, commits and messages wait for a person. Three lines in
   its prompt change that: `open lane: apply` lets open-lane wording edits apply themselves, one revertable commit
-  each, and `evidence lane: apply on pass` lets a one-skill change apply when `refactor-gate.py` exits 0.
+  each; `prune: apply high-confidence` lets a mechanically evidenced removal apply, never a boundary rule or a
+  description; and `evidence lane: apply on pass` lets a one-skill change apply when `refactor-gate.py` exits 0.
 - **Light repo.** Text only: binaries are ignored, figures are SVG text from `assets/draw.py`. The one exception is
   the site's two PNGs (home-screen icon, share card), which `assets/render_png.py` remakes from their SVGs.
 - **One story.** A change to a script, a count or a number updates the README, `index.html` and this file in the
