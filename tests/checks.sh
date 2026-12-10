@@ -148,6 +148,7 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     python3 "$S/harness-trials.py" --self-test     # helping, hurting and too early on fixed sessions
     python3 "$S/touch-router.py" --test            # edits and commands route by touch; reads and repeats stay quiet
     python3 skills/token-budget/scripts/project-ledger.py --test   # idle gaps capped; ongoing vs paused
+    python3 "$S/report-email.py" --test             # PR citations link out; the figure ranks and scales
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/harness-trials.py" --skills "$h/none" >/dev/null
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/feed-trends.py" --help >/dev/null ;;
   check-repair)   # the Workflow template and the review-3 workflow, run against stub agents
