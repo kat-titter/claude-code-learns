@@ -88,7 +88,13 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     seed_skill "$r" hob "A seeded skill holding structure current models need less, which the audit must flag" \
       "$(printf '## Gotchas\n- IMPORTANT: read the spec.\n- Double-check your work before replying.\n- An important detail, "MUST" quoted.\n')"
     o=$(python3 "$S/audit-skills.py" "$r")
-    case "$o" in *'2 line(s) of structure current models need less'*) ;; *) say "the audit missed the boosters and rituals"; return 1 ;; esac ;;
+    case "$o" in *'2 line(s) of structure current models need less'*) ;; *) say "the audit missed the boosters and rituals"; return 1 ;; esac
+    # a dated chat quote is flagged even when it wraps; a UI label after a date is not
+    r=$(mktemp -d)
+    seed_skill "$r" cq "A seeded skill holding one dated chat quote, which the audit must flag as a chat quote" \
+      "$(printf '## Gotchas\n- A case (a deck, 2026-10-26: "make it\n  pop").\n- A label (2026-10-25). **Per what**: "about 3 s".\n')"
+    o=$(python3 "$S/audit-skills.py" "$r")
+    case "$o" in *'1 dated chat quote(s)'*) ;; *) say "the audit missed the dated chat quote, or flagged the label"; return 1 ;; esac ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)

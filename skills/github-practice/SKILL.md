@@ -20,16 +20,17 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - Sessions sharing one checkout share one git index: hunks one session stages ride into the next session's `git commit`
   (essay, 2026-11-19: a hero-table change landed inside another session's Figure 12 commit 557bd75). For whole
   files, `git commit -- <paths>` skips the index; for hunks of a file two sessions edit, give each session its own worktree.
-- Dates, collaborator names and personal details left in a repo going public ("remove the date... don't name collaborating institutions"): audit before the flip (§5).
+- Dates, collaborator names and personal details left in a repo going public (ex. a date and a partner institution's
+  name): audit before the flip (§5).
 - PDFs, renders and images committed "just this once": keep binaries out of history and share them from local storage (§3).
 - A push to a branch whose PR was merged in the meantime opens nothing and runs no CI, so it looks like waiting: check `gh pr view <n> --json state` before pushing to a PR's branch, and open a new PR when it says MERGED (claude-code-learns, 2026-11-06) (§2).
 - `git add -A` in a checkout other sessions share sweeps their edits into your commit: check `git status --short`, stage paths by name (§2).
 - A shared checkout can be mid-merge for another session (`MERGE_HEAD` present, `UU` files): leave its merge to that session, wait until it closes, then merge yours (a DJ tool main, 2026-10-27: a voice-breath merge sat open with CHANGELOG.md unresolved; resolving it would have committed another session's half-done work) (§2).
 
-- **Parallel sessions in one checkout merge as they go.** Each session commits its own work on its branch and merges it into main
-  as soon as it is checked, or commits straight in main; none leaves live edits uncommitted in main's working tree while its branch
-  holds a copy. Otherwise every merge collides and has to be untangled by counting which branch lines are already live (a DJ tool,
-  2026-11-05: seven branches, 1,100 dirty files; "merge everything that can/should be").
+- **Parallel sessions in one checkout merge as they go.** Each session commits its own work on its branch and merges it
+  into main as soon as it is checked, or commits straight in main; none leaves live edits uncommitted in main's working
+  tree while its branch holds a copy. Otherwise every merge collides and has to be untangled by counting which branch
+  lines are already live (a DJ tool, 2026-11-05: seven branches, 1,100 dirty files, ex. everything mergeable merged).
 
 ## 1. Commits: each entry readable on its own
 
@@ -71,9 +72,9 @@ A good commit still has to reach the shared line without breaking it or overwrit
   progress, so stage by name, and give parallel writers their own worktree (`git worktree add ../<repo>-<task> -b <task>`).
   (2026-10-26: a skills audit found 25 paths of other sessions' edits uncommitted and, after a yes, committed
   them as one labelled snapshot before its own per-skill commits.)
-- **A session that writes code starts in its own worktree.** When the app cannot make one, its first step is
-  `git worktree add ../<repo>-<task> -b <task>` before any edit, and the brief says so (a DJ tool, 2026-10-27: a proposed
-  session landed in the shared checkout; then "new session should start w/ worktree? best practices").
+- **A session that writes code starts in its own worktree.** When the app cannot make one, its first step is `git
+  worktree add ../<repo>-<task> -b <task>` before any edit, and the brief says so (a DJ tool, 2026-10-27: a proposed
+  session landed in the shared checkout).
 
 ## 3. What stays out of history
 
@@ -112,8 +113,8 @@ one screen.
 - **Written for a reader with no background in the tool or the field**: a short example of the behaviour first, a
   four-row glossary of the platform's words, plain idea before the technical term (in brackets), depth in `<details>`
   folds so the first screen stays short. A project built on a platform says which current practices it uses, with
-  sources, and what it adds to each, in one table (claude-code-learns, 2026-10-28: "legible to someone with no claude
-  code or neuro experience"; "clear how this leverages current best practices, customizes/builds on them").
+  sources, and what it adds to each, in one table (claude-code-learns, 2026-10-28, ex. legible to someone new to Claude
+  Code and to neuroscience).
 - **Relative links** (`docs/setup.md`, `./LICENSE`) so they work in clones and on every branch; keep each link's text
   on one line, or the link breaks.
 - **Diagrams in Mermaid**, which GitHub renders: short labels, top to bottom so the README column shows them full
@@ -127,8 +128,8 @@ one screen.
   2026-11-19: three sessions published within an hour, and one export rolled back a merged PR).
 - **A data or analysis repo's README draws its code flow**: raw data with its checksum, each script as a node, the
   results files, the figures they feed, counts on the edges, in the project's own palette via `classDef`, so a reader
-  traces any number to the script that makes it (an essay, 2026-11-19: "code should have great readme with
-  code flow shown (mermaid or similar), style that matches essay").
+  traces any number to the script that makes it (an essay, 2026-11-19, ex. a README with a mermaid code flow styled
+  like the essay).
 - **The About box finishes the page**: a name that says what it is, lowercase with hyphens (`overdose-watch`), a
   one-line description, the Pages or demo URL as homepage, a few topics (`gh repo edit -d "..." -h <url> --add-topic <t>`).
 - **The root shows what runs today**, the same story as the README's file tree: README, LICENSE, `.gitignore`, the
@@ -168,14 +169,12 @@ page unchanged.
 
 ## Provenance
 
-2026-10-25: "github best practices", in one note on how work should run (its siblings live in work-practice).
-2026-10-26: "github best practices: private > public repo, readmes, commits, style", after the skill-library rewrite,
-with GitHub's docs on visibility, READMEs and removing sensitive data read that day; then "skill elements should be
-clearly connected, polish": the sections reordered into one chain (commit, share, keep out, front page, go public).
-Cases: a DJ-set repo's publish audit (2026-10-17), the skill-library rewrite (2026-10-26), the deck publishes in
-html-slide-deck.
-2026-10-26, mid-audit: "github, version control best practices": undo and recover (git's own reflog defaults), tags for
-what ships, sessions sharing a checkout; and the push-guard hook (`scripts/push-guard.py`, 17 cases in `--test`).
-2026-12-01: "biggest additions to ... prevent embarrassing code and repo history"; `secret-scan.py` turns the
-secrets-out rule into a check (patterns plus entropy, SHAs and placeholders spared), and the coauthor rule: an accurate
-`Co-Authored-By` trailer and no model id anywhere in the log.
+2026-10-25: GitHub practice, in one note on how work should run (its siblings live in work-practice). 2026-10-26: repo
+visibility, READMEs, commits and style, after the skill-library rewrite, with GitHub's docs on visibility, READMEs and
+removing sensitive data read that day; then the sections reordered into one connected chain (commit, share, keep out,
+front page, go public). Cases: a DJ-set repo's publish audit (2026-10-17), the skill-library rewrite (2026-10-26), the
+deck publishes in html-slide-deck. 2026-10-26, mid-audit: version control practice: undo and recover (git's own reflog
+defaults), tags for what ships, sessions sharing a checkout; and the push-guard hook (`scripts/push-guard.py`, 17 cases
+in `--test`). 2026-12-01, ex. preventing embarrassing code and history: `secret-scan.py` turns the secrets-out rule
+into a check (patterns plus entropy, SHAs and placeholders spared), and the coauthor rule: an accurate `Co-Authored-By`
+trailer and no model id anywhere in the log.

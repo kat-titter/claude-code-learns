@@ -9,7 +9,7 @@ when_to_use: Before publishing long-form science text; after a big rewrite; when
 Everything below is a practice good writers use most of the time and break on purpose some of the time. Orwell ended
 his six rules with the one that matters most: break any of them sooner than write something ugly. The reviewer script
 gives signals to look at; you make the call. Nine principles come first; every rule below is a case of one, tagged P1
-to P9. Long cases and the words behind them: [references/cases.md](references/cases.md).
+to P9. Long cases: [references/cases.md](references/cases.md).
 
 ## Principles
 
@@ -242,11 +242,11 @@ When one turns up, fix what is underneath, usually a missing specific; a synonym
 
 ## Provenance
 
-Built 2026-10-20 while revising an essay. The author asked how to humanize
-scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument
-checks. Later that day: "some em dashes ok, remember no hard rules ... synthesize best human writing practices", which
-led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check. 2026-12-01: restructured
-principle-first, nine principles with every rule tagged to one, long cases and quotes moved to references/cases.md.
+Built 2026-10-20 while revising an essay. Ex. how to humanize scientific blog writing, with strategies
+rather than hard rules, and cohesion, legibility and argument checks. Later that day, ex. some em dashes
+allowed, no hard rules, a synthesis of the best human writing practice, which led to section 2, a punctuation mix in
+place of an em-dash count, and the rhythm check. 2026-12-01: restructured principle-first, nine principles with every
+rule tagged to one, long cases moved to references/cases.md.
 
 Sources:
 

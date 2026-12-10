@@ -16,9 +16,9 @@ source, web-verify: authors, year, exact title, journal, **volume(issue), pages,
 DOI**. Confirm the DOI resolves. A neuroscience/technical audience *will* notice.
 
 **Research briefs link every name.** In a brief that names organisations and people (investors, programmes, funders,
-contacts), link each name to the page the research actually read: the fund's site in the table, the profile on
-their bold line, bare site paths turned into links, and the first plain mention per section. Leave parked or unverified
-domains unlinked. (An investor brief, 2026-10-25: "investor/incubator/funder links to each".)
+contacts), link each name to the page the research actually read: the fund's site in the table, the profile on their
+bold line, bare site paths turned into links, and the first plain mention per section. Leave parked or unverified
+domains unlinked. (An investor brief, 2026-10-25, ex. every investor, incubator and funder linked.)
 
 ## 2. Numbered-citation markup (house style)
 
@@ -34,9 +34,9 @@ list:     <ol class="refs">
 
 Make the subject's place in each author list visible at a glance: compact the list to first author, the subject, last
 author ("Lee J, …, **Author A**, …, Chen M"), bold their name, and tag each kind with its own mark so the eye sorts
-them ([Paper], <Poster>, {Talk}). Shorten everything around a title and keep the title itself verbatim: titles are
-what readers search and cite. Link the title to its DOI or page. (A resume page, 2026-10-25: "much less text.
-highlight author position in poster/paper")
+them ([Paper], <Poster>, {Talk}). Shorten everything around a title and keep the title itself verbatim: titles are what
+readers search and cite. Link the title to its DOI or page. (A resume page, 2026-10-25, ex. less text and the author's
+position visible in each listing)
 
 ## 3. The indexing trap (why this skill exists)
 

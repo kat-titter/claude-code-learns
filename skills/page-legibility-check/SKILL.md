@@ -36,9 +36,9 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   the same run: 7 phantom entries, "outside svg" and a label on a dot, all from folded figures). A fold is
   content and its figures must be legible too, so open them rather than skip them.
 - Measure at the width the reader uses, not only 1280 and 400: the Claude app's artifact pane is narrower than a full
-  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (a peptide explainer
-  cell map, 2026-11-06: "what happened to arranging text alongside position in cell? this is the third time im asking").
-  Prefer layouts that scale with the drawing (callouts inside the SVG) to ones gated on a breakpoint.
+  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (a peptide
+  explainer cell map, 2026-11-06, ex. text beside each position in the cell, asked for a third time). Prefer layouts
+  that scale with the drawing (callouts inside the SVG) to ones gated on a breakpoint.
 
 - **A cropped icon still reports the part it hides.** An icon cut down with a nested `<svg viewBox>` or a clipPath
   keeps its hidden paths in `getBoundingClientRect` and `isPointInFill`, so labels below it read as collisions and its
@@ -140,7 +140,7 @@ For a PDF made with Chrome `--print-to-pdf`, look at chosen pages without instal
 
 Read each text node's computed font family; a fallback such as Times means a missing font or a broken wrapper. Case
 (2026-10-26): a stray closing tag shut the font wrapper after page two of a print doc, so six pages fell back to Times
-("why last page using serif font all of a sudden?"). Check div balance per section after any cut.
+(ex. a sudden serif on the last pages). Check div balance per section after any cut.
 
 ## What it catches beyond screenshots
 

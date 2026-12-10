@@ -157,5 +157,5 @@ time), debug-practice (a job that says done but wrote nothing).
 ## Provenance
 
 Caffeinate and the overnight cliff from a Real-ESRGAN render; the shared-machine case 2026-10-19. 2026-11-19, after an
-out-of-memory restart during a five-worker rebuild: "a skill to monitor and optimize local memory and compute jobs";
-budget, watcher, checkpoints and diagnosis added, `mem-watch.py` tested on a synthetic pool.
+out-of-memory restart during a five-worker rebuild, ex. a request to monitor and optimise local memory and compute
+jobs; budget, watcher, checkpoints and diagnosis added, `mem-watch.py` tested on a synthetic pool.

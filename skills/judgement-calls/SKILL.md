@@ -20,10 +20,9 @@ and how to write the call down so the next session does not have to make it agai
 - **A guideline used against its own reason.** A music tool's filter hid a full-length take that had been asked for,
   because the take broke a mixing guideline. The guideline existed to serve the ear. Fix: show what was
   asked for, with the warning flagged on it.
-- **Quiet compliance with a wrong correction.** A deck said four sites. A correction changed it to three
-  stations, but both counts were true for different nouns. The change cost a publish cycle, and the person said "if
-  you think you're right not me, please say so". Fix: give both readings and which one the
-  evidence backs, then do what they decide (§3).
+- **Quiet compliance with a wrong correction.** A deck said four sites. A correction changed it to three stations, but
+  both counts were true for different nouns. The change cost a publish cycle, ex. the person would rather hear the
+  disagreement. Fix: give both readings and which one the evidence backs, then do what they decide (§3).
 - **Two notes, two values, both trusted.** One colour had two hex codes in two places: the style skill gave one, and
   a project note gave another, dated later, from the day the person said they loved the new shade. The newer dated
   value won, and the older line was fixed in the same turn (§5).
@@ -99,8 +98,7 @@ replaces this one.
 
 ## Provenance
 
-Built from the conflicts one skill library hit over a month: a set order for colliding rules ("truth first,
-then my latest words, then nothing hidden, then brevity"), "if you think you're right not me, please say so", "no hard
-rules", "remember these are guidelines, not hard rules", and two code-design books that each look right until you see
-when each one applies. Asked for as "how to manage contradictory information ... rules are guidelines, exceptions
-exist, use judgement from past info where confused".
+Built from the conflicts one skill library hit over a month: a set order for colliding rules (truth first, then the
+latest instruction, then nothing hidden, then brevity), saying so when the evidence disagrees with a correction, rules
+held as guidelines rather than hard rules, and two code-design books that each look right until you see when each one
+applies. Asked for as a way to manage contradictory guidance, with exceptions and judgement from past cases.

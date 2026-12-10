@@ -90,7 +90,6 @@ Ranked by measured saving, on the sessions in the Gotchas:
 
 ## Provenance
 
-2026-10-28, a DJ tool: "PRD estimate build tokens and time w/ opus 5.5 ultracode (all), any parts could use lower effort
-or model, how to break down? is there a skill for this? PRD > token efficient execution"; then "make a skill from this
-method", and mid-build "ideas to increase time and token efficiency?". Numbers measured from the account's own
-transcripts that day (`scripts/usage.py`); the estimate run is in the app's build plan.
+2026-10-28, a DJ tool, ex. estimating a build's tokens and time from its PRD, which parts could use a lower effort or
+model, and how to break it down; then the method made a skill, with time and token savings sought mid-build. Numbers
+measured from the account's own transcripts that day (`scripts/usage.py`); the estimate run is in the app's build plan.

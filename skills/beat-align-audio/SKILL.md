@@ -47,8 +47,8 @@ safe to cut and overlap on. Seen in practice (a DJ set, 2026-09-26):
 - **A stretcher's timing** is proven by measured kicks; a correct output length alone says little.
 - **Blend swaps over hard swaps** by default: a drop-swap or hard swap tends to create a structural jump.
 - **Claude has no ears: report measurements, and the listener gives the verdict.** Describe a take by its kick offsets,
-  level steps and beat clarity, with how it sounds left to the person (a DJ tool, 2026-10-31: "show measurements rather than
-  claims, never say a take 'sounds good' (no ears)").
+  level steps and beat clarity, with how it sounds left to the person (a DJ tool, 2026-10-31, ex. a take reported as
+  sounding good with no way to hear it).
 
 ## Echo throws between two tempos
 

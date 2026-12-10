@@ -8,7 +8,7 @@ when_to_use: Before building an app screen, or adding controls, hovers or states
 
 How the apps people come back to (a studio, a tool, a dashboard, a game) and the interactive parts of any page behave.
 Eight principles come first; every rule below is a case of one, tagged P1 to P8, with a few words of where it came
-from. Long cases and the words behind them: [references/cases.md](references/cases.md). The sections run in the order a
+from. Long cases: [references/cases.md](references/cases.md). The sections run in the order a
 person meets an app: the first screen (§1), its controls (§2), the hovers that explain them (§3), the states that answer
 back (§4), and what makes great apps great (§5). Every screen also follows design-practice P1 to P7, which apply here as
 written and are cited by name; figures that respond add interactive-figures.
@@ -120,7 +120,13 @@ Owned elsewhere: one state, one code on every view is design-practice P2 applied
 - **A measure's name opens a card in the docs' term format** (P5): figure, name, one line, the figure being the method,
   its parts as bars of their weights read from the code, titled for what it shows ("this set, song by song"). A key's
   explanation takes the same card: symbol, name, one line, then short value-meaning rows (a DJ tool, 2026-10-27).
-- **A hover earns its highlight.** A mark that lights up and reveals nothing is decoration: either the hover shows what the mark is (its source, its number) and a click opens the verifiable source, or the mark takes no hover state at all. On a timeline each event links to the primary or news report it rests on (a peptide explainer, Figure 17, 2026-11-21: "hover and click should link to verifiable news source. right now highlighting nothing"). A card that repeats the label, the value or the axis adds nothing: it carries what the plot cannot show (the study, its n and method, what limits the number), and a click goes deeper, to the reference (a peptide explainer, Figure 12, 2026-11-21: "hover information is duplicate of information already on plot and axis. more useful to click out to link with references/citations here, go deeper on result").
+- **A hover earns its highlight.** A mark that lights up and reveals nothing is decoration: either the hover shows what
+  the mark is (its source, its number) and a click opens the verifiable source, or the mark takes no hover state at
+  all. On a timeline each event links to the primary or news report it rests on (a peptide explainer, Figure 17,
+  2026-11-21, ex. highlights that revealed nothing, now linked to a verifiable news source). A card that repeats the
+  label, the value or the axis adds nothing: it carries what the plot cannot show (the study, its n and method, what
+  limits the number), and a click goes deeper, to the reference (a peptide explainer, Figure 12, 2026-11-21, ex. a
+  hover that repeated the axis, now a click out to the reference).
 - **A hover gloss teaches** (P5): one plain sentence, a small drawing when the idea is spatial, a link to the primary
   source; it stays open as the pointer moves in, and opens on tap.
 - **Size a hover card's label column to the longest label** (P5): in `ch` (12 characters: 12.5ch), not a guessed `em`;
@@ -187,9 +193,8 @@ legends), page-legibility-check (measure), field-vocabulary (labels), the style 
 
 ## Provenance
 
-Split from design-practice on 2026-10-27 at 251 lines, by task: pages and slides stayed there, apps and interaction came
-here ("Split design-practice by task: pages/slides vs apps/studios, keep one home per guideline"). Cases from the
-a DJ studio (2026-10-14 to 2026-10-27, from "hover to explain flags instead of drop down (more legible text, less
-jumpy)" on), the an art doc and an art piece (2026-10-26) and the 2026-10-24 studio design audit behind great-apps.md.
-2026-11-21: restructured principle-first, eight principles with every rule tagged to one or to design-practice's,
-long cases and quotes moved to references/cases.md ("the skills seem a little bit too literal").
+Split from design-practice on 2026-10-27 at 251 lines, by task: pages and slides stayed there, apps and interaction
+came here, one home per guideline. Cases from a DJ studio (2026-10-14 to 2026-10-27, from a note preferring hover over
+drop-downs on), an art doc and an art piece (2026-10-26) and the 2026-10-24 studio design audit behind great-apps.md.
+2026-11-21: restructured principle-first, eight principles with every rule tagged to one or to design-practice's, long
+cases and quotes moved to references/cases.md.

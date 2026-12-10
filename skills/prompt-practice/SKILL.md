@@ -43,11 +43,12 @@ Before the first tool call, fill seven slots from the prompt and from what is al
 - **A rewrite widens toward the stated direction**, not past it: it adds the follow-on the outcome needs (the other
   repos, the mirror, the index row) and names each addition so it is easy to drop.
 
-Example (2026-10-26). In: "best practices: automatic worktreees". Brief: outcome, best practices for automatic git
-worktrees in Claude Code and how this setup compares; deliverable, a short cited answer with fixes offered; context,
-desktop app, many repos, a skills folder edited by parallel sessions; words, worktree, `.worktreeinclude`, saved
-environment; prior work, the Claude Code worktree docs; check, each repo's ignore rule and worktree list measured.
-The brief surfaced what the words did not: the collision that prompted the question was in a folder outside git.
+Example (2026-10-26). In: a four-word request about automatic worktrees. Brief: outcome, best practices for automatic
+git worktrees in Claude Code and how this setup compares; deliverable, a short cited answer with fixes offered;
+context, desktop app, many repos, a skills folder edited by parallel sessions; words, worktree, `.worktreeinclude`,
+saved environment; prior work, the Claude Code worktree docs; check, each repo's ignore rule and worktree list
+measured. The brief surfaced what the words did not: the collision that prompted the question was in a folder outside
+git.
 
 ## 2. Write a prompt for another agent or model
 
@@ -131,7 +132,7 @@ subagent replies per model, so a slip, or a fan-out left on the top model, still
 
 ## Provenance
 
-2026-10-26, the author: "skill: automate great prompting. consider edit/rewrite my prompts, context, understand the gist,
-follow best practices, use domain vernacular/words/grammar, build off of others work". Sources read that day:
+2026-10-26, ex. a request to automate good prompting: rewrite prompts with context, the gist, current practice, the
+field's vocabulary, and others' prior work. Sources read that day:
 platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices and
 code.claude.com/docs/en/best-practices. No existing prompting skill turned up in the skills catalog search.

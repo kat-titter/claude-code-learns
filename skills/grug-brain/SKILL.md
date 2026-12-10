@@ -119,6 +119,6 @@ the visitor pattern aside).
 
 ## Provenance
 
-2026-11-05: "add to skills: ... grug brained developer: https://grugbrain.dev/", retrieved that day (about 4,700
-words). Its "no" and "80/20" are the engineering face of a working habit already in this library: scarcity brings
+2026-11-05, ex. the grug-brained developer essay (https://grugbrain.dev/) added as a skill, retrieved that day (about
+4,700 words). Its "no" and "80/20" are the engineering face of a working habit already in this library: scarcity brings
 clarity, and one targeted run beats a fan-out (work-practice).

@@ -9,7 +9,7 @@ when_to_use: Before drawing any figure; when a legend covers data or does not sa
 A figure answers its question without the reader hunting: what is measured, which way is good, which mark is which.
 Start from the defaults; depart from one only for a reason the figure itself shows. Drawing the science inside a
 figure (molecules, proteins, cells, micrographs, mechanisms) is science-figures. Nine principles come first; every rule
-below is a case of one, tagged P1 to P9, with a few words of where it came from. Long cases and the words behind them:
+below is a case of one, tagged P1 to P9, with a few words of where it came from. Long cases:
 [references/cases.md](references/cases.md). The sections run in the order a figure is built: defaults (§1), keys,
 titles and edges (§2), spacing and sizing (§3), many channels (§4), diagrams (§5).
 
@@ -244,9 +244,9 @@ controlled-comparisons (fair scientific comparisons, scale bars), the style skil
 
 ## Provenance
 
-Split from design-practice on 2026-10-25 when it passed 260 lines, with the legend, axis, channel and diagram
-guidance moved here intact. Split again on 2026-11-21, when the molecule, cell, micrograph and mechanism guidance
-went to science-figures and this skill kept the chart and diagram craft. The defaults in section 1 came the same day as the first split: "always show axis
-and labels, no overlapping content, always show figure legend outside of plot region, refer below, consider spacing
-and sizing of all elements". 2026-12-01: restructured principle-first, nine principles with every rule tagged to one,
-long cases and quotes moved to references/cases.md.
+Split from design-practice on 2026-10-25 when it passed 260 lines, with the legend, axis, channel and diagram guidance
+moved here intact. Split again on 2026-11-21, when the molecule, cell, micrograph and mechanism guidance went to
+science-figures and this skill kept the chart and diagram craft. The defaults in section 1 came the same day as the
+first split, ex. axes and labels always shown, no overlaps, the legend outside the plot, spacing and sizing considered.
+2026-12-01: restructured principle-first, nine principles with every rule tagged to one, long cases moved to
+references/cases.md.
