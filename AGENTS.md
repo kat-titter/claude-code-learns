@@ -155,7 +155,11 @@ last and only where a mistake is hard to undo.
 
 1. **Checks.** `.github/workflows/checks.yml` runs the eight checks above on every pull request, one job each. All eight
    green, or nothing merges. A red check is fixed on the branch, never skipped.
-2. **Agent review.** Review by three (code-practice) runs in a local session: three reviewers of different schools
+2. **Agent review, scaled to risk** (code-practice, "Review and tests scale with risk"): wording, docs, skill text
+   and descriptions merge on CI (and the refactor gate); an isolated script takes a test that fails without it and
+   one fresh read; shared scripts, logic over ~100 lines, privacy, security, hooks, install, workflows and publishing
+   take review by three. Before any PR the author answers the three lenses (grug, Ousterhout, maintainability) in a
+   line each. Review by three runs in a local session: three reviewers of different schools
    review apart, vote blind, and `review3.py` counts 2 of 3 and posts one comment review. It sets the `review-3` commit
    status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
    push leaves the new head with no status, so the merge button waits for a fresh review; an admin merge can still override

@@ -157,6 +157,25 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
 - **Published results keep their exact behaviour**: scripts behind a shipped render or paper change only to import an
   identical helper.
 
+## Review and tests scale with risk
+
+How much checking a change gets depends on what a silent mistake would cost, not on habit. A reviewer on every step
+cost ~89% more for no accuracy gain on Anthropic's own benchmark; one check on finished work against clear criteria
+does the job ("Unhobbling agent harnesses", 2026-12-08).
+
+| the change | tests | review | a person |
+|---|---|---|---|
+| wording, docs, skill text, data, a revert | CI | none beyond CI | no |
+| a skill's description or when_to_use | CI, `refactor-gate.py` | none beyond the gate | no |
+| an isolated script | CI, plus a test that fails without the change | one fresh read: a session that did not write it | no |
+| a shared script, logic over ~100 lines, privacy or security | CI, tests for each new branch | review by three | no |
+| hooks, install, workflows, anything that publishes | CI, tests, the rendered result looked at | review by three, or one fresh read for a one-line change | merges by hand |
+
+**Before any pull request, the author runs the three lenses alone**, one line each, so most findings never reach a
+reviewer: grug (is there a simpler version that does the same job; say no to the abstraction), Ousterhout (does a
+decision leak into the callers; is the interface smaller than what it hides), maintainability (will the next reader
+find it, is every new branch tested, does the name say what it does). A fresh read applies the same three questions.
+
 ## Review by three
 
 Three reviewers with different opinions review each pull request apart, their consensus stands in for a review
