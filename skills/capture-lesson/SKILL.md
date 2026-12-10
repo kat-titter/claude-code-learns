@@ -155,6 +155,13 @@ catches the mechanical items; the rest is a read.
   characters, and with `when_to_use` well under the 1,536 the listing keeps (aim for about 600).
 - **Body**: under 500 lines; what matters most in the first 5,000 tokens (all that returns after compaction); a
   `## Gotchas` list near the top holding real failures with their fixes.
+- **A gotcha is a trigger and its fix**: the miss as it looks at the moment it happens, then the wanted behaviour,
+  which the line ends on, then the section holding the full rule (ex. "A data series with a darker outline: the fill
+  alone carries the mark, no stroke (§3)"). A line that stops at the miss keeps only the miss in context.
+- **One gotcha, one problem, named at the level of what was wrong**: say what the reader objected to, as wide as it
+  truly applies and no wider, and keep neighbouring rules out of it (ex. the complaint was a dark outline on bars: the
+  problem is an outline on any data series; corner shape is a separate rule, so a fix that adds it teaches a cause
+  nobody named).
 - **Freedom matches fragility**: exact commands for fragile steps, intent for judgement calls. Scripts are named with
   `${CLAUDE_SKILL_DIR}`, exit 0 on `--help` and explain a missing input in one line.
 - **Hard rules go in hooks**: a skill is guidance Claude may weigh; a step that must happen every time is a hook.
