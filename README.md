@@ -112,7 +112,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 The dry run prints every change and writes nothing. The real run adds two skills (`capture-lesson` and
 `prompt-practice`), a `yourname-style` skill for your taste, a section in `CLAUDE.md` (route feedback; read every
 prompt for its gist and to hold each output to three questions: true, one thing, chosen), and seven hooks in `settings.json`. It backs up each file first, and re-running is safe. Start a new session so everything loads. Add
-`--examples` for all 35 example skills too.
+`--examples` for all 36 example skills too.
 
 Three scheduled tasks finish the loop, all optional. Paste `skills/capture-lesson/weekly-watch.md` into a weekly task
 for the tidy-up pass, and `daily-nudge.md`, from the same folder, into a daily one for a nudge about what to do next.
@@ -222,9 +222,14 @@ so the argument stays settled ([`judgement-calls`](skills/judgement-calls/SKILL.
 ## What's in the box
 
 Two skills run the loop: [`capture-lesson`](skills/capture-lesson/SKILL.md) writes lessons down, and
-[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 35 are
+[`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 36 are
 examples, each a month or so of real corrections boiled down to principles with their reasons. Take the ones you
 like. [`coding-skills.md`](coding-skills.md) describes all 38 in a line each.
+
+The de-slop skills share one principle, written beside the three questions in `CLAUDE.example.md` and in full in
+[`deslop-music`](skills/deslop-music/SKILL.md): slop is the output anyone would have produced, and good work departs
+from that default for a true reason, in a way its audience can decode.
+[`deslop-design`](skills/deslop-design/SKILL.md) applies it to what the eye sees and reads, `deslop-music` to sound.
 
 | group | skills |
 |---|---|
@@ -272,7 +277,7 @@ skills/prompt-practice/  briefs from rough requests, and a nudge for advice
 skills/workflow-design/  loops inside a graph, with a working template
 skills/code-practice/    clean code, a tidy repo, review by three
 skills/judgement-calls/  what to do when two lessons disagree
-skills/*/                35 example skills, installed with --examples
+skills/*/                36 example skills, installed with --examples
 templates/, *.example*   starting points the installer copies
 coding-skills.md         every skill, one line each
 index.html               the explainer page: the design and the research
