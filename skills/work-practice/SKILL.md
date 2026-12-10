@@ -185,6 +185,10 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
 
 Work lands once (P8) is owned here; other skills link to this section.
 
+- **Keep a ledger per project** (P6, P8): whether it is ongoing or paused, the cumulative active hours, the human
+  prompts and the tokens it has taken, so a decision to push on, pause or hand off rests on what the project has cost
+  so far. `project-ledger.py` (token-budget's scripts folder) builds the table from the session transcripts; a daily
+  or weekly task can write it to a file and read it.
 - **Resume where the work stopped** (P8): before starting, look for work under way (the progress file or memory, open
   branches and PRs, the last scratchpad, sessions running now) and pick it up where it stopped.
   `loose-ends.py` (capture-lesson's scripts folder) lists them across the machine (uncommitted, unpushed, open PRs and project memory,

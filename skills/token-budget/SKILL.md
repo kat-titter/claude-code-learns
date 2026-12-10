@@ -66,6 +66,14 @@ packages back to Opus and added seven; the routed plan still came to 38% of the 
 The calendar is set by what tokens cannot buy: the human's judging hours (a DJ tool: 15 to 25 hours of listening),
 machines, accounts, signatures. List them beside the token total.
 
+## 5b. A ledger per project
+
+`scripts/project-ledger.py` sums each project's sessions: status (ongoing within 14 days, else paused), active hours
+(gaps between messages capped at 10 minutes, so a session left open overnight counts the work), human prompts (typed
+messages only), output and total tokens, and the list cost at `usage.py`'s prices. `--out FILE` writes the table for
+a scheduled task to read; `--test` pins the arithmetic. The cumulative numbers are the baseline an estimate is checked
+against (§5), and the evidence for pausing a project that has stopped paying back.
+
 ## 6. Run lean
 
 Ranked by measured saving, on the sessions in the Gotchas:
