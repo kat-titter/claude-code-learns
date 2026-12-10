@@ -9,6 +9,10 @@ when_to_use: Before publishing any page, app, deck or document, or in a design o
 Why a page reads as AI-made, and how to fix it - across what the eye sees and what it reads. This is the catalogue and
 the pre-publish pass; the mechanics behind each fix live in the skills named beside it.
 
+Slop is what is left when nobody checked and nobody chose. The standing check sits in CLAUDE.md and covers all work:
+is it true, does it say one thing, was it chosen. This skill serves the third question for what the eye sees and
+reads; truth is the citations skill, the thread is storytelling.
+
 ## Gotchas
 
 - **Reading a tell as a verdict.** A tell is evidence of a default nobody chose, not proof a model made the page - a
