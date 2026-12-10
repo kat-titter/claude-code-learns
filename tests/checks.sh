@@ -29,7 +29,8 @@ one() {
             # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
             # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
             # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets both notes on a
-            # terse advice prompt and nothing on harness text
+            # terse advice prompt and nothing on harness text; the drift reporter passes its own fixture (it needs no
+            # installed library)
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
@@ -45,6 +46,7 @@ one() {
     python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
     python3 skills/code-practice/scripts/slop_check.py skills tests assets >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
+    python3 tests/drift.py --test
     A=skills/code-practice/scripts/code_audit.py
     r=$(mktemp -d); git init -q "$r"
     printf '# seeded\nSee [the guide](docs/missing.md).\n' > "$r/README.md"
@@ -150,7 +152,8 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     python3 skills/token-budget/scripts/project-ledger.py --test   # idle gaps capped; ongoing vs paused
     python3 "$S/report-email.py" --test             # PR citations link out; the figure ranks and scales
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/harness-trials.py" --skills "$h/none" >/dev/null
-    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/feed-trends.py" --help >/dev/null ;;
+    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/feed-trends.py" --help >/dev/null
+    python3 skills/html-docs/scripts/pdf-print-check.py --help >/dev/null ;;   # readable without PyMuPDF installed
   check-repair)   # the Workflow template and the review-3 workflow, run against stub agents
     node --version
     node tests/check-repair.test.mjs
