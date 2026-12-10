@@ -111,7 +111,8 @@ second hook reads each request for rare words that match a skill's description a
 matches and no skill has loaded yet, it asks Claude to pick from the list itself. Words are fuzzy, so another hook
 routes by what the work touches: writing an <code>.svg</code> names the figure skill, a <code>git push</code> the
 GitHub one. After each reply, a third
-jots any feedback into a lessons inbox, a quick notebook. The agent also counts its own surprise ("17 s a frame seems
+jots any feedback into a lessons inbox, a quick notebook. If a correction is still unfiled when you next write, one
+line reminds Claude to file it. The agent also counts its own surprise ("17 s a frame seems
 like a lot") and its own debugging as signals. Most messages pass through quietly.</p>
 
 <h2><span>02</span>each lesson finds its level</h2>
@@ -180,7 +181,8 @@ pass:</p>
 <h2><span>07</span>a weekly pass, and your yes</h2>
 <p>A scheduled task runs <code>skills-watch.py</code>, which remembers what it saw and reports only what changed. The
 agent then reads just the new skills' descriptions and leaves at most five proposals. Installing and editing wait for
-your yes.</p>
+your yes. A nightly pass does the same for the inbox: it sorts the day's lines and leaves the lessons as a pull request
+for you to merge.</p>
 <pre><code><span class="c"># Skills watch, 2026-11-02</span>
 New or updated upstream    skills added to anthropics/skills or a plugin marketplace
 Gaps in the library        feedback no skill covers, and the words that recur in it
@@ -285,10 +287,11 @@ also proposed for intelligent agents<sup class="ref"><a href="#r2">2</a></sup>.<
 cd claude-code-learns && ./install.sh --name yourname --dry-run
 ./install.sh --name yourname</code></pre>
 <p>It adds <code>capture-lesson</code>, <code>prompt-practice</code>, a <code>yourname-style</code> skill, a
-<code>CLAUDE.md</code> that routes feedback and reads every prompt for its gist, an inbox and an index, and merges seven small hooks into
+<code>CLAUDE.md</code> that routes feedback, reads every prompt for its gist and holds each output to three questions
+(is it true, does it say one thing, was it chosen), an inbox and an index, and merges seven small hooks into
 <code>settings.json</code> after a backup. Re-running is
 safe, and <code>./install.sh --uninstall</code> undoes it. For the weekly watch, paste <code>weekly-watch.md</code>
-into a weekly scheduled task. Add <code>--examples</code> for the 35 example skills: how work runs, code, pages and
+into a weekly scheduled task, and <code>nightly-inbox.md</code> into a nightly one for the lessons pass. Add <code>--examples</code> for the 35 example skills: how work runs, code, pages and
 figures, writing and science, audio.</p>
 
 <p>The scripts behind every number on this page ship with the repo, so you can measure your own.</p>
