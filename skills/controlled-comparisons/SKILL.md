@@ -11,7 +11,8 @@ that fit the comparison in front of you.
 
 ## Gotchas
 
-- DMSO wells called "untreated": a real term for a different control (a pitch deck skeptic, 2026-10-19). Name each control by what was in the well.
+- A control named by a real term for a different control (DMSO wells called "untreated"): name each control by what
+  was in the well.
 - A luck baseline computed on a different number of labs than the model saw makes chance lopsided: same groups, same count, every row.
 - One split's headline number: report the spread over splits before quoting it.
 - Scale bars without true units: every micrograph's bar says its length in µm.
