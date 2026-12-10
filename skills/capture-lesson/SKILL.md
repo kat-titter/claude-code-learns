@@ -166,7 +166,9 @@ catches the mechanical items; the rest is a read.
 ## 7. Watch the field, weekly
 
 A scheduled task runs `scripts/skills-watch.py` with the prompt in `weekly-watch.md` (plain cron can run the script
-alone). The script remembers what it saw, so each report shows only what changed: whether each skill's last update
+alone). Its report opens with the projects: what the week did to each, merged pull requests linked, the ledger's
+numbers, the next step. Then the harness. The script remembers what it saw, so each harness report shows only what
+changed: whether each skill's last update
 took effect, new or updated skills upstream (default `anthropics/skills`) and in local plugin marketplaces, feedback no
 skill covers, trigger misses, the audit's flags, and the footprint. The task drafts at most five proposals. Installing,
 editing and committing wait for a yes.
