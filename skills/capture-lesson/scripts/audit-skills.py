@@ -127,7 +127,7 @@ def section(report, head, items, hint):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('dirs', nargs='*', default=[SKILLS], help='skills folders to audit (default: %(default)s)')
-    ap.add_argument('--personal', default=None, help='the personal style skill, e.g. jo-style (default: detected)')
+    ap.add_argument('--personal', default=None, help='the personal style skill, ex. jo-style (default: detected)')
     ap.add_argument('--index', default=os.path.join(os.path.dirname(SKILLS), 'coding-skills.md'),
                     help='a file that lists every skill (default: %(default)s)')
     ap.add_argument('--inbox', default=os.path.join(os.path.dirname(SKILLS), 'lessons-inbox.md'),
@@ -197,14 +197,14 @@ def main():
             if not os.path.exists(os.path.join(home, s.split()[0].rstrip('`.,)'))): notes.append(f'names {s} but the file is missing')
         prov = body.split('## Provenance')[0]
         neg = [l.strip() for l in prov.splitlines() if PROHIBIT.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]  # quotes and code are provenance, not advice
-        if neg: notes.append(f'{len(neg)} line(s) phrased as prohibitions, e.g. "{neg[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in neg) if a.lines else ''))
+        if neg: notes.append(f'{len(neg)} line(s) phrased as prohibitions, ex. "{neg[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in neg) if a.lines else ''))
         hob = [l.strip() for l in prov.splitlines() if HOBBLE.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]
         if hob: notes.append(f'{len(hob)} line(s) of structure current models need less (a booster, scripted reasoning, '
-                             f'a verification ritual or forced delegation), e.g. "{hob[0][:90]}"'
+                             f'a verification ritual or forced delegation), ex. "{hob[0][:90]}"'
                              + (''.join(f'\n      > {l[:160]}' for l in hob) if a.lines else ''))
         if name != personal and not name.startswith(prefix):   # the style skill's siblings count as style too
             pers = [l.strip() for l in prov.splitlines() if PERSONAL.search(l) and personal not in l and not l.startswith('Provenance')]   # pointers and provenance are fine
-            if pers: notes.append(f'{len(pers)} line(s) of personal taste outside {personal}, e.g. "{pers[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in pers) if a.lines else ''))
+            if pers: notes.append(f'{len(pers)} line(s) of personal taste outside {personal}, ex. "{pers[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in pers) if a.lines else ''))
         if index and not is_index_entry(name, index): notes.append('missing from the index')
         lines = body.splitlines()
         if len(lines) > 500: notes.append(f'body is {len(lines)} lines: the limit is 500, split by task into references/')

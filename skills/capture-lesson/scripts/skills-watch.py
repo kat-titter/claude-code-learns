@@ -385,7 +385,7 @@ def effect_section(after, updated):
     md.append('Open feedback dated after the skill it belongs to was last updated: the update has not settled it yet.'
               if after else 'No open feedback arrived after the last update of the skill it belongs to.')
     for n, ls in sorted(after.items(), key=lambda kv: (-len(kv[1]), kv[0])):
-        md.append(f'- **{n}** (updated {updated[n]}): {len(ls)} line(s), e.g. {unbullet(ls[0])[:140]}')
+        md.append(f'- **{n}** (updated {updated[n]}): {len(ls)} line(s), ex. {unbullet(ls[0])[:140]}')
     return md
 
 

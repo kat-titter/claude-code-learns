@@ -26,7 +26,7 @@ reliable way to step an animation (expose `tick` behind a test flag). But each r
 restarts from real time, while the page sets deadlines with `performance.now()` (hover delays, timeouts). A 2.2 s deadline
 can look unexpired after a "2 s" run that began 0.2 s late.
 - Keep one synthetic timeline across calls (store the last `t` and continue from it), or jump explicitly past the deadline.
-- Re-sync to `performance.now()` right before calls that stamp real time (e.g. starting a hold), so durations stay honest.
+- Re-sync to `performance.now()` right before calls that stamp real time (ex. starting a hold), so durations stay honest.
 
 ## A harness that works
 
