@@ -76,5 +76,10 @@ If a push-notification tool is available (PushNotification; load it with ToolSea
 characters, no markdown: "Next: <move>. <N> loose ends, <M> one-touch." If it is missing or reports not sent, that is
 fine: the file is the nudge.
 
+## Problems with this run
+No one watches this run, so append one line per problem that got in its way (a script that failed, a refused tool, a
+repo or account that no longer answers) to ~/.claude/nudges/problems.md, as `<date> | daily | what happened | what it
+blocked`. The weekly watch reads it. Nothing in the way: write nothing.
+
 ## Summary
 End with at most four short lines: the pick, the count per group, anything denied or missing, and the nudge path.

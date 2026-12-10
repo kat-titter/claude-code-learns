@@ -153,6 +153,12 @@ catches the mechanical items; the rest is a read.
   `${CLAUDE_SKILL_DIR}`, exit 0 on `--help` and explain a missing input in one line.
 - **Hard rules go in hooks**: a skill is guidance Claude may weigh; a step that must happen every time is a hook.
 - **Current behaviour in the body**; what a date or version superseded moves to an "Old patterns" section.
+- **Structure only for a gap the model still has** ("Unhobbling agent harnesses", claude.dev, 2026-12-08, found
+  through https://x.com/ben_mathes/status/2130746042379624838): give the
+  goal, the reason and what done looks like; set effort with the effort setting, not capitals; check finished work
+  against its criteria, not every step; offer a subagent, never require one; show real time and token limits. The
+  audit flags the mechanical cases (boosters, scripted reasoning, "double-check your work", forced delegation). A
+  rule kept says when it applies and why. When the model changes, the weekly watch asks which rules it still needs.
 
 ## 7. Watch the field, weekly
 

@@ -6,7 +6,9 @@ Usage: audit-skills.py [SKILLS_DIR ...] [--personal NAME-style] [--index ~/.clau
 Per skill, against the rubric in SKILL.md 6b: frontmatter that parses, with a name that matches the folder (lowercase
 and hyphens, 64 characters at most, no "claude" or "anthropic"); a description under 1,024 characters and, with
 when_to_use, under 1,536 (about 600 is the aim); a body under 500 lines with a `## Gotchas` list in its first 40 lines;
-scripts it names that exist; lines phrased as prohibitions (rewrite as positive guidelines with an example); and
+scripts it names that exist; lines phrased as prohibitions (rewrite as positive guidelines with an example); structure
+current models need less (capital-letter boosters, scripted reasoning, generic verification rituals, forced delegation);
+and
 personal-taste markers outside the personal skill (move them to the personal skill).
 Library: two descriptions that would fire on the same prompt, the same guideline in two skills, skills missing from the
 index, inbox size and harness-noise lines.
@@ -27,6 +29,11 @@ from lessonlib import HARNESS, SKILLS, read_frontmatter, style_skill
 # advice phrased as a prohibition: an imperative at the start of a bullet or sentence, or "must not" anywhere
 PROHIBIT = re.compile(r"(?:^\s*(?:[-*]|\d+\.)?\s*|[.!?;:]\s+)(?:\*\*)?(?:don'?t|do not|never|avoid)\b|"
                       r"^\s*[-*]\s+(?:\*\*)?no\b|\bmust not\b|\bmustn'?t\b", re.I)
+# structure that patches a gap current models no longer have ("Unhobbling agent harnesses", claude.dev, 2026-12-08):
+# boosters in capitals, scripted reasoning, generic verification rituals, delegation made mandatory
+HOBBLE = re.compile(r"\b(?:IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS)\b|"
+                    r"(?i:think step by step|think out loud|<thinking>|<brainstorm>|"
+                    r"double[- ]check your|check your (?:own )?work|always (?:delegate|spawn)|must (?:delegate|spawn))")
 SCRIPT = re.compile(r"(?:\$\{CLAUDE_SKILL_DIR\}/|~/.claude/skills/([\w-]+)/|`)(scripts/[\w./-]+)")
 NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 FRONT = re.compile(r'^---\n.*?\n---\n', re.S)
@@ -191,6 +198,10 @@ def main():
         prov = body.split('## Provenance')[0]
         neg = [l.strip() for l in prov.splitlines() if PROHIBIT.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]  # quotes and code are provenance, not advice
         if neg: notes.append(f'{len(neg)} line(s) phrased as prohibitions, e.g. "{neg[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in neg) if a.lines else ''))
+        hob = [l.strip() for l in prov.splitlines() if HOBBLE.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]
+        if hob: notes.append(f'{len(hob)} line(s) of structure current models need less (a booster, scripted reasoning, '
+                             f'a verification ritual or forced delegation), e.g. "{hob[0][:90]}"'
+                             + (''.join(f'\n      > {l[:160]}' for l in hob) if a.lines else ''))
         if name != personal and not name.startswith(prefix):   # the style skill's siblings count as style too
             pers = [l.strip() for l in prov.splitlines() if PERSONAL.search(l) and personal not in l and not l.startswith('Provenance')]   # pointers and provenance are fine
             if pers: notes.append(f'{len(pers)} line(s) of personal taste outside {personal}, e.g. "{pers[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in pers) if a.lines else ''))

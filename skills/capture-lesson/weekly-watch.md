@@ -58,6 +58,17 @@ two weeks running gets a proposal.
 Compare the health section with last week's report in the same folder, if there is one. A skill flagged two weeks
 running gets a specific proposed rewrite.
 
+## Step 5b: structure that outlived its gap
+Rules written for an older model can cost now: a ritual check, a fixed order of steps, a forced handoff to a
+subagent, a word in capitals ("Unhobbling agent harnesses", https://claude.dev/blog/unhobbling-agent-harnesses/). Run
+`python3 ~/.claude/skills/capture-lesson/scripts/audit-skills.py --lines` and read the lines it flags as structure
+current models need less. Then read the default model in ~/.claude/settings.json; if it differs from the model named in
+last week's report, read ~/.claude/CLAUDE.md and the three most-used skills (from the skill-usage report) for rules that
+patch a weakness rather than state a goal or a boundary. Write the model you saw on the report's first line, so next
+week can compare. For each candidate, propose deleting it or rewriting it as the goal and its reason, in the evidence
+lane, with the eval that would show the loss (`trigger-evals.py`, or two past sessions it would have changed). A rule
+that enforces a boundary (money, publishing, deletion, privacy) stays, whatever its age.
+
 ## Step 6: write the proposals
 Append a section "## Proposed" to this week's report with at most five items, most useful first. Each item: what to
 change, where (file and section), why (the evidence from the report), and the drafted text as `>` lines, so next
@@ -102,6 +113,13 @@ or at most one merge or split a week, named by the skill that keeps its name), o
    list the item under "## Applied" with its revert command. Otherwise the library stays as it was: leave the item
    under "## Proposed" with the branch name and the gate's last five lines.
 Script changes in the evidence lane, and the closed lane, still wait for the person.
+
+## Problems with this run
+No one watches this run, so report what got in its way: append one line per problem (a missing file, a script that
+failed or printed nothing, a tool that was refused, a path or account that no longer works) to
+~/.claude/skills-watch/problems.md, as `<date> | weekly | what happened | what it blocked`. Nothing in the way: write
+nothing. Read the last five lines of it and of ~/.claude/nudges/problems.md (the daily nudge's) first: a problem
+seen there before is a proposal this week, in the lane its fix needs.
 
 ## Summary
 End with at most three short lines: how many of last week's proposals stalled (and how many applied themselves),
