@@ -159,6 +159,10 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   each number with its n, interval and chance level; each claim tagged measured, inferred or from memory; skips listed
   with why. The control that would fake a positive sits in the same table (controlled-comparisons; an audio-embedding
   study, 2026-10-27).
+- **Each key decision and item carries its uncertainty** (P6): an estimate a person can bet against (a probability,
+  a range, or likely/unsure when no number is honest), the evidence it rests on, and what would move it. A pick at
+  60% reads differently from one at 95%: it says where to look first and which step to keep reversible (2026-11-22,
+  ex. key picks reported without how sure they were).
 - **Each decision with its why, shown in the chat** (P6): the pick first, then one numbered line per choice (chosen,
   then why), the trade it cost with its number; the result itself in the chat, since a path says only where it lives
   (a peptide explainer, 2026-11-21).

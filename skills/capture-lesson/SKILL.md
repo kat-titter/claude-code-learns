@@ -98,6 +98,9 @@ named their author; the names went. 2026-12-09: the chat quotes went too, each r
   number instead of repeats.
 - **Provenance**: the date and an ex. of the case, in your own words. The person's words stay in the private inbox;
   skills can be public, so a skill names no author and quotes no chat.
+- **Outside sources stay quarantined**: a lesson from a post, thread or article edits one skill until a second source
+  or a real case confirms it, and its provenance carries the URL, so a source that proves wrong can be grepped out of
+  every line it touched. A bad note sits in one place; a bad source, compiled in, has already rewritten several.
 
 ## 5. Validate
 
