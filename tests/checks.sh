@@ -82,7 +82,13 @@ v = json.loads(subprocess.run([sys.executable, sys.argv[1] + "/audit-skills.py",
 advice = v["skills"].get("big", {}).get("advice", [])
 bad = [k for k in g.audit(sys.argv[2], "big", "none-style")[0] if "no principles" in k]
 sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no principles") for a in advice) else
-         f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$S" "$r" ;;
+         f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$S" "$r"
+    # a booster and a verification ritual are flagged; the same words quoted, or in lower case, are not
+    r=$(mktemp -d)
+    seed_skill "$r" hob "A seeded skill holding structure current models need less, which the audit must flag" \
+      "$(printf '## Gotchas\n- IMPORTANT: read the spec.\n- Double-check your work before replying.\n- An important detail, "MUST" quoted.\n')"
+    o=$(python3 "$S/audit-skills.py" "$r")
+    case "$o" in *'2 line(s) of structure current models need less'*) ;; *) say "the audit missed the boosters and rituals"; return 1 ;; esac ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)
