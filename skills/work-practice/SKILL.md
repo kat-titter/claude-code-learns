@@ -234,9 +234,9 @@ the complete-step lines); renamed from incremental-work the same day, since that
 Later that day: "skill: suggest starting new session" (section 7). 2026-10-27: "skills: add truth, autonomy, err on
 side of making more, comprehnsive changes" (the autonomy and making-more lines in section 1, truthful reports in
 section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases and
-quotes moved to references/cases.md ("the skills seem a little bit too literal"). 2026-12-09: "handoff.md: compress
-context, pass along to new persistent agent"; section 7 now writes the handoff from git and the checks, keeps what
-failed, diffs the progress file, and has the new session verify it first. Sources, each read on that date: the
+quotes moved to references/cases.md ("the skills seem a little bit too literal"). 2026-12-09: section 7 now writes
+the handoff from git and the checks, keeps what failed, diffs the progress file, and has the new session verify it
+first. Sources, each read on that date: the
 initializer writes a progress log and a first commit, and every later session orients from that file plus git history
 (Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
 https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); reliability falls as input grows,

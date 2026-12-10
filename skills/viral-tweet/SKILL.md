@@ -6,8 +6,8 @@ when_to_use: Composing or sharpening any social post; reads the author's style s
 
 ## Gotchas
 
-- Punctuation the author leaves out (one author drops em dashes from every tweet): read their style skill first.
-- A thesis spread across the thread: distil it into the first line ("the thesis should be very distilled").
+- Punctuation the author leaves out (e.g. no em dashes): read their style skill first.
+- A thesis spread across the thread: distil it into the first line.
 
 ## What drives reach (sourced, not vibes)
 
@@ -36,9 +36,8 @@ or a team is always a peer.
 
 ## Replying to someone else's work: everyone looks good
 
-The author joins conversations to make friends with the builders, so a reply or quote tweet leaves the original
-author looking smart and glad they posted (2026-12-09, a quote tweet of a lab's agent-swarm launch: "protect egos,
-make everyone look good and feel good").
+A reply or quote tweet makes friends with the builders: it leaves the original author looking smart and glad they
+posted (2026-12-09, e.g. a quote tweet of a lab's agent-swarm launch).
 - **Credit first, and specifically**: name the result you admire, with its number ("33% fewer tokens").
 - **A critique becomes the next experiment**: "next fun test: switch each piece off one at a time", phrased as
   curiosity, with a bet that flatters them ("my bet is they compound").
@@ -75,5 +74,5 @@ question ("what does your agent keep re-forgetting?") invites replies.
 
 ## Provenance
 
-Built 2026-10 for one author's launches and build-in-public posts; reach patterns from X ranking write-ups read in 2026; when X changes its ranking, superseded patterns move to an "Old patterns" section. The voice
+Built 2026-10 for launches and build-in-public posts; reach patterns from X ranking write-ups read in 2026; when X changes its ranking, superseded patterns move to an "Old patterns" section. The voice
 notes moved to the style skill on 2026-10-20 so this skill works for any author.
