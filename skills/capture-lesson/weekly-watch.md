@@ -11,7 +11,8 @@ Work quietly and finish with a short summary.
 Run `python3 ~/.claude/skills/token-budget/scripts/project-ledger.py --week 7` for each project's status, this
 week's hours, prompts and tokens, and the totals. Then list the week's merged pull requests with their links:
 `gh search prs --author=@me --merged-at=">=$(date -v-7d +%F 2>/dev/null || date -d '7 days ago' +%F)" --json repository,title,url,closedAt --limit 100`
-(if `gh` is missing or refuses, read each active repo's `git log --since="7 days ago" --oneline` instead and say so).
+(where GraphQL is blocked, the REST search returns the same: `gh api -X GET search/issues -f q='author:@me is:pr is:merged merged:>=DATE'`;
+if `gh` is missing or refuses, read each active repo's `git log --since="7 days ago" --oneline` instead and say so).
 Write a section "## Projects" at the top of this week's report, one block per project active this week, busiest
 first:
 - a one-line headline of what changed, in plain words (what the person can now do or see, not the commit names);
@@ -169,6 +170,13 @@ failed or printed nothing, a tool that was refused, a path or account that no lo
 ~/.claude/skills-watch/problems.md, as `<date> | weekly | what happened | what it blocked`. Nothing in the way: write
 nothing. Read the last five lines of it and of ~/.claude/nudges/problems.md (the daily nudge's) first: a problem
 seen there before is a proposal this week, in the lane its fix needs.
+
+## Email the report
+Optional: if this prompt contains a line `email report to: ADDRESS` and a mail tool is available (ex. a Gmail
+connector's send tool, loaded with ToolSearch), send the report to that address once: subject "Weekly report, <first
+day> to <last day>", a plain-text body and a simple HTML body with the pull request numbers as links. The address
+lives only in the scheduled task's prompt, never in this file. A send that fails is retried once, then left as a draft
+and noted under "## Problems with this run".
 
 ## Summary
 End with at most four short lines: the project that moved most and its next step; how many of last week's proposals
