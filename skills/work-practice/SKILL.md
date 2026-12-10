@@ -234,5 +234,11 @@ side of making more, comprehnsive changes" (the autonomy and making-more lines i
 section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases and
 quotes moved to references/cases.md ("the skills seem a little bit too literal"). 2026-12-09: "handoff.md: compress
 context, pass along to new persistent agent"; section 7 now writes the handoff from git and the checks, keeps what
-failed, diffs the progress file, and has the new session verify it first
-(https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents).
+failed, diffs the progress file, and has the new session verify it first. Sources, each read on that date: the
+initializer writes a progress log and a first commit, and every later session orients from that file plus git history
+(Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
+https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); reliability falls as input grows,
+across 18 models (Chroma, "Context Rot", 2025-07-14, https://trychroma.com/research/context-rot); length alone costs
+13.9–85% even with perfect retrieval (Du et al., 2025, https://arxiv.org/abs/2510.05381); Claude Code's compaction
+reloads CLAUDE.md and memory from disk but condenses the conversation, carrying forward the agent's own account
+(https://www.geeky-gadgets.com/claude-code-auto-compact-threshold/, a secondary source).
