@@ -79,6 +79,7 @@ skills/capture-lesson/        how a lesson is generalized, routed, written
                               shared
   weekly-watch.md             the weekly agent's prompt: steps, lanes, scope
   daily-nudge.md              the daily agent's prompt: one pick, 8 loose ends
+  nightly-inbox.md            the nightly prompt: inbox lines to proposals
 skills/prompt-practice/       a terse request becomes a brief, and an advice
                               question is asked for a worked case; the model
                               floor

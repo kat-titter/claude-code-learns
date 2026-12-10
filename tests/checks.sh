@@ -90,6 +90,13 @@ one() {
     # a typed prompt behind the app's <system-reminder> block still gets its pick (the block is stripped first)
     o=$(printf '{"prompt": "<system-reminder>Linked sessions now</system-reminder>\\nmake the readme better and check it all still holds up", "transcript_path": "%s"}' "$t/defs.jsonl" | python3 "$S/skill-router.py")
     case "$o" in *'Skill pick'*) ;; *) say "skill pick stayed silent behind a system-reminder block"; return 1 ;; esac
+    # feedback with no skill edit after it waits (1); an edit to a skill file after it clears the count (0)
+    printf '%s\n' '{"type":"user","message":{"content":"no, from now on keep legends outside the plot"}}' > "$t/open.jsonl"
+    cp "$t/open.jsonl" "$t/shut.jsonl"
+    printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Edit","input":{"file_path":"/x/skills/a/SKILL.md"}}]}}' >> "$t/shut.jsonl"
+    [ "$(python3 "$S/feedback-nudge.py" --open "$t/open.jsonl") $(python3 "$S/feedback-nudge.py" --open "$t/shut.jsonl")" = "1 0" ] \
+      || { say "feedback-nudge --open miscounted waiting feedback"; return 1; }
+    python3 "$S/inbox-triage.py" --test >/dev/null
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
   audit)    # the skill library passes its own audit with no flag at all; a big seeded skill with no principles
             # gets advice, and the refactor gate, which reads --json, never counts it as a flag
