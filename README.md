@@ -111,7 +111,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 
 The dry run prints every change and writes nothing. The real run adds two skills (`capture-lesson` and
 `prompt-practice`), a `yourname-style` skill for your taste, a section in `CLAUDE.md` (route feedback; read every
-prompt for its gist), and seven hooks in `settings.json`. It backs up each file first, and re-running is safe. Start a new session so everything loads. Add
+prompt for its gist and to hold each output to three questions: true, one thing, chosen), and seven hooks in `settings.json`. It backs up each file first, and re-running is safe. Start a new session so everything loads. Add
 `--examples` for all 35 example skills too.
 
 Three scheduled tasks finish the loop, all optional. Paste `skills/capture-lesson/weekly-watch.md` into a weekly task

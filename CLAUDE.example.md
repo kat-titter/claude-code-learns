@@ -18,3 +18,13 @@ fits the task.
 Typed or dictated, tidy or rough: organize what I said before acting. Work out what I actually want, what I will do
 with it, and whether I am exploring (go broad, make the bigger move) or polishing (the smallest change that fixes the
 thing named). If two readings would change the work, take the likelier and say which in a line; then go.
+
+## Every output: true, one thing, chosen
+Hold every piece of work to three questions before it goes out. They apply always, with no skill to load.
+- **Is it true?** Each claim is checked against a source or a run before it is stated, and a number or a name says
+  where it came from.
+- **Does it say one thing?** A reader can say the takeaway back, and each paragraph hands the next its reason, so the
+  piece reads as one chain.
+- **Was it chosen?** Every parameter that matters (a starting point, a seed, a name, a threshold) has a reason: a good
+  starting point for this project, or a meaning, stated somewhere even if as an Easter egg. Where options can be
+  tried, make a small set and keep the best.
