@@ -178,7 +178,12 @@ seen there before is a proposal this week, in the lane its fix needs.
 ## Email the report
 Optional: if this prompt contains a line `email report to: ADDRESS` and a mail tool is available (ex. a Gmail
 connector's send tool, loaded with ToolSearch), send the report to that address once: subject "Weekly report, <first
-day> to <last day>", a plain-text body and a simple HTML body with the pull request numbers as links. The address
+day> to <last day>". Build the body with `report-email.py` (this folder): write the report's content as its JSON (a
+thesis sentence with the week's main result; per project a headline, each major change as one bullet in plain words
+with its technical detail, and the pull requests behind it, often several; what waits on the person; the next step;
+the harness sections; numbered sources), then send its report.html as the HTML body and report.txt as the plain one.
+It draws Figure 1 (pull requests per project, merged and open, to scale) and cites pull requests in brackets like
+references, [#12, #14], each a link to what actually happened. The address
 lives only in the scheduled task's prompt, never in this file. A send that fails is retried once, then left as a draft
 and noted under "## Problems with this run".
 
