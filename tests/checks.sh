@@ -28,8 +28,8 @@ one() {
             # four rules and passes a clean one; and the router's skill pick fires only where no skill has loaded:
             # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
             # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
-            # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets both notes on a
-            # terse advice prompt and nothing on harness text; the drift reporter passes its own fixture (it needs no
+            # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets the advice note on a
+            # lowercase advice prompt and nothing on harness text; the drift reporter passes its own fixture (it needs no
             # installed library)
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
@@ -38,7 +38,7 @@ one() {
     python3 skills/prompt-practice/scripts/prompt-nudge.py --test >/dev/null
     N=skills/prompt-practice/scripts/prompt-nudge.py
     o=$(printf '%s' '{"prompt": "should i repot the fern now"}' | python3 "$N")
-    case "$o" in *Terse*'Advice question'*) ;; *) say "prompt-nudge lost a note on a terse advice prompt: $o"; return 1 ;; esac
+    case "$o" in *Terse*) say "prompt-nudge still guesses terse: $o"; return 1 ;; *'Advice question'*) ;; *) say "prompt-nudge lost its advice note: $o"; return 1 ;; esac
     o=$(printf '%s' '{"prompt": "<system-reminder> should i merge this"}' | python3 "$N")
     [ -z "$o" ] || { say "prompt-nudge nudged harness text: $o"; return 1; }
     python3 skills/code-practice/scripts/py_style_test.py >/dev/null

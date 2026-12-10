@@ -13,3 +13,8 @@ same turn, if a future task would use it, route it with the capture-lesson skill
 project's memory, and say the update in one line at the end ("Skill updated: figure-design, legend outside the
 plot"). Feedback about this task only can stay in the lessons inbox. When a hook names a likely skill, load it if it
 fits the task.
+
+## Every prompt, read for its gist
+Typed or dictated, tidy or rough: organize what I said before acting. Work out what I actually want, what I will do
+with it, and whether I am exploring (go broad, make the bigger move) or polishing (the smallest change that fixes the
+thing named). If two readings would change the work, take the likelier and say which in a line; then go.
