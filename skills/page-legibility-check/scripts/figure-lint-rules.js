@@ -214,8 +214,8 @@
   // Nature's convention: the panel letter is its own run ahead of the title, and the title itself need not be
   // bold. Reading boldness alone missed four panel titles whose letter was the only bold tspan.
   const panelLettered = t => {
-    const owner = t.tagName === 'tspan' ? t.parentElement : t;
-    const first = owner && owner.firstElementChild;
+    const host = t.tagName === 'tspan' ? t.parentElement : t;
+    const first = host && host.firstElementChild;
     return !!first && first.tagName === 'tspan' && /^[A-Z]$/.test(first.textContent.trim());
   };
   const isPanelTitle = (t, s, med) => !/\d/.test(s) && words(s).length >= 2

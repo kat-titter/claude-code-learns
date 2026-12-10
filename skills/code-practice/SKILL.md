@@ -56,8 +56,8 @@ found by brace matching, so it is approximate; Python uses the AST.
   clocks sit in thin wrappers around them, so the core tests on plain inputs.
 - **Numbers come from data or a rule, not by hand.** A number in code is fit from data (a validation run, a measured
   file), computed from the inputs, or a named setting whose comment cites its source; a count set by hand for one run
-  means a rule is missing ("render the next take until K pass", not "render 4"). (A render pipeline, 2026-10-28: "avoid
-  hard code numbers", after a batch size was set to 4 by hand on three jobs to get two outputs past the checks.)
+  means a rule is missing ("render the next take until K pass", not "render 4"). (A render pipeline, 2026-10-28: a
+  batch size was set to 4 by hand on three jobs to get two outputs past the checks.)
 - **One path per decision, and the explicit call wins.** Each setting is decided in one function; mode defaults fill
   only what the caller left unset, and a test proves an explicit value survives every mode. (The same pipeline,
   2026-10-14: an explicit start offset was overridden by one mode's default, the second time an explicit call lost to
@@ -69,6 +69,79 @@ found by brace matching, so it is approximate; Python uses the AST.
   an old output is never a silent fallback.
 - **Comments say why**, the code says what; dead code, commented-out blocks and unused flags go (git keeps them).
 
+## Python, in this house
+
+The style is not PEP 8, and an agent that "fixes" working code to PEP 8 defaults makes it worse. An audit of 97 `.py`
+files (22k lines) across three repos on 2026-12-01 set what follows; every number is from that run.
+
+- **Lines run to 120, not 79.** p95 is 117; only 3% of lines pass 120, while 38% pass 79. 79 is PEP 8's wall and
+  nobody lives behind it here; 120 is the soft ceiling. Leave a working line as it stands up to 120, and point any
+  formatter at 120.
+- **Density is on purpose.** Semicolon-joined statements (`lo, hi = 0, n`), a one-line `if x: return`, a grouped
+  `import ast, io, sys` — each reads as one thought and stays. pycodestyle's E701/E702/E401/E226 fire on all four;
+  that is the linter wrong about this code, not the code wrong about itself.
+- **Formatting is by hand.** black would reflow all 97 files; this code is set line by line. A formatter earns a place
+  only tuned to 120 and told to leave the compact lines, which in practice means going without one.
+- **Every file opens with a one-line module docstring** (97/97 do): the same rule as "every script opens with one line
+  saying what it does", kept inside the file.
+- **snake_case for functions and values, CapWords for classes** (already clean). A short maths name (`R`, `X`) goes by
+  its equation, not its job; `l`, `I` and `O` read as 1 and 0, so they stay out of names.
+- **stdlib first.** A script that runs on the standard library ships on it (this repo's loop and a résumé repo are
+  pure stdlib); numpy, matplotlib, rdkit and their kind come in only where the work is numeric or chemical.
+- **Imports sit at the top, grouped by origin** (stdlib, third-party, local). A heavy dependency — numpy, rdkit,
+  matplotlib — drops inside the function that needs it only when the module has a faster path that skips it (a hook, a
+  `--help`, an early exit); by default it stays at the top, where the dependency shows. The installed hooks keep to
+  stdlib, so they start in tens of milliseconds, and `py_style` keeps the unused ones out.
+
+The smells worth catching whatever the density, each one counted in that audit:
+
+- **Open a file inside `with`**, so the handle closes itself; a bare `open()` left to the garbage collector is the
+  smell (125 of them).
+- **Catch the specific exception and fail loud**, as "Fail loudly" says above; a bare `except:` or an
+  `except ...: pass` that swallows the error is what to hunt (38 bare or passing excepts).
+- **Every import and name earns its keep.** git holds the history, so the file shows only what runs; the audit found
+  21 imports and variables sitting unused.
+- **Timezone-aware datetimes**, not a naive `datetime.now()` or `date.today()`, wherever a value is stored or compared.
+- **New code uses f-strings.** The file is mid-migration — 677 `%`-formats beside 712 f-strings — so convert a `%`
+  line to an f-string while you are already editing it, and leave the rest for its own turn.
+
+Type hints are optional and nearly absent (1% of functions): add a signature where a shared helper's inputs are not
+obvious. `scripts/py_style.py` checks the measurable half of the above — line ≤ 120, a module docstring, a specific
+and loud except, `open` under `with`, live imports, clear names — and leaves the density alone, which is the point.
+It is stdlib only, honours `# noqa`, exits 1 on findings, and makes the table's "one formatter and one naming style per
+language" row a check a program can fail:
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/py_style.py FILE_OR_DIR [--max-line N]
+```
+
+Run it by hand on a file or a tree; it is kept out of CI, because the codebase it describes still trips it (713 long
+lines, 131 bare opens on the 97-file audit) — a backlog to work down, not a build to break. `py_style_test.py` pins
+each rule.
+
+## Plain code, no scaffolding
+
+What reads as embarrassing in coauthored code is rarely a logic bug — tests and review take those — it is slop: the
+fingerprint of code written fast and left unread, which a reader clocks in two seconds. A pass to clear it comes before
+anyone else sees the diff.
+
+- **A comment earns its line or goes.** It says why, never what the code already says (`i += 1  # increment i` is
+  noise); a docstring states the job rather than retyping the signature.
+- **One abstraction per real need.** A function, class or layer exists because a second call site wants it or a boundary
+  is real, not because a pattern felt tidy; a factory for one caller is scaffolding (grug-brain holds the line).
+- **Names carry the thing they hold**, so `result`, `data`, `temp`, `foo` and `x2` give way to what they are.
+- **The code that ships is the code that runs.** A `breakpoint()`, a `pdb` import, a stray `debugger;`, a commented-out
+  block or a `TODO` with no issue behind it comes out first; git keeps whatever you cut.
+
+`scripts/slop_check.py` gates the part a program can judge — debug leftovers across Python, JS and shell, and with
+`--todo` a TODO that names no issue — while `print()` and the output glyphs stay. The rest is a reviewer lens, a
+fourth question beside review-by-three's schools: would a careful engineer have written this line, or an autocomplete?
+`slop_check_test.py` pins each rule.
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
+```
+
 ## Refactors that keep behaviour
 
 - **Pin the behaviour first**: a golden output, a hash of the rendered file or a test on fixed random inputs, run
@@ -79,27 +152,35 @@ found by brace matching, so it is approximate; Python uses the AST.
   a big rewrite grows beside the old path and replaces it once the outputs match.
 - **As fast as before, and reviewed**: time the script on both sides of a refactor and run a code review on the diff
   before the PR goes up; equal bytes, equal time and a clean review mean done. (An essay builder's 700-line `build()`
-  split into steps, 2026-11-19: "code should be performant, pass code review"; 0.17 s before, 0.16 s after.)
+  split into steps, 2026-11-19: 0.17 s before, 0.16 s after.)
 - **Published results keep their exact behaviour**: scripts behind a shipped render or paper change only to import an
   identical helper.
 
 ## Review by three
 
-Three reviewers with different opinions review each pull request apart, their consensus stands in for a person's
-review, and only the taste calls reach the person. Agents judge; `scripts/review3.py` holds everything with one right
+Three reviewers with different opinions review each pull request apart, their consensus stands in for a review
+by hand, and only the taste calls are asked about. Agents judge; `scripts/review3.py` holds everything with one right
 answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit status and the merge gate.
 
-- **Run it**: `review3.py prep OWNER/REPO N --repo-dir CLONE` (prints RUN), then
-  `Workflow({name: 'review-3', args: {run: RUN, repo: 'OWNER/REPO', pr: N}})`, then `review3.py ready RUN`. The
-  workflow is `scripts/review-3.js`; link it into `~/.claude/workflows/` to call it by name. If prep says the head was
-  already reviewed, skip the workflow.
+- **When it runs, when it does not**: a run costs about 600k tokens even on a 2-file diff, so it is for code that
+  executes and can fail silently: scripts, hooks, workflows, CI, install and publish paths, privacy and security checks,
+  and logic changes over about 100 lines. Wording, docs, skill text, data, renames the tests cover and reverts merge on
+  green CI with `gh pr merge N --squash --admin`; the required `review-3` check stays for the rest.
+- **Run it**: `review3.py prep ACCOUNT/REPO N --repo-dir CLONE`, then do what it prints: the exact `Workflow` call,
+  which names the `review-3.js` beside review3.py by its path and hands it review3.py's own path as `script` (one
+  install path, `CLAUDE_CONFIG_DIR` included, no link to keep), then `review3.py ready RUN`. If the head was
+  already reviewed, prep prints only the ready command. A link in `$CLAUDE_CONFIG_DIR/workflows/` only adds
+  the name `review-3`.
 - **Three schools, separate contexts**: grug (no to abstraction, the 80/20, integration tests), Ousterhout (deep
   modules, leakage, design it twice) and maintainability (the table above, starting from the audit delta). They
   disagree on purpose, on function length most of all. Each finds alone, at most 8 findings, then votes blind on the
   other two schools' findings without knowing who raised them.
-- **Consensus is counted in code** (`review3_test.py` pins it): 2 of 3 agreeing is a finding to act on; 2 of 3
-  calling it important blocks; 1 of 3 is a taste call, listed and never blocking. Rows on the same file:line merge,
-  and so do consensus rows within 3 lines (one run cited one bug at `:82` and `:84`); a taste call stays its own row.
+- **Consensus is counted in code** (`review3_test.py` pins it, and runs the gate through a fake `gh`;
+  `review-3.test.mjs` runs the workflow on stub agents): 2 of 3 agreeing is a finding to act on; 2 of 3 calling it
+  important blocks; 1 of 3 is a taste call, listed and never blocking. Consensus rows from different reviewers in one
+  file within 3 lines of each other, the same line included, merge into one row that names the others under "Also
+  raised as" (one run cited one bug at `:82` and `:84`); one reviewer's own rows never merge, and a taste call stays
+  its own row.
   A finding outside the diff, such as a doc the PR left stale, goes in the review body, not inline.
 - **Built pages are judged at their script**: prep lists the pages `code_audit.py` traces to a builder in
   `generated.txt` and drops them from the diff the reviewers read. On a first run a 5k-line built page was most of
@@ -108,14 +189,16 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
   the other two), inline comments on consensus lines only, the audit delta folded. Reviewers never approve or block.
 - **The gate lives on GitHub**: prep sets the `review-3` commit status to pending on the head; post sets success at 0
   blocking or failure otherwise, linked to the review. Require `review-3` on the default branch (strict off, admins
-  not enforced) and the merge button waits for a review of the current head, while an owner can still override on
+  not enforced) and the merge button waits for a review of the current head, while an admin merge can still override on
   purpose. A private repo on a free plan cannot require a check, but the status still shows. The lesson behind it: a
   PR was merged from the web page while its second review ran, and that review found 5 blockers; a gate only
   protects a merge that waits for it.
 - **It starts itself**: `scripts/review3-hook.py` is a PostToolUse hook on Bash. After `gh pr create`, `gh pr ready`
-  or a push that gives an open, non-draft PR the gh user owns a new head, it adds one line telling the session to
-  review it, and prints nothing on every other command (about 45 ms). Keep a PR in draft while pushing fixes;
-  `gh pr ready` starts the review. The installer does not add it, because each review costs real tokens:
+  or a push, when the PR is open, not a draft, in a repo the gh user owns, and its head has no `review-3` status yet,
+  it adds one line telling the session to review it. It reads GitHub's records, never local git or the push output
+  (`git push -q` prints nothing): the head's status, and the PR branch's commit while the PR lags a moment behind a
+  push. On every other command it prints nothing (about 45 ms). Keep a PR in draft while pushing fixes; `gh pr ready`
+  starts the review. The installer does not add it, because each review costs real tokens:
 
   ```json
   "PostToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "timeout": 15,
@@ -123,7 +206,7 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
   ```
 - **Ready is a gate a program can fail**: open, based on the default branch, no conflicts, the review covers the
   current head, 0 blocking, CI not failing or running. Other open PRs on the same files and uncommitted edits in
-  worktrees print as warnings with a merge order. Then, on the person's word,
+  worktrees print as warnings with a merge order. Then, after a yes,
   `gh pr merge N --squash --match-head-commit SHA`.
 - **Why this shape**: hosted review bots never approve, post inline plus a summary, and verify before posting; the
   noisiest tools catch the most and get read the least, so findings are capped and 1 of 3 never blocks; correlated
@@ -168,9 +251,13 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
 
 ## Provenance
 
-2026-11-19: "carry over learnings from great visual design to great code organization ... easy to read, well
-organized, logical flow, minimal redundancy, one thing at a time"; the design-rules table and `code_audit.py`, and the
-Pages pictures rule. 2026-10-25, on an art project's code folder: "repo should be organized, avoid redundant code".
-2026-10-26: "skills: clean code, refactors, code organization"; renamed from code-organization the same day; cases
-from the lessons inbox. 2026-11-21: review by three, `review3.py` and the `review-3` workflow; 2026-11-22:
-the `review-3` commit status, the hook, near-twin merging and built pages left out.
+2026-11-19, ex. lessons from visual design carried into code organisation: easy to read, logical flow, minimal
+redundancy, one thing at a time; the design-rules table and `code_audit.py`, and the Pages pictures rule. 2026-10-25,
+on an art project's code folder: an organised repo with no redundant code. 2026-10-26: clean code, refactors and
+organisation; renamed from code-organization the same day; cases from the lessons inbox. 2026-11-21: review by three,
+`review3.py` and the `review-3` workflow; 2026-11-22: the `review-3` commit status, the hook, near-twin merging and
+built pages left out. 2026-12-01: PEP and Python practice; the Python section, from an audit of 97 `.py` files (22k
+lines): 120 not 79, the density and the hand-formatting kept, black and stock pycodestyle off, and the real smells
+named as what to catch. 2026-12-01, ex. preventing embarrassing code: the Plain code section and `slop_check.py`, debug
+leftovers a gate, the rest a review lens. 2026-12-01: where imports go; the imports rule in the Python section: top and
+grouped by default, a heavy dep deferred only off a hot path, the installed hooks kept stdlib-fast.

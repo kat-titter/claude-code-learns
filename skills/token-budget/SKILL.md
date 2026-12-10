@@ -66,6 +66,14 @@ packages back to Opus and added seven; the routed plan still came to 38% of the 
 The calendar is set by what tokens cannot buy: the human's judging hours (a DJ tool: 15 to 25 hours of listening),
 machines, accounts, signatures. List them beside the token total.
 
+## 5b. A ledger per project
+
+`scripts/project-ledger.py` sums each project's sessions: status (ongoing within 14 days, else paused), active hours
+(gaps between messages capped at 10 minutes, so a session left open overnight counts the work), human prompts (typed
+messages only), output and total tokens, and the list cost at `usage.py`'s prices. `--out FILE` writes the table for
+a scheduled task to read; `--test` pins the arithmetic. The cumulative numbers are the baseline an estimate is checked
+against (§5), and the evidence for pausing a project that has stopped paying back.
+
 ## 6. Run lean
 
 Ranked by measured saving, on the sessions in the Gotchas:
@@ -90,7 +98,6 @@ Ranked by measured saving, on the sessions in the Gotchas:
 
 ## Provenance
 
-2026-10-28, a DJ tool: "PRD estimate build tokens and time w/ opus 5.5 ultracode (all), any parts could use lower effort
-or model, how to break down? is there a skill for this? PRD > token efficient execution"; then "make a skill from this
-method", and mid-build "ideas to increase time and token efficiency?". Numbers measured from the account's own
-transcripts that day (`scripts/usage.py`); the estimate run is in the app's build plan.
+2026-10-28, a DJ tool, ex. estimating a build's tokens and time from its PRD, which parts could use a lower effort or
+model, and how to break it down; then the method made a skill, with time and token savings sought mid-build. Numbers
+measured from the account's own transcripts that day (`scripts/usage.py`); the estimate run is in the app's build plan.

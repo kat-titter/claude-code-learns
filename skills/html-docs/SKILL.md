@@ -129,7 +129,7 @@ design-practice (composition, colour), app-design (hover cards, controls, cache-
 
 ## Provenance
 
-Written 2026-10-26, then checked against the public examples above, from the request "how to best use and work with html slide decks and docs; design preference for
-light interactivity", and from the pages above: hover notes on methods ("love the hover explain methods/words",
-2026-10-25), hover or tap cards ("more legible text, less jumpy"), the private brief beside the editable doc
-(2026-10-25), and the audit run on 11 of the author's pages.
+Written 2026-10-26, then checked against the public examples above, from a request on working with HTML decks and docs
+with light interactivity, and from the pages above: hover notes on methods (2026-10-25), hover or tap cards for
+legible, steady text, the private brief beside the editable doc (2026-10-25), and the audit run on 11 of the library's
+pages.

@@ -6,8 +6,8 @@ when_to_use: Composing or sharpening any social post; reads the author's style s
 
 ## Gotchas
 
-- Punctuation the author leaves out (one author drops em dashes from every tweet): read their style skill first.
-- A thesis spread across the thread: distil it into the first line ("the thesis should be very distilled").
+- Punctuation the author leaves out (ex. no em dashes): read their style skill first.
+- A thesis spread across the thread: distil it into the first line.
 
 ## What drives reach (sourced, not vibes)
 
@@ -31,7 +31,24 @@ when_to_use: Composing or sharpening any social post; reads the author's style s
 These are openings tuned for a feed; the storytelling skill covers openings and closings in general.
 
 curiosity gap, contrarian claim, named enemy, specific number, pattern interrupt,
-status threat, inside knowledge.
+status threat, inside knowledge. The enemy and the threat are ideas or old habits, aimed at your own launch; a person
+or a team is always a peer.
+
+## Replying to someone else's work: everyone looks good
+
+A reply or quote tweet makes friends with the builders: it leaves the original author looking smart and glad they
+posted (2026-12-09, ex. a quote tweet of a lab's agent-swarm launch).
+- **Credit first, and specifically**: name the result you admire, with its number ("33% fewer tokens").
+- **A critique becomes the next experiment**: "next fun test: switch each piece off one at a time", phrased as
+  curiosity, with a bet that flatters them ("my bet is they compound").
+- **A question in place of a verdict**: "curious what the dropped posts looked like" invites a reply; a verdict
+  invites a defence.
+- **Let them win the experiment**: frame it so either outcome is good news for them ("if jev beats it, that's the
+  headline").
+- **Show depth through your own field**, as an offer: "in wet-lab screening we'd run this as a factorial; happy to help".
+- **Jokes land on ideas and on yourself**, and irony that honours their thesis ("a model for machines gave the
+  machines a For You page") reads as admiration.
+- Read it as its author: would they repost it? Keep only drafts where the answer is yes.
 
 ## Voice
 
@@ -47,6 +64,7 @@ Write **2–3 hook variants**, keep the one that works alone. Then check:
 - does it bait a reply?
 - one CTA, link last (or in reply)?
 - does it sound like the author (their voice profile), or like a launch email?
+- a reply: would the person replied to repost it?
 
 ## Worked example
 
@@ -56,5 +74,5 @@ question ("what does your agent keep re-forgetting?") invites replies.
 
 ## Provenance
 
-Built 2026-10 for one author's launches and build-in-public posts; reach patterns from X ranking write-ups read in 2026; when X changes its ranking, superseded patterns move to an "Old patterns" section. The voice
-notes moved to the person's style skill on 2026-10-20 so this skill works for any author.
+Built 2026-10 for launches and build-in-public posts; reach patterns from X ranking write-ups read in 2026; when X changes its ranking, superseded patterns move to an "Old patterns" section. The voice
+notes moved to the style skill on 2026-10-20 so this skill works for any author.

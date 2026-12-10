@@ -6,13 +6,27 @@
       { "hooks": [ { "type": "command", "timeout": 10,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/skill-router.py\"" } ] },
       { "hooks": [ { "type": "command", "timeout": 10,
-        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/prompt-nudge.py\"" } ] }
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/prompt-nudge.py\"" } ] },
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
+    ],
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
+    ],
+    "PostModelSwitch": [
+      { "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] }
     ],
     "Stop": [
       { "hooks": [ { "type": "command", "timeout": 10, "async": true,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/scan-corrections.py\"" } ] }
     ],
     "PreToolUse": [
+      { "matcher": "Agent|Task", "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] },
+      { "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash", "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/touch-router.py\"" } ] },
       { "matcher": "Skill", "hooks": [ { "type": "command", "timeout": 10, "async": true,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/skill-usage-log.py\"" } ] }
     ],

@@ -14,7 +14,8 @@ One loop, in the order the work runs: notice feedback (§1), find the general le
 
 - **Skills undertrigger.** In one real library, a skill whose description strongly matched the prompt loaded on its own
   about 1 time in 5; when the prompt named the skill, about 1 in 2. Rewriting descriptions alone made no measurable
-  difference. So `skill-router.py` names the likely skill, and `trigger-misses.py` finds the misses (§5). A vague prompt
+  difference. So `skill-router.py` names the likely skill from the prompt's words, `touch-router.py` names it from what the work
+  edits or runs (an exact signal, where words are fuzzy), and `trigger-misses.py` finds the misses (§5). A vague prompt
   matches no description, so until the session loads a skill the router asks Claude to pick from the list itself:
   over 30 days, 260 of 315 big turns with no skill loaded yet loaded none (2026-11-05).
 - **One eval run per prompt can't separate two descriptions**: differences seen at one run vanished at three. Use
@@ -39,6 +40,7 @@ can block a prompt:
 |---|---|---|
 | `feedback-nudge.py` | on each prompt | one line of context when the prompt reads like feedback (about 1 prompt in 7) |
 | `skill-router.py` | on each prompt | names the likely skill when the prompt shares 3+ rare words with its description (about 1 in 16); with no match and no skill loaded yet, asks for a pick from the skill list (about 1 in 3) |
+| `touch-router.py` | before an edit or a command | names a skill by what the work touches (an `.svg` written, a `git push`), once a session; reads never fire |
 | `scan-corrections.py` | after each reply | logs each feedback-like prompt once to `lessons-inbox.md`, including messages typed while Claude worked |
 | `skill-usage-log.py` | on each skill load | one line to `skill-usage.log`; `--report [DAYS]` lists skills nobody used |
 
@@ -46,24 +48,39 @@ can block a prompt:
 use it: a general guideline, a taste, a project fact. Feedback about this task only stays in the inbox, and the
 weekly watch promotes it if it comes back.
 
-## 2. Generalize: the family, then the case
+## 2. Generalize: the principle, then the case
 
-Ask what family of problems this belongs to and write for the siblings. One deck's mislabelled control becomes "name
-each control by what was in the well"; one page's separator dots become a taste note for that person.
+A lesson is a principle with an example, never an example alone. Climb until the line would have prevented the
+siblings too: "3/8 of what?" is a case of *nothing leaves the reader asking "of what?"*, which also covers a table
+with no headers, an acronym never spelled out and a mask that does not say what it masks. Then file it:
+- **A principle already covers it** (most lessons): add the case to that line as one more example, a few words and a
+  date, or move it to the skill's references when the line already carries two.
+- **It opens a new question**: write the principle as a line of its own, the case as its example.
+- **It is about this one piece only**: it stays in the inbox.
+
+Each large skill opens with its principles, five to nine, one line each, so the first screen carries the why and the
+cases sit beneath them. (2026-11-21, measured: in seven days 2,119 lines were added and 20 were marked as a repeat;
+the design skills ran 68 to 78% dated cases at about 90 words a bullet, so one principle showed up as many literal
+rules.)
+Once rules keep short dated cases, dated share stays near 70% by design, so words a bullet and quoted share are the
+literalness signal: four skills restructured this way here went from 41-99 to 28-47 words a bullet and from
+9-17% to 2-5% quoted (2026-12-01, `audit-skills.py`). Principle numbers are addresses: rules tag them, cases.md files
+under them, and other skills cite them ("design-practice P2"). So a new principle takes the next number and none
+moves.
 
 **Climb as high as the reason holds, and no higher.** A lesson sits on one rung of a ladder: this case, this project,
 this person, everyone. Test each rung with a sibling. Would the reason hold in another project? Then it's at least
 personal. Would it hold for another person? Then it's general. Too low, and the next project learns it again. Too
-high, and one person's taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
+high, and one taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
 has drifted, so move the specific down a rung and keep the reason up top. (2026-11-20: 27 general skill files still
-named their author; the attributions kept their dates and quotes, the names went.)
+named their author; the names went. 2026-12-09: the chat quotes went too, each replaced by an ex. of the case.)
 
 ## 3. Route: general, personal, project
 
 | lesson | goes to |
 |---|---|
 | how anyone does this kind of work well | the matching general skill (or a new one, for a new question) |
-| this person's taste, voice, way of working | their style skill, `<name>-style` (for example `jo-style`) |
+| taste, voice, way of working | the style skill, `<name>-style` (for example `jo-style`) |
 | a fact about one project | that project's memory (Claude Code's auto memory, one fact per note) |
 | something true in every session | `CLAUDE.md`, kept to a few lines |
 
@@ -79,7 +96,8 @@ named their author; the attributions kept their dates and quotes, the names went
   actually say when they need it (they are the cues it is found by).
 - **Connect the sections**: an opening that names them in the order the work runs, and cross-references by section
   number instead of repeats.
-- **Provenance**: the date and the words it came from.
+- **Provenance**: the date and an ex. of the case, in your own words. The person's words stay in the private inbox;
+  skills can be public, so a skill names no author and quotes no chat.
 
 ## 5. Validate
 
@@ -104,7 +122,7 @@ Then update the index (`coding-skills.md`) and say the update in one line of the
 ## 6. Organize the library
 
 Every guideline should have one obvious home, so the next lesson knows where to go.
-- **Find the owner before writing.** Scan descriptions and headings (`grep -n '^## ' <config>/skills/*/SKILL.md`), then
+- **Find the home before writing.** Scan descriptions and headings (`grep -n '^## ' <config>/skills/*/SKILL.md`), then
   extend the line that already answers the question. A new section is for a new sub-question; a new skill for a new
   question someone would ask. Grep the lesson's key words too: a parallel session may have captured it minutes ago.
 - **See the library whole.** `python3 ${CLAUDE_SKILL_DIR}/scripts/skills-browser.py --open` draws every file as one
@@ -119,7 +137,7 @@ Every guideline should have one obvious home, so the next lesson knows where to 
 |---|---|
 | two descriptions overlap | merge, or sharpen both until a prompt picks one |
 | one skill answers several questions, or passes ~200 lines | split by task |
-| the same guideline in two skills | keep it in its owner, link from the other |
+| the same guideline in two skills | keep it in its home, link from the other |
 | personal taste in a general skill | move it to `<name>-style` |
 | a project fact in a skill | move it to that project's memory |
 | a name that no longer says what it does | rename, fix links |
@@ -138,14 +156,22 @@ catches the mechanical items; the rest is a read.
   `${CLAUDE_SKILL_DIR}`, exit 0 on `--help` and explain a missing input in one line.
 - **Hard rules go in hooks**: a skill is guidance Claude may weigh; a step that must happen every time is a hook.
 - **Current behaviour in the body**; what a date or version superseded moves to an "Old patterns" section.
+- **Structure only for a gap the model still has** ("Unhobbling agent harnesses", claude.dev, 2026-12-08, found
+  through https://x.com/ben_mathes/status/2130746042379624838): give the
+  goal, the reason and what done looks like; set effort with the effort setting, not capitals; check finished work
+  against its criteria, not every step; offer a subagent, never require one; show real time and token limits. The
+  audit flags the mechanical cases (boosters, scripted reasoning, "double-check your work", forced delegation). A
+  rule kept says when it applies and why. When the model changes, the weekly watch asks which rules it still needs.
 
 ## 7. Watch the field, weekly
 
 A scheduled task runs `scripts/skills-watch.py` with the prompt in `weekly-watch.md` (plain cron can run the script
-alone). The script remembers what it saw, so each report shows only what changed: whether each skill's last update
+alone). Its report opens with the projects: what the week did to each, merged pull requests linked, the ledger's
+numbers, the next step. Then the harness. The script remembers what it saw, so each harness report shows only what
+changed: whether each skill's last update
 took effect, new or updated skills upstream (default `anthropics/skills`) and in local plugin marketplaces, feedback no
 skill covers, trigger misses, the audit's flags, and the footprint. The task drafts at most five proposals. Installing,
-editing and committing wait for the person's yes.
+editing and committing wait for a yes.
 
 **Practice from X, as a measurement rather than a feed.** Save your own posts as JSON, and `scripts/feed-trends.py`
 gates them to the topic, ranks by save rate (bookmarks over views), keeps one post per author and caps the list at

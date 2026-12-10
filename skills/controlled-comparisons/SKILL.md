@@ -31,11 +31,11 @@ that fit the comparison in front of you.
 
 ## Controls, named and shown
 
-- Call each control by what was in the well: a DMSO (vehicle) well and an untreated well are different controls. On a slide, the
-  vehicle control is a check in the held-equal row, "✓ same liquid, no drug" beside "same cells" and "same protocol",
-  rather than a bare "✓ no drug" (a check asserts a presence); the names and glosses (U2OS, DMSO: the liquid drugs are dissolved
-  in) go in the caption, since a gloss column on stage was too much text (a pitch deck 03, 2026-11-08: "no drug is a
-  check? how to simply explain liquid 'vehicle control'", then "too much text").
+- Call each control by what was in the well: a DMSO (vehicle) well and an untreated well are different controls. On a
+  slide, the vehicle control is a check in the held-equal row, "✓ same liquid, no drug" beside "same cells" and "same
+  protocol", rather than a bare "✓ no drug" (a check asserts a presence); the names and glosses (U2OS, DMSO: the liquid
+  drugs are dissolved in) go in the caption, since a gloss column on stage was too much text (a pitch deck 03,
+  2026-11-08, ex. a bare check for no drug, then a gloss column that crowded the slide).
 - Add a negative control to every classifier: the same pipeline with labels shuffled inside each training fold. It
   should land at chance; show it as a row.
 - Put the reference wells on screen next to the treated ones (same plate, same field size, same display window).
@@ -48,7 +48,7 @@ that fit the comparison in front of you.
   mechanism and the largest effect in the data, named with its mechanism in a few words ("AMG900, Aurora kinase
   inhibitor: cells copy their DNA but cannot divide, so nuclei double"). The most familiar name can be too weak to see
   (dexamethasone, effect 9 against AMG900's 58). Pick its runs from batches whose known answer came out, unless the
-  failure is the point. (a pitch deck, 2026-10-26: "pick well-understood, commonly used control".)
+  failure is the point. (a pitch deck, 2026-10-26.)
 
 ## Leakage and spread
 
@@ -60,8 +60,24 @@ that fit the comparison in front of you.
 - **Choose features and scaling inside the training fold**, and hold out whole batches when batches carry the signal.
 - **Dedupe before any split**, exact and near copies alike (one model under two IDs, a resubmitted record), so no copy
   sits on both sides; report class imbalance with its source (what made one class common) and write the assumptions
-  beside the data description (essay, 2026-11-19: "de-dupe data important in machine learning ... describe data
-  processing"; "check data: source of imbalance, assumptions").
+  beside the data description (essay, 2026-11-19, ex. a dataset described without its dedupe step or the source of its
+  imbalance).
+
+## Power and isolation before the claim
+
+- **Size the run before the claim.** A difference is only news if the run could have seen it: runs per arm for 80%
+  power at α = 0.05 are about 15.7 × σ² / δ², with σ the run-to-run spread and δ the gap claimed. A pilot of about
+  five runs per arm measures σ. Ex. a 1.5-point gap from three runs per arm needs a spread under 0.5 points to mean
+  anything; at a spread of 2 it needs about 28.
+- **One change per arm, or a factorial.** When a method bundles several parts (a scorer, batching, flags, a catch-up
+  step), a single bundled arm cannot say which part did the work, or whether two only help together. Switch each part
+  on and off: a 2^(k−1) fractional factorial gives every main effect from half the arms; test a suspected interaction
+  in a follow-up. Block what is not under test (every model in every arm).
+- **A manipulation check is not an outcome.** Proof that the treatment happened (the nudge was seen, the filter
+  filtered) says nothing about the result; report task success, cost and time, and for a filter, recall on a labelled
+  sample of what it dropped.
+- **Include the cheap baseline.** Beat the simplest standard method, not only the worst one (ex. a ranked feed scored
+  only against broadcast, never against plain pull).
 
 ## Luck baselines that fit the question
 
@@ -78,11 +94,11 @@ that fit the comparison in front of you.
   were 1000-pixel fields drawn as if 1080).
 - **Every micrograph names its stain and what it marks**, a small chip beside the scale bar ("Hoechst, DNA"; for a
   composite, one swatch per channel in its display colour). Read the channel from the code or file that pulled the
-  image, not from how it looks. A reader of a deck of grey nuclei asked for the legend on every cell image (a pitch deck,
-  25 Oct 2026: "when showing cell image, always include channel legend like Hoechst (DNA)").
+  image, not from how it looks. A reader of a deck of grey nuclei asked for the legend on every cell image (a pitch
+  deck, 25 Oct 2026).
 - **Show cells, not only nuclei**: a two-channel composite, nucleus plus cell body (DNA and actin/membrane in Cell
-  Painting), in the page's own two colours, so the image reads with the figures around it (a pitch deck: nuclei pink,
-  cell body green, rhyming with pink for a point and green for the field; 2026-10-26: "dont show only nuclei").
+  Painting), in the page's own two colours, so the image reads with the figures around it (a pitch deck, 2026-10-26:
+  nuclei pink, cell body green, rhyming with pink for a point and green for the field).
 - **Cell crops follow image practice**: one whole cell per crop, centred, the rest masked to black (nuclei seed the
   cells); a scale bar on every crop and the channel key below the image block, never on the pixels; one brightness scale across
   every group and condition, set from each group's own control cells and applied to its treated cells too; the dose
@@ -103,10 +119,10 @@ that fit the comparison in front of you.
   record before a filter uses it (JUMP: the InChIKey in compound.csv.gz gives AMG900 = JCP2022_037716; a remembered
   id, JCP2022_085227, was aloxistatin, and only an assert against the project's own mapping caught it, 2026-11-08).
 - **Connect the chemistry to the biology in one short chain** on the figure (reactive group, what it binds, what the
-  cell does), with debated mechanisms stated in the fine print and the Q&A. Include the intermediate step that says
-  why the binding kills ("binds GPX4 → lipid peroxides pile up → cell dies, ferroptosis"), one small icon per step,
-  each arrow resting on a source whose abstract says it; a step no abstract states ("membrane breaks") stays off the
-  figure. (a pitch deck 05a, 25 Oct 2026: "how does it kill cells? intermediate step".)
+  cell does), with debated mechanisms stated in the fine print and the Q&A. Include the intermediate step that says why
+  the binding kills ("binds GPX4 → lipid peroxides pile up → cell dies, ferroptosis"), one small icon per step, each
+  arrow resting on a source whose abstract says it; a step no abstract states ("membrane breaks") stays off the figure.
+  (a pitch deck 05a, 25 Oct 2026, ex. a figure that skipped how the drug kills.)
 
 ## Numbers people can trace
 
@@ -138,24 +154,21 @@ that fit the comparison in front of you.
 - **Say the unit of replication on the figure**: that G09 is a well, how many wells and how many cells each group
   has, in the axis labels or the caption, so a reader knows what n counts (a figure with "G09, n = 437" left a
   biologist asking "G09 is well? using all wells?", 2026-11-08).
-- **Show the effect both ways, as two y axes on the same plot**: raw units on the left (182 → 301 µm²) and the
-  ratio to the control on the right with the control at 1 (DMSO = 1, AMG900 = 1.6), a faint line at 1.0, the two
-  scales agreeing exactly, so no separate ratio table is needed (2026-11-08: "what is the delta in raw units, as
-  ratio DMSO (DMSO is 1)", then "two y axis: one is raw unit, one is ratio DMSO = 1").
-- **Counts come with their masks.** A panel of the segmentation outlines on the same crops the figure shows, and
-  the number of objects each filter dropped per group (size floor, border), so the n can be trusted and the method
-  is on the page (2026-11-08: "show segmentations where counts come from so they can be trusted, be transparent
-  with methods").
+- **Show the effect both ways, as two y axes on the same plot**: raw units on the left (182 → 301 µm²) and the ratio to
+  the control on the right with the control at 1 (DMSO = 1, AMG900 = 1.6), a faint line at 1.0, the two scales agreeing
+  exactly, so no separate ratio table is needed (2026-11-08).
+- **Counts come with their masks.** A panel of the segmentation outlines on the same crops the figure shows, and the
+  number of objects each filter dropped per group (size floor, border), so the n can be trusted and the method is on
+  the page (2026-11-08).
 - Compute every number on a slide from a results file, with an assert for each claim the text makes.
 - Record the dose, the groups, the splits and the excluded items in the results, so the figure and the file agree.
 - Give each analysis one skeptic who recomputes the main numbers independently and tries to break the design
   (alignment, leakage, chance, dropped rows, keys other code reads).
-- **Anchor a new measurement to the dataset's own published numbers before trusting its scale.** A nuclear area
-  from a fresh segmentation is checked against the pixel size in the instrument metadata and against the
-  dataset's released per-well features for the same wells (JUMP's `Nuclei_AreaShape_Area`: 240 / 246 / 324 µm²
-  for the two DMSO wells and the AMG900 well; a fresh Otsu mask gave 182 / 183 / 263, 25% smaller, same order and
-  a 1.3 to 1.5× effect either way). Report the anchor beside the new number (2026-11-08: "sanity check is the
-  scale correct? nuclei size is reasonable within published").
+- **Anchor a new measurement to the dataset's own published numbers before trusting its scale.** A nuclear area from a
+  fresh segmentation is checked against the pixel size in the instrument metadata and against the dataset's released
+  per-well features for the same wells (JUMP's `Nuclei_AreaShape_Area`: 240 / 246 / 324 µm² for the two DMSO wells and
+  the AMG900 well; a fresh Otsu mask gave 182 / 183 / 263, 25% smaller, same order and a 1.3 to 1.5× effect either
+  way). Report the anchor beside the new number (2026-11-08).
 
 ## Scripts
 
@@ -169,7 +182,7 @@ pitch-deck-story and html-slide-deck (where the comparison is shown), design-pra
 
 ## Provenance
 
-a pitch deck, 2026-10-17 to 2026-10-20: "use perturbations same dose. remember science, controls are important.
-show dose. show chemical structure of RSL3"; "use same set of labs, same # of labs so random baseline is the same";
-"cell scale bars ... should have um units". Skeptics found the DMSO/untreated naming, the frame-size columns, the
-lopsided luck baseline and the single-split headline; each fix is in results/e16 and results/e17.
+A pitch deck, 2026-10-17 to 2026-10-20, ex. same doses across perturbations, the dose and chemical structure shown, the
+same set and number of labs so the random baseline matches, and scale bars in µm. Skeptics found the DMSO/untreated
+naming, the frame-size columns, the lopsided luck baseline and the single-split headline; each fix is in results/e16
+and results/e17.

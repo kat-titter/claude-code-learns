@@ -22,19 +22,17 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   Nicky Case's advice runs the same way: show what made you care, show, then tell.
 - **Build the prediction from the page's own parts.** When a page predicts something that does not exist yet, assemble
   it live from pieces the reader has already pushed (the lac switch fed the running total of a pulse), with one control
-  that makes the predicted behaviour visible (pulse length; a toggle that keeps the dose and doubles the strength), and a
-  Python twin asserting the claim before the figure is drawn. Case: an essay's hypothetical element Sw∫
-  (2026-10-25: "show example of hypothetical missing element").
+  that makes the predicted behaviour visible (pulse length; a toggle that keeps the dose and doubles the strength), and
+  a Python twin asserting the claim before the figure is drawn. Case: an essay's hypothetical element Sw∫ (2026-10-25).
 - **Expose the model.** Bret Victor's reactive documents let readers skim, read, or change the author's assumptions
   and see the consequence. Put the real parameters on the slider (the hill's steepness, the ruler's length). This also
   keeps the author honest.
 - **Let the reader point at the thing itself.** A table of elements works best when you point at a
   tile to read it. An earlier version built each circuit from segmented buttons, which felt clunky, and was replaced.
-- **Pick and select on the figure itself.** An axis's own label is its measure picker (press "danceability" to swap it),
-  not a separate x-versus-y menu. To select many points, use flow cytometry's gates: a point, a lasso, a rectangle, a
-  threshold line, a diagonal, with points inside in the accent and the rest quiet (a DJ tool playlist map, 2026-10-27:
-  "learn from single cell flow, 'gates' ... lasso, point, linear, diagonal gate select"; "instead of x vs y drop down,
-  should be able to interact with legend label").
+- **Pick and select on the figure itself.** An axis's own label is its measure picker (press "danceability" to swap
+  it), not a separate x-versus-y menu. To select many points, use flow cytometry's gates: a point, a lasso, a
+  rectangle, a threshold line, a diagonal, with points inside in the accent and the rest quiet (a DJ tool playlist map,
+  2026-10-27, ex. gates borrowed from single-cell flow, and the legend label itself as the axis picker).
 - **Use one representation per question, and several only when they answer different questions.** A 3D spiral shows the
   shape of the whole; a flat grid shows which cells are full. Give both the same card, so reading one teaches the other.
 - **Follow the information-seeking mantra (Shneiderman, cited by Distill): overview first, zoom and filter, then
@@ -63,13 +61,14 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   under prefers-reduced-motion.
 - **Make targets generous** (app-design: 44 px). For thin marks, add an invisible wide stroke (stroke="transparent",
   stroke-width 44) on arrows and a transparent circle around small dots; make sliders 44 px tall.
-- **The control shows itself, with no instruction line.** A sentence telling the reader how to use a figure ("point at a
-  part of the cell to light the peptides", "drag the lactose up slowly") is cut: the cursor changes over a hit target,
-  the focused item outlines, and a gesture nobody would guess gets a quiet pulse in the highlight colour that stops after
-  first use (app-design). Where a control truly needs a word, the word is the control's own label. Row labels sit beside
-  what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on phones the pinned card is a
-  fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; a peptide explainer, 2026-11-06: "we
-  discussed removed extraneous text like this, is this in a skill?" - this file and the person's style skill still asked for one.)
+- **The control shows itself, with no instruction line.** A sentence telling the reader how to use a figure ("point at
+  a part of the cell to light the peptides", "drag the lactose up slowly") is cut: the cursor changes over a hit
+  target, the focused item outlines, and a gesture nobody would guess gets a quiet pulse in the highlight colour that
+  stops after first use (app-design). Where a control truly needs a word, the word is the control's own label. Row
+  labels sit beside what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on phones
+  the pinned card is a fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; a peptide
+  explainer, 2026-11-06, ex. an instruction line that should already have gone; this file and the style skill still
+  asked for one.)
 - **Make state visible.** Pressed controls carry `aria-pressed`, the focused item has a visible outline, and the
   current selection stays highlighted in the figure while its card is open.
 
@@ -81,8 +80,8 @@ watch it answer. These are guidelines, each with an example. Break one when the 
 - **A slider over a relationship nobody has measured says so, in the caption, in bold.** Driving a mechanism figure
   from a control implies a dose-response the reader will read off it. Where none is published, label the input in
   relative units and state that the mapping is schematic and shows direction, not fitted data (a peptide explainer,
-  2026-11-05: "slide amount of bioactive up/down, see how chem flux in cell changes" - no dose-response curve exists
-  for that compound). Draw only curves you can cite.
+  2026-11-05, ex. a slider for the amount of a compound driving the cell's chemistry, where no dose-response curve
+  exists for that compound). Draw only curves you can cite.
 - **A shared hover script embedded beside a page's own needs a scope.** Bound page-wide, it re-binds the host's
   figures and adds tab stops the host never named; give it a block to work in (`<script data-scope="#chapter">`)
   and diff the audit against the host page alone, which should match exactly (a peptide explainer 09b, 2026-11-05: 8
@@ -131,9 +130,8 @@ Validated on two pages:
 
 ## Provenance
 
-Built 2026-10-20 while retitling and rewriting an essay The author said
-"interactivity is a little clunky", asked for hover cards that show examples, behaviour and attributes ("illustrate,
-show don't tell"), for drawings that follow molecular-biology conventions, and for a periodic-table shorthand.
+Built 2026-10-20 while retitling and rewriting an essay, ex. clunky interactivity replaced by hover cards that show
+examples, behaviour and attributes, drawings that follow molecular-biology conventions, and a periodic-table shorthand.
 
 Sources:
 

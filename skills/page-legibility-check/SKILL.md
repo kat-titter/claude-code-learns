@@ -12,7 +12,7 @@ Run it:
 ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screenshot-dir]
 ```
 
-- `query` is appended to the URL (e.g. `solo=5` for one slide); `theme=light|dark` is added for you and sets `<html data-theme>`.
+- `query` is appended to the URL (ex. `solo=5` for one slide); `theme=light|dark` is added for you and sets `<html data-theme>`.
 - `delay-ms` (default 1500) is how long after load to measure; raise it for pages that fetch or animate in.
 - `screenshot-dir` also writes `desk-<theme>.png` and `phone-<theme>.png` to look at.
 - `WIDTHS="1280 1000 400"` picks the widths instead of the default pair; one under 500 is measured inside the iframe.
@@ -36,9 +36,9 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   the same run: 7 phantom entries, "outside svg" and a label on a dot, all from folded figures). A fold is
   content and its figures must be legible too, so open them rather than skip them.
 - Measure at the width the reader uses, not only 1280 and 400: the Claude app's artifact pane is narrower than a full
-  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (a peptide explainer
-  cell map, 2026-11-06: "what happened to arranging text alongside position in cell? this is the third time im asking").
-  Prefer layouts that scale with the drawing (callouts inside the SVG) to ones gated on a breakpoint.
+  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (a peptide
+  explainer cell map, 2026-11-06, ex. text beside each position in the cell, asked for a third time). Prefer layouts
+  that scale with the drawing (callouts inside the SVG) to ones gated on a breakpoint.
 
 - **A cropped icon still reports the part it hides.** An icon cut down with a nested `<svg viewBox>` or a clipPath
   keeps its hidden paths in `getBoundingClientRect` and `isPointInFill`, so labels below it read as collisions and its
@@ -122,7 +122,7 @@ resisted three definitions: the smallest enclosing `<rect>` read every bead as a
 requiring the rect to hold another mark still left a highlight band behind a run of beads holding the beads. The
 reasoning sits where the rule would go. A container probably has to be declared, not inferred.
 
-Pages that `fetch()` JSON files next to them work as-is (the run allows file access from files). Pages that load claude.ai artifact `db` data render empty locally: make a test copy that defines a mock (e.g. `window.claude={use:async n=>n==='db'?mockDb:null}`) before the page script, fed with the real rows exported via `ArtifactData list` with `out_dir`. Either way, also check a stress copy with many extra rows piled on one place and one month.
+Pages that `fetch()` JSON files next to them work as-is (the run allows file access from files). Pages that load claude.ai artifact `db` data render empty locally: make a test copy that defines a mock (ex. `window.claude={use:async n=>n==='db'?mockDb:null}`) before the page script, fed with the real rows exported via `ArtifactData list` with `out_dir`. Either way, also check a stress copy with many extra rows piled on one place and one month.
 
 The checker jumps finite CSS/Web animations to their end before measuring: mid-animation (bars growing in) labels sit on the wrong background, and headless Chrome sometimes never starts an animation clock, so waiting can hang. If a result flips between runs, suspect timing first.
 
@@ -140,7 +140,7 @@ For a PDF made with Chrome `--print-to-pdf`, look at chosen pages without instal
 
 Read each text node's computed font family; a fallback such as Times means a missing font or a broken wrapper. Case
 (2026-10-26): a stray closing tag shut the font wrapper after page two of a print doc, so six pages fell back to Times
-("why last page using serif font all of a sudden?"). Check div balance per section after any cut.
+(ex. a sudden serif on the last pages). Check div balance per section after any cut.
 
 ## What it catches beyond screenshots
 

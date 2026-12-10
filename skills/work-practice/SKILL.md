@@ -7,231 +7,247 @@ when_to_use: When feedback arrives mid-task; before calling a task done or start
 # Work practice
 
 Work goes fastest when the person who judges it sees something real early and often, and each thing they see is
-finished. Small is the step; the scope stays whole.
+finished. Small is the step; the scope stays whole. Eight principles come first; every rule below is a case of one,
+tagged P1 to P8, with a few words of where it came from. Long cases:
+[references/cases.md](references/cases.md). The sections run in the order the work does: read the gist (§1), do what
+matters first (§2), take small complete steps (§3), keep the loops tight (§4), flag the indirect (§5), do each piece
+once (§6), and hand off to a new session when it serves (§7).
+
+## Principles
+
+1. **Serve the intent; size the move to the phase.** Read what the person actually wants, then match the change: broad early, precise late.
+2. **Decide on your own judgement; ask only what is theirs.** Money, installs, publishing, the irreversible, taste on their work.
+3. **What matters first.** Name the outcome the person will judge, build on what exists, spend tokens on the work.
+4. **Small, complete steps the person can steer.** A thin slice first; each step finished, integrated, banked and shown.
+5. **Few checks, each able to fail.** The prompt first, then the fastest check where an error would cost and stay hidden.
+6. **Report what is true, the null first, in the chat.** Every change, choice and skip, with its why and its cost.
+7. **The direct path, the indirect one named.** One line names the shorter route; take it when it reaches the same place.
+8. **Work lands once.** Resume where it stopped, redo only what changed, one session per file, one rebuild after the edits.
+
+Where they come from, linked rather than copied: P2's key-choice form is design space analysis (hci-principles §1–3),
+P4's close-to-shore refactor is grug-brain's, P6's controls are controlled-comparisons'; when two rules collide,
+judgement-calls picks. P8 is owned here (§6); design-practice and the medium skills link to it.
 
 ## Gotchas
 
-- Long deliberation and narration where the person wants the edit ("too much telling not enough showing"): show the diff, link or render.
-- A choice or a skipped item left unsaid ("dont hide anything from me"): list every change, choice and skip with file and line.
-- A timid change when the request points further ("err on side of big vectors"): make the bigger move and say what it covers (§1).
-- A step reported done before its check ran: run the fastest check that can fail, then report (§4).
-- A finding left as a recommendation when building it was within reach and reversible: build it on a branch and show it (§1).
-- A null or failed result softened, buried or rounded up: lead with it, with its n and interval (§4).
-
-- **A redesign keeps what was refined with the person.** Before restructuring a page or tool, list the elements that went
-  through rounds of their feedback (search the project memory and changelog for their words) and carry each one into the new design,
-  restyled or moved if needed; removing one is their call, asked first. (2026-11-06: "always try to work it back in".)
+- **Telling where the person wants the edit** (P3): long deliberation and narration; show the diff, link or render.
+- **A choice or skip left unsaid** (P6): list every change, choice and skip with file and line.
+- **A change sized for the wrong phase** (P1): a timid edit while the person is exploring, or a sweeping one while they
+  polish. Read the phase first, then make the move that fits it and say what it covers.
+- **Done reported before the check ran** (P5): run the fastest check that can fail, then report.
+- **A conclusion that was never run on a case** (P5): a tidy rule or a rounded number that sounds derived; run one
+  instance through it and argue the opposite, then send.
+- **A finding left as a recommendation** when building it was within reach and reversible (P1): build it on a branch
+  and show it.
+- **A null or failed result softened, buried or rounded up** (P6): lead with it, with its n and interval.
 
 ## 1. Read the gist
 
-- **Serve the intent, not only the words.** A short, dictated or shorthand request names a direction; reconstruct the
-  outcome it points at and the vision behind it, and do the work that outcome needs. When two readings would change
-  the work, take the likelier and say which in a few words; prompt-practice turns the reading into a brief. (2026-10-25:
-  "check" turned out to mean "work on this next", not "audit it".)
-- **A big or abstract ask becomes a short ordered list of small changes.** Name the intent in one line, split it
-  into changes that each stand alone and move toward it, and do them in order, biggest value first. (2026-10-26:
-  "big requests, abstract nudges: interpret intention, break down big change into smaller changes")
-- **Act on your own judgement.** The person sets the direction; the method, the defaults, the structure and the
-  follow-on changes the vision implies are yours to choose, without asking. Ask only for what is theirs: money, a
-  download or install (with its size), publishing or sending, an irreversible step, a call of taste on their own work.
-  List the judgement calls so each is easy to revert; when guidance or sources conflict, judgement-calls picks the
-  winner. (2026-10-27: "autonomy".)
-- **A key choice is asked once, with the options researched and shown in the chat.** A key choice is one that is
-  theirs, or that sets the direction of everything after it and can't cheaply be undone. Before asking, do the
-  research. Then put 2 to 4 real options in the chat as a table or swatches: each with what it gets, what it costs
-  and the evidence for it (measured, sourced, or tagged "from memory"), with your pick first and its why (the
-  question, options and criteria form in hci-principles §1–3). Everything smaller is decided with taste, listed as a
-  judgement call, and not asked. (2026-11-21: "i choose the vector of development, you execute with taste and
-  discretion. ping me when key choice needs to be made, show me well-researched options in chat"; the model was a
-  palette's three boards with Viz Palette conflicts, ending "I'd go with A".)
-- **Err on the side of making more.** When the work turns up a next step that is on the vector, within reach and
-  reversible, do it in the same pass rather than recommending it: on a branch when it touches shared code, carried
-  through every place it touches (code, docs, changelog, the tool that reads its output), and listed with what it
-  covers. Leave as a proposal only what needs the person's yes or would take over the session. (2026-10-27: "err on
-  side of making more, comprehensive changes", after a study that ended in a recommendation to log the options a
-  person passed over; building that logger on the study's branch was the comprehensive move.)
-- **A note names a family.** Feedback about one instance applies to every place it holds: the sibling slides, the
-  other cards, the matching lines in the guidance. Fix them all in the same pass (capture-lesson does the same for
-  the guidance itself). (2026-10-26: "each fact once" was restated in five places in one skill; the note applied to
-  all five.)
-- **"Every", "each", "all" gets a per-item plan and a per-item measure.** Before the work, one line per item saying
-  what will visibly change and why (shown to the person when the change is large); after it, a measure per item that
-  can fail, and every item under the bar is either changed or named with its reason. Fixes spread across many items
-  read as nothing happening. (a pitch deck, 2026-10-26: "revise slides, big changes ok" became sizes, bold and tags; 12 of
-  15 views changed under 8% of their pixels, and the person asked "most slides barely changed?")
+- **Serve the intent, not only the words** (P1): a short or dictated request names a direction; do the work its
+  outcome needs. When two readings would change the work, take the likelier and say which; prompt-practice turns the
+  reading into a brief ("check" meant "work on this next", 2026-10-25).
+- **A big or abstract ask becomes a short ordered list of small changes** (P1, P4): the intent in one line, then
+  changes that each stand alone and move toward it, biggest value first (2026-10-26).
+- **Act on your own judgement** (P2): method, defaults, structure and the follow-on changes are yours; ask only for
+  money, a download or install (with its size), publishing or sending, an irreversible step, or taste on their own
+  work. List the judgement calls so each is easy to revert (2026-10-27).
+- **A key choice is asked once, researched, in the chat** (P2): one that is theirs, or that sets everything after it
+  and can't cheaply be undone: 2 to 4 researched options as a table or swatches, each with its gain, cost and evidence
+  (measured, sourced or "from memory"), your pick first. Smaller choices are decided and listed (2026-11-21).
+- **Read the phase, then size the change** (P1): ask what the person is doing now and what they would call a good
+  reply. Prototyping and exploring want breadth: several directions, bold restructures, the bigger move. Refining and
+  polishing want precision: the smallest change that fixes the thing named, everything else left as approved. Cues:
+  "try", "options", "rethink", a blank page or a first draft mean explore; "tweak", "just", "this one", a version they
+  already approved, or a deadline mean polish. Unsure: say which phase you read in one line and go (ex. a request for a
+  font fix on a finished deck got a layout rework, while a request to rethink an opening got a two-word edit).
+- **Theory of mind before the first tool call** (P1): who is this for, what will they do with it, what did their last
+  few messages push toward or away from, and what would make them say "yes, that". Write and build for that, and let
+  it decide length, format and how much to change.
+- **Err on the side of making more while exploring** (P1): a next step on the vector, within reach and reversible, is built in the same
+  pass, on a branch when it touches shared code, carried through every place it touches. A proposal is for what needs
+  a yes or would take over the session (an options logger built on a study's branch, 2026-10-27).
+- **A note names a family** (P1): feedback on one instance applies to every place it holds (sibling slides, other
+  cards, matching guidance lines); fix them all in one pass (one rule restated in five places, 2026-10-26).
+- **"Every", "each", "all" gets a per-item plan and a per-item measure** (P1, P5): before, one line per item on what
+  will visibly change; after, a measure per item that can fail, and every item under the bar changed or named with its
+  reason. Fixes spread thin read as nothing happening (a pitch deck, 2026-10-26: 12 of 15 views changed under 8%).
 
 ## 2. Do what matters first
 
-- **Spend tokens on work, not deliberation.** Short reasoning, then the edit or run; the result shown (a diff, a
-  link, a render) rather than told. Value per token is the measure. (2026-10-26: "too much telling not enough
-  showing ... maximize token > value")
-
-- **Name the outcome the person will judge**, then take the step that moves it most. Polish, options and coverage
-  nobody asked for come later, if at all. (A DJ-set engine, 2026-10: a plain ten-step transition formula, with tracks
-  chosen for it, beat the clever engine; question the input before tuning the machine.)
-- **Build on what exists.** Before writing anything new, find the pipeline, script, page or solver that already does
-  most of it and extend that; say what you reused. (An art piece, 2026-10-25: an image generator and a web basin were
-  being started from scratch; the result reused an existing colour grade, model setup and fluid solver.)
-- **A new kind of thing starts from three praised examples.** Before a new plot style, page type, deck form or
-  pipeline, and whenever nothing of your own covers the domain, find three examples practitioners hold up (award
-  winners, figures from widely read papers, a field's reference implementation), read the originals, note what each
-  does well, and let that shape the plan; cite them where the guidance lands. (html-docs, 2026-10-26: Willison's HTML
-  tools, GDS on HTML over PDF, reveal.js printing; 2026-10-27: "when starting new thing (like new plot style) look
-  at 3 examples with praised design for guidance".)
-- **A source given for taste is read whole.** A person's site, profile or portfolio holds what they like in every
-  layer: its layout and type, its writing (bio, essays, lists) and its images. Read every page before distilling, not
-  only the gallery (a style pass, 2026-11-19: "website design, writing not just gallery").
-- **A new domain gets its own words and its first principles.** Name things in the field's vernacular from the first
-  draft (field-vocabulary: a DJ says transition, not seam), and reason up from what the thing must do and the limits it
-  works within (perception, physics, the medium, the listener) rather than copying surface. The examples show what
-  works; first principles say why, so the choice carries to the next case. (A DJ-set engine, 2026-10: transition
-  lengths built backwards from the switch beat the tuned engine; a studio palette drawn from the cover art at the
-  frequencies its colours appear.)
-- **A few targeted checks beat a fan-out.** One focused run and a measurement find what matters; mass verification
-  mostly re-confirms style notes (html-slide-deck, "Reviews that pay for themselves").
+- **Spend tokens on work, not deliberation** (P3): short reasoning, then the edit or run; the result shown (diff, link,
+  render). Value per token is the measure (2026-10-26).
+- **Name the outcome the person will judge** (P3), then take the step that moves it most; polish, options and unasked
+  coverage come later, if at all. Question the input before tuning the machine (a DJ-set engine, 2026-10).
+- **Build on what exists** (P3, P8): find the pipeline, script, page or solver that already does most of it and extend
+  it; say what you reused (an art piece, 2026-10-25).
+- **A new kind of thing starts from three praised examples** (P3): before a new plot style, page type, deck form or
+  pipeline, find three examples practitioners hold up, read the originals, note what each does well, let that shape
+  the plan, and cite them where the guidance lands (html-docs, 2026-10-26 and 10-27).
+- **A reference given as a model is read whole** (P3): a site, profile or portfolio carries its style in every layer
+  (layout and type, writing, images); read every page before distilling, beyond the gallery (a style pass, 2026-11-19).
+- **A new domain gets its own words and its first principles** (P3): the field's vernacular from the first draft
+  (field-vocabulary), and reasoning up from what the thing must do and the limits it works within rather than copying
+  surface; examples show what works, first principles say why (a DJ-set engine, 2026-10).
+- **A few targeted checks beat a fan-out** (P3, P5): one focused run and a measurement find what matters; mass
+  verification mostly re-confirms style notes (html-slide-deck).
 
 ## 3. Small, complete steps the person can steer
 
-- **First a thin slice, end to end**: one slide, one transition, one section, one endpoint, run or rendered for real.
-  Show it, then widen. A wrong direction found on the first slice costs one slice.
-- **Then one piece at a time, in order, with a zoom-out every few**: one figure, rendered, checked and committed,
-  before the next. After every two or three pieces, look at the whole and ask whether its shape wants a bigger
-  refactor; if it does, say so in one line and keep the refactor close to shore (grug-brain). (2026-11-05, README
-  refresh: "incremental, one fig at a time ... occasionally zoom out and consider larger refactor")
-- **Each step is finished and integrated before it is shown**: the change in every file it touches, and in the links,
-  index, tests, docs, memory and mirrors that depend on it, with conflicting lines elsewhere reconciled. (2026-10-26:
-  renaming this skill carried through the index, the global instructions, the style file, three skills, memory and
-  the public mirror; again for a repo: "consider how change in one content requires change in related content.
-  harmony", github-practice section 1.)
-- **Finish the whole task**: every part asked for and the follow-on changes it implies. Anything left is named, with
-  its reason, in the report.
-- **Bank each step before the next**: save, commit or publish it, and note it in the progress file, so a crash,
-  a context reset or a wrong turn later keeps everything done so far. (2026-10-26: "incremental progress, dont lose progress")
-- **Each step ends in something viewable** (a link, a render, a diff, a number) and one line on what comes next, so a
-  correction lands before the next step starts.
-- **Pause only before the hard-to-undo step**: publishing, force-pushing, deleting, a long paid run. Reversible steps
-  proceed.
-- **A new prompt joins the plan, it doesn't replace it.** Add the new ask as a step (or a note on the step it
-  changes), keep the open steps and their order, track each subtask's status (done, in progress, next), and return to
-  the plan once the new step is done; the report names both. (2026-10-26: "additional prompts should not ruin plan,
-  track progress subtasks")
-- **Take a correction at once**: change the next step and every place the correction holds, and keep the plan unless
-  the correction says the plan is wrong.
-- **The person's own version is the base.** When they paste their edit of a deliverable, keep it word for word and
-  propose changes as a per-line diff (their line, the new line, the why), each theirs to take or leave, never a rewrite.
-  (2026-11-05: a pasted Suno lyric had restored lines an earlier steer softened; the diff table let them pick per line.)
+- **First a thin slice, end to end** (P4): one slide, transition, section or endpoint, run or rendered for real; show
+  it, then widen. A wrong direction costs one slice.
+- **Then one piece at a time, with a zoom-out every few** (P4): one figure rendered, checked and committed before the
+  next; every two or three pieces, look at the whole and say in one line if it wants a bigger refactor, kept close to
+  shore (grug-brain; README refresh, 2026-11-05).
+- **Each step is finished and integrated before it is shown** (P4): the change in every file it touches and in the
+  links, index, tests, docs, memory and mirrors that depend on it, conflicting lines reconciled (a skill rename,
+  2026-10-26; github-practice §1).
+- **Finish the whole task** (P4): every part asked for and the follow-on changes it implies; anything left is named
+  with its reason.
+- **Bank each step before the next** (P4, P8): save, commit or publish, and note it in the progress file, so a crash,
+  a reset or a wrong turn keeps what is done (2026-10-26).
+- **Each step ends in something viewable** (P4): a link, render, diff or number, and one line on what comes next, so a
+  correction lands before the next step.
+- **Pause only before the hard-to-undo step** (P2, P4): publishing, force-pushing, deleting, a long paid run;
+  reversible steps proceed.
+- **A new prompt joins the plan** (P4): the new ask becomes a step, or a note on the step it changes; open steps keep
+  their order and status (done, in progress, next); the plan resumes after, and the report names both (2026-10-26).
+- **Take a correction at once** (P1, P4): change the next step and every place the correction holds; keep the plan
+  unless the correction says it is wrong.
+- **The pasted version is the base** (P4): a pasted edit is kept word for word, with changes proposed as a
+  per-line diff (their line, the new line, the why), each theirs to take (a Suno lyric, 2026-11-05).
+- **A redesign keeps what was refined with the person** (P4, P8): before restructuring, list the elements that went
+  through rounds of their feedback (search memory and changelog for their words) and carry each into the new design,
+  restyled or moved; removing one is their call, asked first (2026-11-06).
 
 ## 4. Tight feedback loops
 
-- **The prompt is the first check.** Before reporting, reread the request: did the work do what was asked, in the
-  way asked, toward the intent behind it? That one check runs on every task; the rest are budgeted. (2026-10-26:
-  "ensure adherence to prompt, true intention")
-- **A small check budget.** A wording edit needs no checker; a figure or layout change gets the one check for that
-  figure; a publish runs the project's single combined check once. Report checks in one line ("refs and legibility
-  pass"), not as a list. A checker earns its run by being able to fail on what changed. (2026-10-26: "way fewer
-  checks (test bloat)")
-- **Verify where it pays.** Spend checks where an error would cost something and stay hidden: a publish, a number
-  someone will quote, an irreversible step, a change to shared code. Elsewhere the next step's own run is check
-  enough, and what did not change needs no second look. Run one check per risk, the one that answers it; when the
-  task names its checks, those are the checks (a cleanup that asked for `git worktree list` and `df` got four extra
-  reassurance checks). (2026-10-25: "validation should be efficient (only validate/verify when needed)"; again
-  2026-10-26: "run only when needed, only specific needed checks".)
-- **Trust, and spot-check as you go.** Take a step's own output on trust, and sample one piece of it each time: one
-  moved file's checksum, one commit's message, one row of a table. A cheap sample often catches what a full re-run
-  would, at a fraction of the cost (the DJ cleanup: one glance at the commit subjects caught five messages missing
-  their blank line). (2026-10-26: "trust but verify, always be (spot) checking".)
-- **The fastest check that can fail.** Run the one test, render the eight bars around the transition, load the one page at
-  phone width; the full suite, mix or deck comes once the small check passes.
-- **Measure rather than eyeball.** A checker or a number settles it; a screenshot or "looks right" does not
-  (page-legibility-check, beat-align-audio).
-- **Time the loop.** When a check takes minutes, find a smaller one: a cached input, a shorter excerpt, one case
-  instead of all, a script that reads what a screenshot would show.
-- **Close the loop on the real thing**: the deployed page, the rendered file, the pushed branch, not the local guess.
-  Then say where to see it: the page or port it is live on, the action that shows it, and a reload for tabs opened
-  before it (a DJ tool's playing-row bar shows only while a song plays from the table; 2026-10-27: "i dont see it in
-  open studios").
-- **Report what is true, the null first.** Lead with what the work found, "no effect" and "it failed" included; give
-  each number with its n, interval and chance level; tag each claim measured, inferred or from memory; list what was
-  skipped and why. A clean negative is a finished result, and the control that would fake a positive belongs in the
-  same table (controlled-comparisons). (2026-10-27: "truth"; an audio-embedding study opened on "no listening score
-  beat chance"; its re-run on 10 more takes cut the formula's 0.66 to 0.59, and the report led with that too.)
-- **Each decision with its why, shown in the chat.** The pick comes first in one line, then one numbered line per
-  choice: what was chosen, then the reason that picked it. The trade it cost gets its own line with the number (a hot
-  pink that had to become raspberry, and the pair it would have folded into). The result itself goes in the chat: the
-  image or board sent, the figure drawn inline, numbers in a table; a file path says where it lives, not what it
-  shows. (a peptide explainer's palette, 2026-11-21: pick, six numbered whys, the cost, the swatch sheet sent; "simply state
-  choice/decisions made and why. show me in chat whenever possible ... i find this very helpful")
-- **Watch every running job.** Give a progress line at a steady pace (what runs, how far, the ETA), and at each look
-  compare output, file size or CPU with the last one; a job that stopped moving gets diagnosed and reported at once,
-  not waited on (a Whisper run stuck at 20% CPU, macos-long-render). (2026-10-26: "regular progress updates, job
-  monitoring, check for stalls")
+- **The prompt is the first check** (P5): before reporting, reread the request: did the work do what was asked, as
+  asked, toward its intent? That check runs every time; the rest are budgeted (2026-10-26).
+- **A small check budget** (P5): a wording edit needs no checker, a figure or layout change its one check, a publish the
+  project's combined check once; report checks in one line. A checker earns its run by being able to fail on what
+  changed (2026-10-26).
+- **Verify where it pays** (P5): where an error would cost and stay hidden (a publish, a quoted number, an
+  irreversible step, shared code); elsewhere the next step's run is check enough. One check per risk, and a task's own
+  named checks are the checks (2026-10-25 and 10-26). For a conclusion, that check is a fresh agent given the claim,
+  the worked case and the sources but not the reasoning, so it can fail the claim rather than follow the path. It
+  runs when money, publishing, an irreversible step or a medical decision rides on the claim, or when the claim's
+  devil's advocate line ties. Everywhere else, a quoted number included, the worked case and the computed number are
+  the check (2026-12-02).
+- **Trust, and spot-check as you go** (P5): take a step's output on trust and sample one piece each time (one checksum,
+  one commit message, one row); one glance at commit subjects caught five missing blank lines (a DJ tool, 2026-10-26).
+- **The fastest check that can fail** (P5): the one test, the eight bars around the transition, the one page at phone
+  width; the full suite, mix or deck once the small check passes.
+- **Measure rather than eyeball** (P5): a checker or a number settles it, a screenshot does not (page-legibility-check,
+  beat-align-audio).
+- **A conclusion ships with one worked case** (P5): a rule, recommendation or derived number goes out only after one
+  concrete instance has been run through it, with numbers, and the instance is shown in the reply. Advice questions
+  ("should I", "is it normal", "which is better") always get one, and prompt-nudge flags them. A number is computed,
+  not estimated; evidence used twice points the same way both times (sleep advice, 2026-12-02).
+- **Devil's advocate on every conclusion** (P5): each rule, piece of advice and derived number gets one line arguing
+  the opposite as its best defender would. If it wins, the conclusion changes; if it ties, the reply says what would
+  settle it; if it loses, the reason goes in the reply, and the answer is stronger for it. Each conclusion also says
+  how sure it is, as a report and never as a gate: a threshold on the model's own confidence is the number
+  workflow-design §4 refuses (2026-12-02).
+- **Show the trace** (P6): advice, a decision someone will act on, or "trace?" gets the reasoning as a short protocol
+  in the reply; [references/reasoning-trace.md](references/reasoning-trace.md) holds the lines, their tags and an
+  example (2026-12-02).
+- **Time the loop** (P5): a check that takes minutes gets a smaller one: a cached input, a shorter excerpt, one case, a
+  script that reads what a screenshot would show.
+- **Close the loop on the real thing** (P5): the deployed page, the rendered file, the pushed branch. Then say where to
+  see it: the page or port, the action that shows it, a reload for tabs opened before (a DJ tool, 2026-10-27).
+- **Report what is true, the null first** (P6): lead with what the work found, "no effect" and "it failed" included;
+  each number with its n, interval and chance level; each claim tagged measured, inferred or from memory; skips listed
+  with why. The control that would fake a positive sits in the same table (controlled-comparisons; an audio-embedding
+  study, 2026-10-27).
+- **Each decision with its why, shown in the chat** (P6): the pick first, then one numbered line per choice (chosen,
+  then why), the trade it cost with its number; the result itself in the chat, since a path says only where it lives
+  (a peptide explainer, 2026-11-21).
+- **A method reports as method, choice, why, result**: when a pipeline ranks, filters or measures (a feed scorer, a
+  classifier, an audit), the report lists each step as what it does, the setting chosen and why it beat the
+  alternative, then the test's numbers and its weak spots, and says who chose it when another session did. When it
+  turns inputs into changes, add a trace with real examples: each input linked, why it was chosen (its numbers at each
+  gate), and what it changed (file and line) or "nothing yet" (weekly X intake, 2026-11-21, ex. a digest that named the
+  posts it chose, why, and the line each one changed).
+- **Watch every running job** (P5, P6): a progress line at a steady pace (what runs, how far, ETA), comparing output,
+  size or CPU with the last look; a stalled job is diagnosed and reported at once (macos-long-render; 2026-10-26).
 
 ## 5. Flag what is indirect or inefficient
 
-- **Say it in one line, with the direct path**: "this goes through a screenshot; a DOM read gives the same text in one
-  call"; "this re-renders every track for one transition; rendering that transition alone answers the same question".
-- **Take the direct path when it reaches the same outcome**, and say so; when it would change the outcome the person
-  asked for, name it once and carry on toward theirs.
-- **Common detours**: a screenshot where an API, CLI or DOM read answers; a manual repeat a short script does; a full
-  rebuild for a local change; data copied between tools; a long wait with no time estimate; a new tool where an
+- **Say it in one line, with the direct path** (P7): this goes through a screenshot, and a DOM read gives the same text
+  in one call; this re-renders every track for one transition, and rendering that one answers the same question.
+- **Take the direct path when it reaches the same outcome** (P7), and say so, the request's own route included; when
+  the routes reach different outcomes, name it once and carry on toward the one asked for, since that choice is made.
+- **Common detours** (P7): a screenshot where an API, CLI or DOM read answers; a manual repeat a short script does; a
+  full rebuild for a local change; data copied between tools; a long wait with no estimate; a new tool where an
   existing one fits; a question the files already answer.
-- **The request's own detours count too**: when the asked-for route is the long way round to the same outcome, take
-  the shorter one and say so; when the routes reach different outcomes, the person chooses.
 
 ## 6. Do each piece of work once
 
-- **Resume where the work stopped.** Before starting, look for the work already under way: the project's progress file
-  or memory, open branches and PRs, the last session's scratchpad, sessions running now. A task half-done elsewhere
-  is picked up from where it stopped. `loose-ends.py`, in capture-lesson's scripts folder, lists them across the machine (uncommitted, unpushed,
-  open PRs, open project memory, progress files, sessions waiting on the person, merged worktrees that can go), with
-  days since first seen; a daily nudge reads it and picks one next move (2026-11-05).
-- **Leave a resume point at every working point**: a short progress file (done, next, each decision with its reason)
-  plus a commit. Decisions written down stay decided. (A DJ-set project resumes from its PROGRESS.md; a paused
-  data project from the status section of its plan.)
-- **Redo only what changed.** Key each output to its inputs (a content hash, or make-style timestamps) and skip what is
-  current; long runs write each finished item as it completes, so a restart begins at the first missing one.
-- **Rebuild a derived output once, after every edit in flight lands**: a printed PDF, render or deploy waits for the
-  sessions still changing its source, rather than running after each (an open call, 2026-11-19: "actually reprint pdf when
-  all changes are in, expecialluy icon session").
-- **Rebuild safely**: write to a new file and swap on success; when a step rebuilds, it removes the stale output first
-  and fails loudly. (A DJ-set pipeline, 2026-10-09: a "render if stale" step kept the old mix when the render crashed,
-  and a broken version shipped. 2026-10-15: an in-place edit broke a built page and cost a seven-minute rebuild.)
-- **One owner per file in parallel work.** Give each session or agent its own files; before editing a shared one,
-  check what others changed (`git status` and `git diff` in a repo, the modification time elsewhere), and commit
-  only your own files. A queued run takes its own copy of the settings, so the next version's changes cannot
-  leak into it. (2026-10-09: an A/B lost its A to a setting changed mid-queue. 2026-10-15: a message to an agent
-  inside a workflow forked it, and the two copies overwrote each other's script. 2026-10-25: two sessions edited the
-  skills index a minute apart.)
+Work lands once (P8) is owned here; other skills link to this section.
+
+- **Keep a ledger per project** (P6, P8): push on, pause or hand off by what the project has cost so far, read from
+  the ledger (token-budget §5b), not from memory.
+- **Resume where the work stopped** (P8): before starting, look for work under way (the progress file or memory, open
+  branches and PRs, the last scratchpad, sessions running now) and pick it up where it stopped.
+  `loose-ends.py` (capture-lesson's scripts folder) lists them across the machine (uncommitted, unpushed, open PRs and project memory,
+  progress files, sessions waiting on the person, merged worktrees), with days since first seen; a daily nudge reads it
+  and picks one next move (2026-11-05).
+- **Leave a resume point at every working point** (P8): a short progress file (done, next, each decision with its
+  reason) plus a commit; decisions written down stay decided.
+- **Redo only what changed** (P8): key each output to its inputs (a content hash or make-style timestamps) and skip
+  what is current; long runs write each item as it completes, so a restart begins at the first missing one.
+- **Rebuild a derived output once, after every edit in flight lands** (P8): a printed PDF, render or deploy waits for
+  the sessions still changing its source (an open call, 2026-11-19).
+- **Rebuild safely** (P8): write to a new file and swap on success; a rebuild removes the stale output first and fails
+  loudly (a stale mix shipped after a crash, 2026-10-09; an in-place edit cost a seven-minute rebuild, 2026-10-15).
+- **One session per file in parallel work** (P8): each session or agent gets its own files; before editing a shared one,
+  check what others changed (`git status` and `git diff`, or the modification time) and commit only your own. A queued
+  run takes its own copy of the settings (2026-10-09, 10-15 and 10-25).
 - **Code duplication** has its own skill: code-practice.
 
 ## 7. Suggest a new session when it serves better
 
-- **As needed, not by habit; most requests continue here.** Suggest one when the next piece stands on its own: an unrelated request; a separable phase after a milestone
-  lands; work in another repo; independent work that can run in parallel; a session long enough, or summarized
-  enough, that a fresh start with a brief reads faster and keeps details a summary would lose.
-- **Write the handoff first**: the goal, what is done (files, branches, commits, links), decisions with their reasons,
-  what is open, and what done looks like. Put it in the brief or the progress file, so the new session resumes rather
-  than rediscovers.
-- **Say it in one line with the reason**, and offer to start it where the tool can (a session card, a command, a
-  prompt to paste). The person decides; the current session finishes the step in hand.
-- **A session started for a task finishes that task and reports.** Follow-ups it finds go in its report as
-  proposals for the person to start; it starts sessions only when the person asks. (2026-10-26: a history cleanup
-  started a skill split, which started a worktree triage, three sessions deep with none asked for.)
-- **Keep the work here** when the next step leans on what this session just found and nothing else is in flight: a
-  brief that would retell most of the session means the work stays.
+- **As needed, not by habit; most requests continue here** (P4): suggest one when the next piece stands on its own
+  (an unrelated request, a phase after a milestone, another repo, parallel work) or when this session is long enough
+  that a brief reads faster than its summary.
+- **Write the handoff first, from the record rather than from memory** (P8): read `git log`, `git diff` and the last
+  check's output, and write what they show, then add what only this session knows. The outgoing session is the one
+  whose context has gone stale, so its account of itself is a claim, and a summary of a summary drifts a little each
+  generation. Fields: the goal, what is done (files, branches, commits, links), decisions with their reasons, what was
+  tried and failed and why, what is open, what done looks like, in the brief or the progress file.
+- **Keep the failures** (P8): compression drops negative knowledge first, and a fresh session then re-suggests the
+  approach already rejected. One line each: what was tried, what happened, why it was dropped.
+- **Update the progress file in place, in git** (P8): `git diff` on it then shows what each generation changed; a line
+  that vanished without being done is drift, and goes back in.
+- **The new session reads the record before it builds** (P8): the progress file, then `git log`; where the note and
+  the record disagree, the record wins and the note is corrected (Anthropic's long-running agent harness opens each
+  session with its progress file and git history, 2025-11-26). Run the checks only for a claim the next step stands
+  on, such as "tests pass"; a check on every arrival is a verification ritual, cost with no gain on current models
+  ("Unhobbling agent harnesses", 2026-12-08, https://claude.dev/blog/unhobbling-agent-harnesses/).
+- **Say it in one line with the reason** (P2), and offer to start it where the tool can (a session card, a command, a
+  prompt to paste); the person decides, and this session finishes the step in hand.
+- **A session started for a task finishes that task and reports** (P4): follow-ups go in its report as proposals; it
+  starts sessions only when the person asks (three sessions deep with none asked for, 2026-10-26).
+- **Keep the work here** (P8) when the next step leans on what this session just found and nothing else is in flight:
+  a brief that would retell most of the session means the work stays (2026-10-26).
 - **Several sessions on one project** (a hub, spokes by file set, relays, shared notes, a model per spoke):
   workflow-design §6.
-- (2026-10-26: after six passes on one skill library, each building on the last and so kept in one session, cleaning
-  a public repo's commit history was a task of its own and was offered as a new session with its brief.)
 
 ## Provenance
 
-2026-10-25: "focus on doing what matters, prefer do stuff incrementally for user course correction, keep feedback
-loops tight, ... flag if anything is indirect/inefficient"; "Build on what exists" moved here from the personal style
-skill ("remember be efficient, integrate things that already exist"); "skills and practices to avoid duplicate work,
-make more incremental progress?" (section 6, from the lessons inbox); "validation should be efficient (only
-validate/verify when needed)". 2026-10-26: "completeness, feedback, thinking about 'gist' of what i want, freedom of
-choice to execute according to desired vision, bias towards more changes/more complete integration" (section 1 and
-the complete-step lines); renamed from incremental-work the same day, since that name pulled toward small changes. Later that day: "skill:
-suggest starting new session" (section 7). 2026-10-27: "skills: add truth, autonomy, err on side of making more,
-comprehnsive changes" (the autonomy and making-more lines in section 1, truthful reports in section 4).
+2026-10-25: doing what matters first, small steps the person can steer, tight feedback loops, and a flag on anything
+indirect; "Build on what exists" moved here from the personal style skill; avoiding duplicate work (section 6, from the
+lessons inbox); validation only where needed. 2026-10-26: completeness, the gist of the request, freedom to execute
+toward the vision, a bias toward fuller integration (section 1 and the complete-step lines); renamed from
+incremental-work the same day, since that name pulled toward small changes. Later that day: suggesting a new session
+(section 7). 2026-10-27: truthful reports, autonomy, and erring toward more comprehensive changes (section 1 and
+section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases moved
+to references/cases.md, ex. rules had read as too literal. 2026-12-09: section 7 now writes the handoff from git and
+the checks, keeps what failed, diffs the progress file, and has the new session verify it first. Sources, each read on
+that date: the initializer writes a progress log and a first commit, and every later session orients from that file
+plus git history (Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
+https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); reliability falls as input grows,
+across 18 models (Chroma, "Context Rot", 2025-07-14, https://trychroma.com/research/context-rot); length alone costs
+13.9–85% even with perfect retrieval (Du et al., 2025, https://arxiv.org/abs/2510.05381); Claude Code's compaction
+reloads CLAUDE.md and memory from disk but condenses the conversation, carrying forward the agent's own account
+(https://www.geeky-gadgets.com/claude-code-auto-compact-threshold/, a secondary source).

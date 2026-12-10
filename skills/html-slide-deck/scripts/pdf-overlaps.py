@@ -52,7 +52,7 @@ def overlaps(page):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('pdf')
-    ap.add_argument('--labels', default='', help='comma-separated page names, e.g. 01,02a,02b')
+    ap.add_argument('--labels', default='', help='comma-separated page names, ex. 01,02a,02b')
     args = ap.parse_args()
     if not os.path.isfile(args.pdf):
         sys.exit(f'no such PDF: {args.pdf}')
@@ -64,7 +64,7 @@ def main():
         if hits:
             total += len(hits)
             name = labels[k] if k < len(labels) else str(k + 1)
-            print(f'{name}: {len(hits)} overlapping, e.g. {hits[:3]}')
+            print(f'{name}: {len(hits)} overlapping, ex. {hits[:3]}')
     print(f'{total} overlapping text pairs in {len(doc)} pages')
     sys.exit(1 if total else 0)
 
