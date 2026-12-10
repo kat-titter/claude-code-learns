@@ -101,7 +101,7 @@ sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no pri
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci --dry-run
     [ -z "$(ls -A "$h")" ] || { say "the dry run wrote files:"; ls -A "$h"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci >/dev/null
-    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 10 ] || { say "install added $n hooks, want 10"; return 1; }
+    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 11 ] || { say "install added $n hooks, want 11"; return 1; }
     grep -q capture-lesson "$h/.claude/CLAUDE.md" || { say "install wrote no routing to CLAUDE.md"; return 1; }
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci)   # in $(), so a failing re-run stops the check
     case "$o" in *'hooks: nothing to add'*) ;; *) say "a re-run added hooks again"; return 1 ;; esac

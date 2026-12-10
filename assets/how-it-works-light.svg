@@ -9,7 +9,7 @@
 <rect x="175" y="56" width="220" height="146" rx="0" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.6"/>
 <text x="189" y="79" font-family="Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#116329" text-anchor="start">hooks</text>
 <text x="189" y="99" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">feedback-nudge.py</text>
-<text x="189" y="115" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skill-router.py</text>
+<text x="189" y="115" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">skill-, touch-router.py</text>
 <text x="189" y="131" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">prompt-nudge.py</text>
 <text x="189" y="147" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">model-guard.py</text>
 <text x="189" y="163" font-family="'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="400" fill="#0c0f0e" text-anchor="start">scan-corrections.py</text>

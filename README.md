@@ -110,7 +110,7 @@ git clone https://github.com/kat-titter/claude-code-learns && cd claude-code-lea
 ```
 
 The dry run prints every change and writes nothing. The real run adds two skills (`capture-lesson` and
-`prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and six hooks in
+`prompt-practice`), a `yourname-style` skill for your taste, a routing section in `CLAUDE.md`, and seven hooks in
 `settings.json`. It backs up each file first, and re-running is safe. Start a new session so everything loads. Add
 `--examples` for all 35 example skills too.
 
@@ -150,7 +150,9 @@ stay. To quiet one hook alone, delete its line under `"hooks"` in `~/.claude/set
 5. **Make sure it loads.** In real sessions, a skill that plainly matched the request loaded on its own
    about 1 time in 5. So a hook matches each request's rare words against skill descriptions and names the likely
    one: ask about *references* whose *numbering* has *drifted*, and it names
-   [`citations`](skills/citations/SKILL.md). Trigger tests and a miss report check the rest.
+   [`citations`](skills/citations/SKILL.md). Words are fuzzy, so a second hook routes by what the work touches:
+   writing an `.svg` names `figure-design`, a `git push` names `github-practice`. Trigger tests and a miss report
+   check the rest.
 6. **Tidy weekly.** A scheduled pass reads the inbox, the misses and the library's health.
 
 Step by step: [`skills/capture-lesson/SKILL.md`](skills/capture-lesson/SKILL.md). The same map as text:
