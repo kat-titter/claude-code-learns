@@ -107,6 +107,11 @@ Several sessions on one project form the same graph, with long-lived nodes, and 
   shared notes before the message is sent. (The palette spoke got the declutter spoke's floor, 0.12 OkLab with its
   failing pairs, and the "Yes, go" quoted with its conditions; one relay named a progress file the shared
   folder lacked.)
+- **Route by dependency, pull the rest.** Agents are programs with a small cache, their context. Keep shared facts in
+  one store they query (git, a table); have each agent declare what it reads; when a write touches what an agent
+  reads, push it one message with the diff. A learned relevance ranker earns a place only for changes no dependency
+  can name, and only once it beats the dependency rule on recall (ex. a token type renamed: the agent editing the
+  parser and the agent documenting the old name both get the diff, where a relevance score dropped the second).
 - **Shared state lives in files.** Keep one notes folder per hub, and in it one progress file per spoke (done,
   next, each decision with its reason), so any session, or a fresh one, resumes from the folder rather than from
   someone's context.

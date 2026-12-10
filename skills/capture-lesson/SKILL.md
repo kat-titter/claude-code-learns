@@ -14,7 +14,8 @@ One loop, in the order the work runs: notice feedback (§1), find the general le
 
 - **Skills undertrigger.** In one real library, a skill whose description strongly matched the prompt loaded on its own
   about 1 time in 5; when the prompt named the skill, about 1 in 2. Rewriting descriptions alone made no measurable
-  difference. So `skill-router.py` names the likely skill, and `trigger-misses.py` finds the misses (§5). A vague prompt
+  difference. So `skill-router.py` names the likely skill from the prompt's words, `touch-router.py` names it from what the work
+  edits or runs (an exact signal, where words are fuzzy), and `trigger-misses.py` finds the misses (§5). A vague prompt
   matches no description, so until the session loads a skill the router asks Claude to pick from the list itself:
   over 30 days, 260 of 315 big turns with no skill loaded yet loaded none (2026-11-05).
 - **One eval run per prompt can't separate two descriptions**: differences seen at one run vanished at three. Use
@@ -39,6 +40,7 @@ can block a prompt:
 |---|---|---|
 | `feedback-nudge.py` | on each prompt | one line of context when the prompt reads like feedback (about 1 prompt in 7) |
 | `skill-router.py` | on each prompt | names the likely skill when the prompt shares 3+ rare words with its description (about 1 in 16); with no match and no skill loaded yet, asks for a pick from the skill list (about 1 in 3) |
+| `touch-router.py` | before an edit or a command | names a skill by what the work touches (an `.svg` written, a `git push`), once a session; reads never fire |
 | `scan-corrections.py` | after each reply | logs each feedback-like prompt once to `lessons-inbox.md`, including messages typed while Claude worked |
 | `skill-usage-log.py` | on each skill load | one line to `skill-usage.log`; `--report [DAYS]` lists skills nobody used |
 
