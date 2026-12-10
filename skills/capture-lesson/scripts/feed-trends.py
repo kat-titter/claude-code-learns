@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What is trending in agent practice this week, measured on posts read from the person's own X feeds and searches.
+"""What is trending in agent practice this week, measured on posts read from the configured X feeds and searches.
 
 Usage: feed-trends.py FEED.json [FEED2.json ...] [--labels LABELS.json] [--days 7] [--top 40] [--out ~/.claude/skills-watch]
 Each FEED.json is a list of posts you saved yourself, for example from your own browser (id, author, time, text, card, links, replies,

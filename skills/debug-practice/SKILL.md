@@ -56,4 +56,4 @@ safely"), verify-animated-page (canvas and WebGL pages), beat-align-audio (audio
 
 ## Provenance
 
-2026-10-26: "computer skills: ... bug finding and debugging"; cases from the lessons inbox (2026-10-06 to 10-18).
+2026-10-26, ex. a request for bug-finding and debugging practice; cases from the lessons inbox (2026-10-06 to 10-18).

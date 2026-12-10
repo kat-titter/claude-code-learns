@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Stop hook (runs after each reply): find feedback in the person's recent prompts that the session may not have
+"""Stop hook (runs after each reply): find feedback in recent typed prompts that the session may not have
 captured, and log each new one once as a candidate in <config>/lessons-inbox.md (the fast store). Promotion to a
 skill happens later, through the capture-lesson skill. Never fails the turn.
 
-Reads only the transcript's tail and only the person's own prompts (tool results, injected skill text and harness
+Reads only the transcript's tail and only the typed prompts (tool results, injected skill text and harness
 messages also arrive as "user" turns and are skipped). A hash of each logged prompt goes to <config>/.corrections-seen
 so a prompt is logged once however many replies follow it.
 

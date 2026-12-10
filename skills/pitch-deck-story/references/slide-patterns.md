@@ -84,9 +84,9 @@ path, the methods behind each key number, the free alternative.
 
 ## Problem: today, and what it costs
 
-- **Job**: one person's pain in the room's terms (Sequoia: "Describe the pain of your customer"; YC: how it impacts
+- **Job**: one customer's pain in the room's terms (Sequoia: "Describe the pain of your customer"; YC: how it impacts
   real people).
-- **Layout**: the person's question as the headline; two or three ways it's done today side by side, specific enough to
+- **Layout**: the customer's question as the headline; two or three ways it's done today side by side, specific enough to
   recognise (the query as typed, the email to a paper's authors), the cost under each in money or months.
 - **Miss**: a market statistic standing in for a person; four slides proving the problem.
 - **Example**: a pitch deck, 02b–02c, "Do my cells look 'normal'?", then search, ask, guess: "$100,000s", "months".
@@ -136,8 +136,8 @@ path, the methods behind each key number, the free alternative.
   a target with no path to it; "a year", "per" and "/" mixed on one slide.
 - **Example**: a pitch deck, 07, "Every likely buyer: $84M/year. / Five-year target: a tenth.": 84 squares of $1M
   (checks $64M, certificates $15M, licences $3.75M, benchmark $1M), the $8.4M tenth outlined, and under it an assumed
-  path, first revenue in year 2 growing about 4x a year to the tenth in year 5 (2026-10-26: "show exponential
-  revenue growth over time. use per or /").
+  path, first revenue in year 2 growing about 4x a year to the tenth in year 5 (2026-10-26, ex. exponential growth over
+  time, with per or / in units).
 
 ## Business model: who pays for what
 

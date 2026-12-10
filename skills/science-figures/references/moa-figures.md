@@ -1,7 +1,7 @@
 # Mechanism-of-action figures
 
 For drawing how a therapeutic works: a drug, peptide, biologic or candidate at its target. Read with science-figures §2 and §4
-(shape over boxes) and the person's style skill (palette, type). Written for a novel therapeutic domain, where
+(shape over boxes) and the style skill (palette, type). Written for a novel therapeutic domain, where
 the mechanism is partly open and the evidence is uneven — the figure has to show both.
 
 ## What the figure carries
@@ -74,12 +74,12 @@ Worked examples of the whole page, with what to take and what to leave, are in `
 Stay at the level the mechanism needs: target, pathway, tissue, measured endpoint, trial status, literature. A
 mechanism figure needs no dose, route, schedule, regimen, source or availability, and nothing about a person taking the
 compound — none of it is mechanism, and a set of figures that reads as a how-to-use guide rather than pharmacology gets
-stopped before it is drawn (a peptide explainer MoA set, 2026-11-05: "maybe avoid discussion or insinuation of
-use/ingestion?"). Introduce each compound by its target family and its status; that is both the honest frame and the
-one that lets the work run. prompt-practice covers how to write that brief.
+stopped before it is drawn (a peptide explainer MoA set, 2026-11-05, ex. nothing that implies use or ingestion).
+Introduce each compound by its target family and its status; that is both the honest frame and the one that lets the
+work run. prompt-practice covers how to write that brief.
 
 ## Provenance
 
-Written 2026-11-05 for one explainer's MoA figures (aticaprant, ART27.13, bromantane, GB-115), from "im just
-interested in the science and want to illustrate MoA of novel therapeutic domain well" and "see where it's going".
-The shape-over-boxes rule it builds on is science-figures §2, captured the same day.
+Written 2026-11-05 for one explainer's MoA figures (aticaprant, ART27.13, bromantane, GB-115), ex. a purely scientific
+interest in illustrating mechanisms in a new therapeutic area. The shape-over-boxes rule it builds on is
+science-figures §2, captured the same day.

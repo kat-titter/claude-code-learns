@@ -1,25 +1,37 @@
 #!/usr/bin/env python3
-"""Draw the README's banner and figures as SVG text files, one light and one dark copy of each.
+"""Draw the README's banner and figures as SVG text files, one light and one dark copy of each, and the site's icons.
 
-Usage: python3 assets/draw.py          writes assets/*-light.svg and assets/*-dark.svg
-Each colour has one meaning, in every figure and on index.html: orange is Claude, blue is code (a check a program can
-fail), green is what it keeps, ink is you, grey pages are files. Exits 1 if any text colour falls under WCAG AA (4.5:1)
-on the fill it sits on.
+Usage: python3 assets/draw.py          writes assets/*-light.svg and assets/*-dark.svg; the home-screen icon and share
+                                       card (light only: assets/render_png.py turns them into PNGs); and the tab icon
+                                       and the mark into index.html, between their markers
+Each colour has one meaning, in every figure and on index.html: orange is Claude (an orange outline is Claude, a
+filled orange box what it keeps), green is code (a check a program can fail, drawn as a square box, and each correction
+as a commit square), ink is you, grey pages are files. The mark: the tagline's baseline runs on as a time line, a green
+square per correction stands on it, fewer each week, and they flow into one glowing orange drop with Claude inside.
+Exits 1 if any text colour falls under WCAG AA (4.5:1) on the fill it sits on, or
+any icon mark under 3:1 on its ground.
 """
-import os, sys
+import math, os, sys
+from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MONO = "'IBM Plex Mono',ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+FONT_CSS = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap'   # the page's mono
+THESIS = ('Your taste,', 'on tap.')
 SANS = "Archivo,-apple-system,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif"
 
+# kinds are (stroke, fill, title ink); claude's stroke is the pearl gradient each Svg defines
 THEMES = {
-    'light': dict(bg='#faf9f5', hair='#e8e6dc', mark='#c96442', ink='#141413', muted='#5e5d59', edge='#8f8d86',
-                  claude=('#d97757', '#f8e6dd', '#a8492a'), code=('#6a9bcc', '#e6eef7', '#2f5f8c'),
-                  keep=('#788c5d', '#ebeee2', '#4a5c33'), file=('#b0aea5', '#f0eee6', '#141413')),
-    'dark': dict(bg='#1f1e1d', hair='#3d3d3a', mark='#d97757', ink='#faf9f5', muted='#b0aea5', edge='#8f8d86',
-                 claude=('#d97757', '#3b2922', '#f0a284'), code=('#6a9bcc', '#212d3a', '#9cc0e6'),
-                 keep=('#788c5d', '#282e22', '#b3c59a'), file=('#6b6a65', '#2a2927', '#faf9f5')),
+    'light': dict(bg='#ffffff', hair='#e3e7e5', ink='#0c0f0e', muted='#5d6662', edge='#8a928f',
+                  you=('#0c0f0e', '#f1f3f2', '#0c0f0e'), pearl=('#8a928f', '#8a928f', '#8a928f'),
+                  claude=('#d97757', '#ffffff', '#a8492a'), code=('#1a7f37', '#dafbe1', '#116329'),
+                  keep=('#d97757', '#f6c9b6', '#8a3a1f'), file=('#a9b0ad', '#f1f3f2', '#0c0f0e')),
+    'dark': dict(bg='#000000', hair='#1f2322', ink='#f3f5f4', muted='#8e9894', edge='#6b7370',
+                 you=('#f3f5f4', '#141817', '#f3f5f4'), pearl=('#9aa3a0', '#9aa3a0', '#9aa3a0'),
+                 claude=('#d97757', '#000000', '#e8875f'), code=('#3fb950', '#0b2a16', '#3fb950'),
+                 keep=('#d97757', '#5a2a17', '#f0a284'), file=('#4a5250', '#141817', '#f3f5f4')),
 }
+BRAND = THEMES['dark']   # the icons and the share card are light on black; the banner follows the theme
 
 
 def lum(h):
@@ -38,15 +50,18 @@ def esc(s):
 
 
 class Svg:
-    def __init__(self, w, h, t, title):
+    def __init__(self, w, h, t, title, frame=True):
         self.w, self.h, self.t, self.out = w, h, t, []
         self.head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
                      f'role="img" aria-label="{esc(title)}">\n<title>{esc(title)}</title>\n'
                      f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
                      f'orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="{t["edge"]}" '
-                     f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>\n'
-                     f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="16" fill="{t["bg"]}" '
-                     f'stroke="{t["hair"]}"/>\n')
+                     f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+                     f'<linearGradient id="pearl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="{t["pearl"][0]}"/>'
+                     f'<stop offset=".5" stop-color="{t["pearl"][1]}"/><stop offset="1" stop-color="{t["pearl"][2]}"/>'
+                     f'</linearGradient></defs>\n'
+                     + (f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" fill="{t["bg"]}" '
+                        f'stroke="{t["hair"]}"/>\n' if frame else f'<rect width="{w}" height="{h}" fill="{t["bg"]}"/>\n'))
 
     def add(self, s):
         self.out.append(s)
@@ -56,11 +71,12 @@ class Svg:
         self.add(f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
                  f'fill="{fill or self.t["ink"]}" text-anchor="{anchor}"{ls}>{esc(s)}</text>')
 
-    def node(self, x, y, w, h, kind, title, lines=(), stack=0):
+    def node(self, x, y, w, h, kind, title, lines=(), stack=0, step=18):
         """A box for code, Claude or what it keeps; a page with a folded corner for a file. lines: (text, is_mono)."""
         stroke, fill, ink = self.t[kind]
+        rx = 0 if kind == 'code' else 3   # a check is square: it passes or it fails
         for k in range(stack, 0, -1):   # cards behind: the same step, run once per unit
-            self.add(f'<rect x="{x + 6 * k}" y="{y + 6 * k}" width="{w}" height="{h}" rx="10" fill="{fill}" '
+            self.add(f'<rect x="{x + 6 * k}" y="{y + 6 * k}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" '
                      f'stroke="{stroke}" stroke-width="1.2" opacity="{1 - 0.3 * k}"/>')
         if kind == 'file':
             f = 14
@@ -69,7 +85,7 @@ class Svg:
                      f'stroke="{stroke}" stroke-width="1.4"/><path d="M{x + w - f} {y}V{y + f}H{x + w}" fill="none" '
                      f'stroke="{stroke}" stroke-width="1.4"/>')
         else:
-            self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{stroke}" '
+            self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" '
                      f'stroke-width="1.6"/>')
         cy = y + 23
         if title:
@@ -77,19 +93,20 @@ class Svg:
             cy += 20
         for s, mono in lines:
             self.text(x + 14, cy, s, 12.5 if mono else 13, self.t['ink'], MONO if mono else SANS)
-            cy += 18
+            cy += step
         CHECK.append((ink, fill))
         CHECK.append((self.t['ink'], fill))
 
     def human(self, cx, top, label='you', scale=1.0):
-        """You: a person, drawn, not a box."""
-        r, s = 11 * scale, scale
-        self.add(f'<circle cx="{cx}" cy="{top + r}" r="{r}" fill="{self.t["ink"]}"/>')
+        """You: a person, drawn, not a box, in pink."""
+        r, s, pink = 11 * scale, scale, self.t['you']
+        self.add(f'<circle cx="{cx}" cy="{top + r}" r="{r}" fill="{pink[0]}"/>')
         y0 = top + 2 * r + 5 * s
         self.add(f'<path d="M{cx - 22 * s} {y0 + 26 * s}C{cx - 22 * s} {y0 + 4 * s} {cx - 12 * s} {y0} {cx} {y0}'
-                 f'C{cx + 12 * s} {y0} {cx + 22 * s} {y0 + 4 * s} {cx + 22 * s} {y0 + 26 * s}Z" fill="{self.t["ink"]}"/>')
+                 f'C{cx + 12 * s} {y0} {cx + 22 * s} {y0 + 4 * s} {cx + 22 * s} {y0 + 26 * s}Z" fill="{pink[0]}"/>')
         if label:
-            self.text(cx, y0 + 26 * s + 20, label, 15, self.t['ink'], SANS, 600, 'middle')
+            self.text(cx, y0 + 26 * s + 20, label, 15, pink[2], SANS, 600, 'middle')
+            CHECK.append((pink[2], self.t['bg']))
 
     def edge(self, pts, dashed=False):
         d = 'M' + 'L'.join(f'{x} {y}' for x, y in pts)
@@ -112,16 +129,17 @@ class Svg:
             if x > 24 and x + 21 + len(s) * 6.6 > self.w - 16:
                 x, y = 24, y + 24
             if kind == 'you':
-                self.add(f'<circle cx="{x + 7}" cy="{y - 9}" r="4" fill="{self.t["ink"]}"/><path d="M{x} {y + 2}C{x} {y - 4} '
-                         f'{x + 14} {y - 4} {x + 14} {y + 2}Z" fill="{self.t["ink"]}"/>')
+                pink = self.t['you'][0]
+                self.add(f'<circle cx="{x + 7}" cy="{y - 9}" r="4" fill="{pink}"/><path d="M{x} {y + 2}C{x} {y - 4} '
+                         f'{x + 14} {y - 4} {x + 14} {y + 2}Z" fill="{pink}"/>')
             elif kind == 'file':
                 st, fi, _ = self.t['file']
                 self.add(f'<path d="M{x} {y - 12}H{x + 9}L{x + 14} {y - 7}V{y + 2}H{x}Z" fill="{fi}" stroke="{st}" '
                          f'stroke-width="1.3"/>')
             else:
                 st, fi, _ = self.t[kind]
-                self.add(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="3" fill="{fi}" stroke="{st}" '
-                         f'stroke-width="1.5"/>')
+                self.add(f'<rect x="{x}" y="{y - 12}" width="14" height="14" rx="{0 if kind == "code" else 2}" '
+                         f'fill="{fi}" stroke="{st}" stroke-width="1.5"/>')
             self.text(x + 21, y, s, 12.5, self.t['muted'])
             x += 21 + int(len(s) * 6.6) + 22
 
@@ -135,57 +153,150 @@ KEY = [('you', 'you'), ('code', 'code: a check a program can fail'), ('claude', 
        ('keep', 'what it keeps'), ('file', 'a file')]
 
 
-# the banner's character: Claude (orange) holding a page with one kept line (green); E is an eye, L the line
-CHARACTER = """\
-..ooooo......
-.ooooooo.ggg.
-.oEoooEo.gggg
-.ooooooo.gggg
-ooooooooogLLg
-.ooooooo.gggg
-..o...o..gggg
-..o...o......"""
+# the mark: the sentence's baseline runs on as a time line; corrections stand on it as green squares, one per
+# correction, like commits in a contribution graph, fewer each week as the principle forms; the principle is the one
+# orange drop at its end, what goes into Claude
+WEEKS = (4, 3, 2, 2, 1)   # corrections per week, twelve in all, tapering to none
+GRAPHIC = []   # (mark, ground) pairs a graphic must hold at 3:1
+STALE = []   # PNG sources this run changed
+URI_SAFE = "=:/;,()-.'"   # left readable in the data URI; < > # { } and spaces are escaped
 
 
-def banner(t):
-    """The thesis, and Claude keeping one line of it."""
-    s = Svg(1280, 300, t, 'claude-code-learns: Learns in one turn. Keeps it for good.')
-    s.text(72, 136, 'Learns in one turn.', 76, t['ink'], MONO, 500, spacing=-1.5)
-    s.text(72, 230, 'Keeps it for good.', 76, t['claude'][2], MONO, 500, spacing=-1.5)
-    CHECK.append((t['claude'][2], t['bg']))
-    cell, x0, y0 = 18, 1000, 78
-    s.add('<g shape-rendering="crispEdges">')
-    paint = {'o': t['mark'], 'E': '#141413', 'g': t['keep'][0], 'L': t['bg']}
-    for r, row in enumerate(CHARACTER.splitlines()):
-        for c, ch in enumerate(row):
-            if ch in paint:
-                s.add(f'<rect x="{x0 + c * cell}" y="{y0 + r * cell}" width="{cell}" height="{cell}" fill="{paint[ch]}"/>')
-    s.add('</g>')
-    s.save(f'banner-{name_of(t)}.svg')
+def drop(cx, by, r, k=2.15):
+    """A drop, tip up and sharp, its round bottom resting on the line y = by."""
+    cy, h = by - r, r * k
+    th = math.acos(r / h)
+    lx, rx, y = cx - r * math.sin(th), cx + r * math.sin(th), cy - r * math.cos(th)
+    return f'M{cx:.2f} {cy - h:.2f}L{rx:.2f} {y:.2f}A{r:.2f} {r:.2f} 0 1 1 {lx:.2f} {y:.2f}Z'
 
 
-def mark_inline(cell=9):
-    """The banner's character for index.html, coloured by the page's own tokens so it follows its theme."""
-    paint = {'o': 'var(--mark)', 'E': '#141413', 'g': 'var(--keep)', 'L': 'var(--bg)'}
-    rows = CHARACTER.splitlines()
-    w, h = len(rows[0]) * cell, len(rows) * cell
-    cells = ''.join(f'<rect x="{c * cell}" y="{r * cell}" width="{cell}" height="{cell}" fill="{paint[ch]}"/>'
-                    for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in paint)
-    return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" shape-rendering="crispEdges" role="img" '
-            f'aria-label="Claude keeping one line">{cells}</svg>')
+# Claude, the pixel character, drawn white inside the drop; E marks its eyes, left open
+CLAUDE = ("..ooooo..", ".ooooooo.", ".oEoooEo.", ".ooooooo.", "ooooooooo", ".ooooooo.", "..o...o..", "..o...o..")
 
-HOOKS = [('feedback-nudge.py', 1), ('skill-router.py', 1), ('prompt-nudge.py', 1), ('scan-corrections.py', 1),
-         ('skill-usage-log.py', 1), ('add a line or log, never block', 0)]   # the first three add a line, the last two log
+
+def ledger(green, orange, line, x0, x1, base, sq, axis=True, uid='m', weeks=WEEKS):
+    """The mark from x0 to x1 on the line y = base: a column of commit squares per week, then the drop they flow
+    into, larger, up and to the right, glowing, shaded green to orange, Claude inside; the squares sit in front."""
+    gap = round(sq * .3)
+    r = sq * 2.1
+    cx, by = x1 - r, base - sq * .55                     # the drop's centre line and the foot it stands on
+    end = cx - r * .7                                    # the last column tucks in front of the drop's left side
+    c0 = end - len(weeks) * (sq + gap) + gap
+    d = drop(cx, by, r)
+    out = [f'<defs><radialGradient id="{uid}-glow"><stop offset="0" stop-color="{orange}" stop-opacity=".45"/>'
+           f'<stop offset="1" stop-color="{orange}" stop-opacity="0"/></radialGradient>'
+           f'<linearGradient id="{uid}-fill" x1="0" y1="1" x2=".9" y2=".1"><stop offset="0" stop-color="{green}"/>'
+           f'<stop offset=".26" stop-color="{orange}"/><stop offset="1" stop-color="#f6b394"/></linearGradient>'
+           f'<radialGradient id="{uid}-shade" cx=".38" cy=".42" r=".72"><stop offset=".55" stop-color="#000" '
+           f'stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs>']
+    if axis:
+        out.append(f'<path d="M{x0:.1f} {base:.1f}H{x1:.1f}" stroke="{line}" stroke-width="{max(1, sq / 14):.1f}"/>')
+    out.append(f'<circle cx="{cx:.1f}" cy="{by - r * 1.1:.1f}" r="{r * 1.6:.1f}" fill="url(#{uid}-glow)"/>')
+    out.append(f'<path d="{d}" fill="url(#{uid}-fill)"/><path d="{d}" fill="url(#{uid}-shade)"/>')
+    out.append(f'<ellipse cx="{cx - r * .45:.1f}" cy="{by - r * 1.35:.1f}" rx="{r * .12:.1f}" ry="{r * .3:.1f}" '
+               f'fill="#fff" opacity=".55" transform="rotate(24 {cx - r * .45:.1f} {by - r * 1.35:.1f})"/>')
+    cell = r * .13
+    ax, ay = cx - 4.5 * cell, by - r - 3.6 * cell
+    out.append('<path fill="#fff" d="' + ''.join(f'M{ax + c * cell:.1f} {ay + j * cell:.1f}h{cell:.2f}v{cell:.2f}h-{cell:.2f}z'
+               for j, row in enumerate(CLAUDE) for c, ch in enumerate(row) if ch == 'o') + '"/>')
+    for c, n in enumerate(weeks):
+        x = c0 + c * (sq + gap)
+        out += [f'<rect x="{x:.1f}" y="{base - (k + 1) * (sq + gap) + gap:.1f}" width="{sq:g}" height="{sq:g}" '
+                f'rx="{sq * .14:.1f}" fill="{green}"/>' for k in range(n)]
+    return ''.join(out)
+
+
+def banner(name):
+    """The tagline, and its baseline running on into the mark. Follows the reader's theme."""
+    t = THEMES[name]
+    s = Svg(1280, 300, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
+    s.text(72, 132, THESIS[0], 112, t['ink'], MONO, 500, spacing=-2)
+    s.text(72, 262, THESIS[1], 112, t['claude'][2], MONO, 500, spacing=-2)
+    CHECK.extend([(t['ink'], t['bg']), (t['claude'][2], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], 72 + 7 * (112 * .6 - 2) + 10, 1212, 262, 26, uid=name))
+    GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
+    s.save(f'banner-{name}.svg')
+
+
+def mark_inline():
+    """The mark for index.html's hero, coloured by the page's own tokens so it follows its theme."""
+    w, h = 236, 136
+    body = ledger('var(--code)', 'var(--keep)', 'var(--bar)', 0, w - 24, h - 8, 14, uid='hero')
+    return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-label="Corrections, one green square '
+            f'each, fewer every week, distilled into one orange drop">{body}</svg>')
+
+
+def icon_svg(size, full=True):
+    """The icon on black: the last weeks and the drop from 32 px up; at 16 px the drop alone."""
+    t, k = BRAND, size / 180
+    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">'
+    s += f'<rect width="{size}" height="{size}" fill="{t["bg"]}"/>'
+    if full:
+        s += ledger(t['code'][0], t['keep'][0], t['edge'], 0, 172 * k, 156 * k, 20 * k, axis=False, uid='icon',
+                    weeks=(3, 2, 1))
+    else:
+        s += f'<path d="{drop(size / 2, size * .9, size * .3)}" fill="{t["keep"][0]}"/>'
+    GRAPHIC.extend([(t['keep'][0], t['bg']), (t['code'][0], t['bg'])])
+    return s + '</svg>'
+
+
+def favicon_link():
+    """The tab icon for index.html's head, as one inline SVG: the drop on its own black square."""
+    svg = icon_svg(16, full=False).replace('"', "'")
+    return f'<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{quote(svg, safe=URI_SAFE)}">'
+
+
+def apple_touch_icon():
+    """The home-screen icon, 180 px (iOS rounds the corners)."""
+    write_png_source('apple-touch-icon.svg', icon_svg(180) + '\n')
+
+
+def share_card():
+    """The link preview (og:image), 1200 x 630: the name, the tagline running into the mark, the address."""
+    t = BRAND
+    w, h, margin = 1200, 630, 80
+    s = Svg(w, h, t, 'claude-code-learns: ' + ' '.join(THESIS), frame=False)
+    s.add(f'<style>@import url({FONT_CSS});</style>')   # render_png.py fetches it first, so offline fails loudly
+    s.text(margin, 128, 'claude-code-learns', 34, t['ink'], MONO, 500)
+    s.text(margin, 316, THESIS[0], 104, t['ink'], MONO, 500, spacing=-2)
+    s.text(margin, 436, THESIS[1], 104, t['claude'][2], MONO, 500, spacing=-2)
+    s.text(margin, 546, 'github.com/kat-titter/claude-code-learns', 24, t['muted'], MONO)
+    CHECK.extend([(t['ink'], t['bg']), (t['claude'][2], t['bg']), (t['muted'], t['bg'])])
+    s.add(ledger(t['code'][0], t['keep'][0], t['edge'], margin + 7 * (104 * .6 - 2) + 10, w - margin, 436, 24, uid='card'))
+    GRAPHIC.extend([(t['code'][0], t['bg']), (t['keep'][0], t['bg'])])
+    write_png_source('share-card.svg', s.head + '\n'.join(s.out) + '\n</svg>\n')
+
+
+def write_png_source(name, svg):
+    """Write an SVG that render_png.py turns into a committed PNG, and say when that PNG is now stale."""
+    path = os.path.join(HERE, name)
+    if not os.path.exists(path) or open(path).read() != svg:
+        STALE.append(name)
+    open(path, 'w').write(svg)
+
+
+def between_markers(html, name, content):
+    """Put content between html's <!--name--> and <!--/name--> markers; a missing marker is an error."""
+    start, end = f'<!--{name}-->', f'<!--/{name}-->'
+    a, b = html.find(start), html.find(end)
+    if not 0 <= a < b:
+        sys.exit(f'index.html has no {start} ... {end} markers')
+    return html[:a + len(start)] + content + html[b:]
+
+
+HOOKS = [('feedback-nudge.py', 1), ('skill-, touch-router.py', 1), ('prompt-nudge.py', 1), ('model-guard.py', 1),
+         ('scan-corrections.py', 1), ('skill-usage-log.py', 1),
+         ('add a line or log, never block', 0)]   # the first four add a line, the last two log
 
 
 def how_it_works(t):
-    s = Svg(740, 850, t, 'How it works: every turn, your correction becomes a one-line lesson; every week, scripts '
+    s = Svg(740, 866, t, 'How it works: every turn, your correction becomes a one-line lesson; every week, scripts '
             'read the notebook and outside posts, a weekly agent drafts at most five proposals, and the ones that '
             'need you come back to you, one yes per lane.')
     M, R, W = 175, 495, 220
     s.band(M, 40, 'every turn')
     s.human(60, 52)
-    s.node(M, 56, W, 146, 'code', 'hooks', HOOKS)
+    s.node(M, 56, W, 146, 'code', 'hooks', HOOKS, step=16)
     s.node(R, 56, W, 72, 'claude', 'Claude', [('in your session', 0)])
     s.edge([(94, 92), (M - 3, 92)]); s.label(134, 84, ['a correction'], 'middle')
     s.edge([(M + W, 82), (R - 3, 82)]); s.label(445, 74, ['a reminder,'], 'middle'); s.label(445, 101, ['likely skill'], 'middle')
@@ -214,20 +325,20 @@ def how_it_works(t):
     s.label(716, 714, ['open lane, and evidence', 'on a pass, if you opt in'], 'end')
     s.edge([(M, 778), (60, 778), (60, 133)])
     s.label(70, 634, ['your yes,', 'one per lane'])
-    s.key(826, KEY)
+    s.key(842, KEY)
     s.save(f'how-it-works-{name_of(t)}.svg')
 
 
 def how_it_works_phone(t):
     """The same graph in one column for a phone: the spine top to bottom, one rail each side."""
-    s = Svg(320, 1386, t, 'How it works, phone layout: every turn, your correction reaches a hook, Claude writes a '
+    s = Svg(320, 1402, t, 'How it works, phone layout: every turn, your correction reaches a hook, Claude writes a '
             'one-line lesson into your library; every week, scripts read the logs and outside posts, a weekly agent '
             'drafts at most five proposals, and they come back to you, one yes per lane.')
     X, W, A = 44, 246, 80
     s.band(X, 30, 'every turn')
     s.human(A, 44)
     s.edge([(A, 124), (A, 149)]); s.label(92, 141, ['a correction'])
-    s.node(X, 152, W, 146, 'code', 'hooks', HOOKS)
+    s.node(X, 152, W, 146, 'code', 'hooks', HOOKS, step=16)
     s.edge([(A, 298), (A, 335)]); s.label(92, 321, ['a reminder, the likely skill'])
     s.node(X, 338, W, 52, 'claude', 'Claude', [('in your session', 0)])
     s.edge([(A, 390), (A, 435)]); s.label(92, 418, ['a one-line lesson'])
@@ -252,12 +363,12 @@ def how_it_works_phone(t):
                                                                  ('evidence: on a pass, opt-in', 0), ('closed: hooks, installs', 0)])
     s.edge([(100, 1228), (100, 1250), (14, 1250), (14, 84), (55, 84)])
     s.label(X, 1272, ['back to you: one yes per lane'])
-    s.key(1310, KEY)
+    s.key(1326, KEY)
     s.save(f'how-it-works-phone-{name_of(t)}.svg')
 
 
 def check_repair(t):
-    s = Svg(740, 330, t, 'check-repair.js: each unit is built by an agent and checked by its exit code; a failing unit '
+    s = Svg(740, 346, t, 'check-repair.js: each unit is built by an agent and checked by its exit code; a failing unit '
             'is repaired alone, up to three rounds; a repair that passes becomes a candidate rule, and a unit still '
             'failing comes to you.')
     s.band(24, 40, 'each unit, in parallel')
@@ -271,13 +382,13 @@ def check_repair(t):
     s.edge([(430, 196), (430, 131)]); s.label(438, 156, ['a fix, up to', 'three rounds'])
     s.human(640, 182)
     s.edge([(476, 228), (610, 228)]); s.label(543, 220, ['still failing:'], 'middle'); s.label(543, 247, ['what was tried'], 'middle')
-    s.key(306, [k for k in KEY if k[0] != 'file'])
+    s.key(322, [k for k in KEY if k[0] != 'file'])
     s.save(f'check-repair-{name_of(t)}.svg')
 
 
 def check_repair_phone(t):
     """The same loop in one column for a phone; the pass branch takes the right rail."""
-    s = Svg(320, 672, t, 'check-repair.js, phone layout: an agent builds each unit, a check reads its exit code, a '
+    s = Svg(320, 688, t, 'check-repair.js, phone layout: an agent builds each unit, a check reads its exit code, a '
             'failing unit is repaired alone up to three rounds, a unit still failing comes to you, and a repair that '
             'passes becomes a candidate rule.')
     X, W, A = 40, 240, 80
@@ -293,7 +404,7 @@ def check_repair_phone(t):
     s.edge([(X + W, 202), (300, 202), (300, 532), (X + W + 3, 532)])
     s.label(292, 492, ['exit 0, after a fix'], 'end')
     s.node(X, 500, W, 64, 'keep', 'candidate rule', [('for the next split', 0)])
-    s.key(600, [k for k in KEY if k[0] != 'file'])
+    s.key(616, [k for k in KEY if k[0] != 'file'])
     s.save(f'check-repair-phone-{name_of(t)}.svg')
 
 
@@ -319,7 +430,7 @@ def mind_cell(s, x, y, w, cell):
     _, title, gloss, chips = cell
     t = s.t
     h = 66 + 24 * len(chips)
-    s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" fill="none" stroke="{t["hair"]}" stroke-width="1.4"/>')
+    s.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="none" stroke="{t["hair"]}" stroke-width="1.4"/>')
     s.text(x + 16, y + 26, title, 15, t['ink'], SANS, 600)
     s.text(x + 16, y + 46, gloss, 13, t['muted'])
     for i, (kind, label) in enumerate(chips):
@@ -329,7 +440,7 @@ def mind_cell(s, x, y, w, cell):
             s.add(f'<path d="M{x + 16} {cy - 12}H{x + 25}L{x + 30} {cy - 7}V{cy + 2}H{x + 16}Z" fill="{fi}" '
                   f'stroke="{st}" stroke-width="1.3"/>')
         else:
-            s.add(f'<rect x="{x + 16}" y="{cy - 12}" width="14" height="14" rx="3" fill="{fi}" stroke="{st}" '
+            s.add(f'<rect x="{x + 16}" y="{cy - 12}" width="14" height="14" rx="{0 if kind == "code" else 2}" fill="{fi}" stroke="{st}" '
                   f'stroke-width="1.5"/>')
         s.text(x + 38, cy, label, 13, t['ink'])
     CHECK.append((t['muted'], t['bg']))
@@ -338,7 +449,7 @@ def mind_cell(s, x, y, w, cell):
 
 def mind(t):
     """Memory, short and long, and cognition, about you and about itself: which files play each part."""
-    s = Svg(740, 476, t, MIND_TITLE)
+    s = Svg(740, 492, t, MIND_TITLE)
     cw, gap = 316, 60
     xs = (24, 24 + cw + gap)
     s.band(24, 36, 'memory')
@@ -347,13 +458,13 @@ def mind(t):
     s.label(370, 117, ['sorted'], 'middle'); s.label(370, 144, ['weekly'], 'middle')
     s.band(24, 236, 'cognition')
     mind_cell(s, xs[0], 252, cw, MIND[2]); mind_cell(s, xs[1], 252, cw, MIND[3])
-    s.key(456, KEY)
+    s.key(472, KEY)
     s.save(f'mind-{name_of(t)}.svg')
 
 
 def mind_phone(t):
     """The same four cells in one column for a phone."""
-    s = Svg(320, 880, t, MIND_TITLE)
+    s = Svg(320, 896, t, MIND_TITLE)
     x, w, y = 16, 288, 52
     s.band(x, 36, 'memory')
     y += mind_cell(s, x, y, w, MIND[0])
@@ -363,7 +474,7 @@ def mind_phone(t):
     s.band(x, y, 'cognition')
     y += 16
     y += mind_cell(s, x, y, w, MIND[2]) + 16
-    y += mind_cell(s, x, y, w, MIND[3]) + 36
+    y += mind_cell(s, x, y, w, MIND[3]) + 52
     s.key(y, KEY)
     s.save(f'mind-phone-{name_of(t)}.svg')
     return y
@@ -374,22 +485,28 @@ def name_of(t):
 
 
 if __name__ == '__main__':
-    for t in THEMES.values():
-        banner(t)
+    for name, t in THEMES.items():
+        banner(name)
         how_it_works(t)
         how_it_works_phone(t)
         check_repair(t)
         check_repair_phone(t)
         mind(t)
         mind_phone(t)
+    apple_touch_icon()
+    share_card()
     page = os.path.join(HERE, '..', 'index.html')
-    if os.path.exists(page):   # the page's copy of the character, between its <!--mark--> markers
+    if os.path.exists(page):   # the page's copy of the mark and its tab icon, between their markers
         html = open(page).read()
-        a, b = html.find('<!--mark-->'), html.find('<!--/mark-->')
-        if a >= 0 and b > a:
-            open(page, 'w').write(html[:a + 11] + mark_inline() + html[b:])
+        open(page, 'w').write(between_markers(between_markers(html, 'mark', mark_inline()), 'icon', favicon_link()))
+    for name in STALE:
+        print(f'{name} changed: run python3 assets/render_png.py to remake its PNG')
     bad = sorted({(a, b, round(contrast(a, b), 2)) for a, b in CHECK if contrast(a, b) < 4.5})
     for a, b, c in bad:
         print(f'text {a} on {b}: {c}:1, under 4.5')
-    print(f'{len(set(CHECK))} text/fill pairs checked, {len(bad)} under AA')
-    sys.exit(1 if bad else 0)
+    weak = sorted({(a, b, round(contrast(a, b), 2)) for a, b in GRAPHIC if contrast(a, b) < 3})
+    for a, b, c in weak:
+        print(f'mark {a} on {b}: {c}:1, under 3')
+    print(f'{len(set(CHECK))} text/fill pairs checked, {len(bad)} under AA; '
+          f'{len(set(GRAPHIC))} mark/ground pairs, {len(weak)} under 3:1')
+    sys.exit(1 if bad or weak else 0)

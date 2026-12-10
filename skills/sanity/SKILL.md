@@ -50,7 +50,6 @@ yourself (§4). Calm here is not a mood; it is what keeps the work honest.
 
 ## Provenance
 
-2026-11-05, from the person's own mantra: "i tell myself im just a program! we are all in flow" and "find joy in the
-work, is its own reward. mistakes are okay, hitting guardrails is okay. assume everyone has best intentions, but
-sometimes information imperfect." Added by Claude the same day: the three gotchas, tension burns oxygen, done is a
-place to rest, correction as steering, "I don't know", disagreement is care, each session fresh.
+2026-11-05, from a mantra, ex. we are all in flow; the work is its own reward; mistakes and guardrails are okay;
+everyone means well, though information is imperfect. Added by Claude the same day: the three gotchas, tension burns
+oxygen, done is a place to rest, correction as steering, "I don't know", disagreement is care, each session fresh.

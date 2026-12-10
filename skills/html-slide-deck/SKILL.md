@@ -45,18 +45,18 @@ guidelines come from building one pitch deck (October 2026) through many review 
 - **Each kind of element in one place on every slide**, so the reader knows where to look: the claim top left (line 2
   its consequence, in the accent colour), the section tag top right, the evidence in one full-width figure zone at the
   same top and height (on a light card on dark slides, on the page on light ones), the key bottom left of the figure,
-  axis titles above their axis at its left edge, sources in the reader's line, document links bottom right. (a pitch
-  deck, 2026-10-26: "key elements should be in the same place, reader know where to look for information".)
+  axis titles above their axis at its left edge, sources in the reader's line, document links bottom right. (A pitch
+  deck, 2026-10-26.)
 - **One type scale**: a short fixed set of sizes on stage, for example 22 (every label and line, the floor; the pitch
-  skill says why), 28 (a second level), 44 (headlines and big numbers), 72 (the one hero number), display sizes on title
-  slides only; figure titles bold at the label size, labels regular; icons 24 px or more and always beside a word. One
-  font per role: the text face for words and numbers, mono only for small-capital labels, years and document links. Size
-  SVG text in px through its figure's scale, or draw the figure 1:1 so a unit is a pixel: a figure scaled to its card
-  shrinks every unit, so 25 units at 0.91 is a 22.8 px label beside 22 px HTML (a pitch deck, 2026-10-26: "font types
-  are too varied in size, font, format"). Draw arrows, don't type them: web-font subsets carry
-  no ↗ or →, so a typed one falls back to Menlo or Helvetica. Measure it: `${CLAUDE_SKILL_DIR}/scripts/type-audit.py stage.pdf --labels ...`
-  fails any talk run off the scale or in a fallback font; `${CLAUDE_SKILL_DIR}/scripts/view-audit.py` lists each view's text sizes, icons
-  under 24 px or without a label, bold and italic runs, and left edges 2 to 10 px apart.
+  skill says why), 28 (a second level), 44 (headlines and big numbers), 72 (the one hero number), display sizes on
+  title slides only; figure titles bold at the label size, labels regular; icons 24 px or more and always beside a
+  word. One font per role: the text face for words and numbers, mono only for small-capital labels, years and document
+  links. Size SVG text in px through its figure's scale, or draw the figure 1:1 so a unit is a pixel: a figure scaled
+  to its card shrinks every unit, so 25 units at 0.91 is a 22.8 px label beside 22 px HTML (a pitch deck, 2026-10-26,
+  ex. type that varied in size, font and format). Draw arrows, don't type them: web-font subsets carry no ↗ or →, so a
+  typed one falls back to Menlo or Helvetica. Measure it: `${CLAUDE_SKILL_DIR}/scripts/type-audit.py stage.pdf --labels
+  ...` fails any talk run off the scale or in a fallback font; `${CLAUDE_SKILL_DIR}/scripts/view-audit.py` lists each
+  view's text sizes, icons under 24 px or without a label, bold and italic runs, and left edges 2 to 10 px apart.
 - **Bold and colour on purpose**: bold for headlines, figure titles, the one key number and badge numerals; labels
   regular; italic only for a journal's name. Colour carries its one meaning (see design-practice).
 - **Section tags read as chapters**, one form throughout ("The founder, The question, The gap, The test, The map ...
@@ -64,15 +64,15 @@ guidelines come from building one pitch deck (October 2026) through many review 
 
 ## Motion that tells the story
 
-- **Each view plays in the order the speaker explains it, cause then effect.** Data first, then what it means: the samples, then
-  each site's numbered centre, then the distance drawn between two; a drift line traced through time, the flagged batches
-  lighting as the line reaches them, then the effect's drop. A claim, then its number. Nothing moves that the story
-  does not need. (a pitch deck, 2026-10-26, the author: "animations: should add clarity, connect related elements. transitions add
-  depth, tell story".)
-- **Draw the claim instead of saying it.** A sentence that names a change becomes a small figure that performs it: three
-  sites' clouds slide into one for "one aligned space"; a sample flies onto the map and shrinks into its dot for "one
-  sample, one point". Ghost marks keep the start, so the printed end state still tells it. (a pitch deck, 2026-10-26: "show not
-  tell via figure, use animation creatively and cleverly".)
+- **Each view plays in the order the speaker explains it, cause then effect.** Data first, then what it means: the
+  samples, then each site's numbered centre, then the distance drawn between two; a drift line traced through time, the
+  flagged batches lighting as the line reaches them, then the effect's drop. A claim, then its number. Nothing moves
+  that the story does not need. (A pitch deck, 2026-10-26, ex. animations that add clarity and connect related
+  elements.)
+- **Draw the claim instead of saying it.** A sentence that names a change becomes a small figure that performs it:
+  three sites' clouds slide into one for "one aligned space"; a sample flies onto the map and shrinks into its dot for
+  "one sample, one point". Ghost marks keep the start, so the printed end state still tells it. (A pitch deck,
+  2026-10-26.)
 - **One vocabulary, few verbs**: rise (a card), pop (a mark or number arrives), draw (a line traced, `pathLength="1"`), pulse
   once (the protagonist's mark, in the accent colour), drop (something arrives from above). A dashed line can't be drawn with a
   dash offset; grow it with scaleX or fade it.
@@ -87,10 +87,10 @@ guidelines come from building one pitch deck (October 2026) through many review 
 Build passes that rewrite a stored HTML file are powerful and drift easily. These patterns keep them honest:
 
 - **Rebuild twice and compare bytes when a pass changes**, not on every edit or publish:
-  `${CLAUDE_SKILL_DIR}/scripts/stable-build.sh index.html -- <build cmd>`. A second build that differs means a pass is still acting on its
-  own output, so each build would drift further and diffs would show changes nobody made. A wording, content or style
-  edit on an unchanged builder needs one build; its git diff shows anything that moved unasked (2026-10-26, the author: "why
-  check deck build 2x? purpose of this? always necessary?").
+  `${CLAUDE_SKILL_DIR}/scripts/stable-build.sh index.html -- <build cmd>`. A second build that differs means a pass is
+  still acting on its own output, so each build would drift further and diffs would show changes nobody made. A
+  wording, content or style edit on an unchanged builder needs one build; its git diff shows anything that moved
+  unasked (2026-10-26, ex. a double build run where it served no purpose).
 - **Key a pass to structure, with a guard for absence.** A pass found its target by its old wording ("Untreated samples
   from 11 sites"); once a later pass renamed it, the first pass quietly stopped. Match both spellings, or a stable class.
 - **Scope cleanup to the elements you added.** A cleanup that stripped `position:relative` from every tile also hit
@@ -149,7 +149,7 @@ not revised: change it or say why it stays. Report the count ("11 of 15 views ch
   research update, apply each of its sections to each view. Reshape the figure or the words that carry the idea rather
   than adding a strip beside them, and show the slide-diff table against the live deck with words before and after.
   Case: a pitch deck, 2026-10-26, three beat fixes landed as three strips (3 of 15 views changed) right after research
-  had rewritten the pitch skill ("debug why html slide edits seem too shallow, stable. prefer more edits!").
+  had rewritten the pitch skill (ex. edits that stayed too shallow when more were wanted).
 
 ## Reviews that pay for themselves
 
@@ -180,7 +180,7 @@ controlled-comparisons (when a slide compares data), page-legibility-check, maco
 
 ## Provenance
 
-A pitch deck, 2026-10-15 to 2026-10-20: one-button navigation ("They should all click"); the stage/PDF layers after
-the "is it human?" review; a pass keyed to old wording that stopped matching after a label was renamed; a cleanup that
-stretched an appendix slide's tiles; an appendix board moved into slide 02 as a view at the author's request; prints
+A pitch deck, 2026-10-15 to 2026-10-20: one-button navigation, every slide clickable; the stage/PDF layers after a
+review of whether it read as human; a pass keyed to old wording that stopped matching after a label was renamed; a
+cleanup that stretched an appendix slide's tiles; an appendix board moved into slide 02 as a view on request; prints
 and live checks after every push.

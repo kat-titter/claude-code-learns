@@ -1,5 +1,5 @@
-"""Shared helpers for the capture-lesson scripts: where the config lives, which skill is the person's style skill,
-what counts as feedback, and how to read the person's own prompts from a transcript.
+"""Shared helpers for the capture-lesson scripts: where the config lives, which skill is the style skill,
+what counts as feedback, and how to read the typed prompts from a transcript.
 
 Import-safe: nothing runs on import (a hook that reads stdin at import time hangs whoever imports it).
 """
@@ -23,7 +23,7 @@ def style_skill(skills_dir=SKILLS):
     except OSError:
         pass
     found = sorted((d for d in os.listdir(skills_dir) if d.endswith('-style')), key=len) if os.path.isdir(skills_dir) else []
-    # one person's skill can have siblings (jo-style, jo-visual-house-style): the shortest is the style skill
+    # a style skill can have siblings (jo-style, jo-visual-house-style): the shortest is the style skill
     if found and all(d.startswith(found[0][:-len('style')]) for d in found):
         return found[0]
     return 'my-style'
@@ -66,7 +66,7 @@ def read_hook_input(stream):
 
 
 def user_prompts(path, tail_bytes=2_000_000):
-    """The person's own prompts in a transcript (JSONL), oldest first, read from its last tail_bytes: typed turns and
+    """The typed prompts in a transcript (JSONL), oldest first, read from its last tail_bytes: typed turns and
     messages queued while Claude was working. Skips tool results, injected text (isMeta) and harness messages, which
     also arrive as "user" turns."""
     out = []

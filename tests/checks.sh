@@ -8,6 +8,14 @@ ALL="python audit install watch check-repair mermaid privacy formatting"
 S=skills/capture-lesson/scripts
 MMDC=@mermaid-js/mermaid-cli@11.17.1
 say() { printf '%s\n' "$*"; }
+# seed_skill DIR NAME DESCRIPTION BODY: one skill folder with frontmatter the rubric reads, for the seeded checks
+seed_skill() { mkdir -p "$1/$2"; printf -- '---\nname: %s\ndescription: %s\nwhen_to_use: never\n---\n%s\n' "$2" "$3" "$4" > "$1/$2/SKILL.md"; }
+# seed_big_skill DIR: a skill named big, past BIG_SKILL_LINES, that opens with no principles (the audit's advice case)
+seed_big_skill() {
+  n=$(sed -n 's/^BIG_SKILL_LINES = \([0-9]*\).*/\1/p' "$S/audit-skills.py")
+  seed_skill "$1" big "A long seeded skill with no principles at its top, which the audit advises on and must never flag" \
+    "$(printf '## Gotchas\n'; i=0; while [ $i -lt $((n + 10)) ]; do printf -- '- **rule %s** with case %s.\n' $i $i; i=$((i+1)); done)"
+}
 SELF=$(cd "$(dirname "$0")" && pwd)/checks.sh   # before the cd, so a relative $0 still finds it
 cd "$(dirname "$0")/.." || exit 1
 
@@ -18,8 +26,24 @@ one() {
   case "$1" in
   python)   # every script parses (Python compiles, shell passes bash -n); code_audit.py flags a seeded repo on
             # four rules and passes a clean one; and the router's skill pick fires only where no skill has loaded:
-            # tool definitions and a quoted mention do not count as a load
+            # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
+            # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
+            # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets both notes on a
+            # terse advice prompt and nothing on harness text
     python3 -m py_compile skills/*/scripts/*.py
+    python3 skills/code-practice/scripts/review3_test.py >/dev/null
+    python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
+    python3 skills/prompt-practice/scripts/model-guard.py --test >/dev/null
+    python3 skills/prompt-practice/scripts/prompt-nudge.py --test >/dev/null
+    N=skills/prompt-practice/scripts/prompt-nudge.py
+    o=$(printf '%s' '{"prompt": "should i repot the fern now"}' | python3 "$N")
+    case "$o" in *Terse*'Advice question'*) ;; *) say "prompt-nudge lost a note on a terse advice prompt: $o"; return 1 ;; esac
+    o=$(printf '%s' '{"prompt": "<system-reminder> should i merge this"}' | python3 "$N")
+    [ -z "$o" ] || { say "prompt-nudge nudged harness text: $o"; return 1; }
+    python3 skills/code-practice/scripts/py_style_test.py >/dev/null
+    python3 skills/code-practice/scripts/slop_check_test.py >/dev/null
+    python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
+    python3 skills/code-practice/scripts/slop_check.py skills tests assets >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
     A=skills/code-practice/scripts/code_audit.py
     r=$(mktemp -d); git init -q "$r"
@@ -61,15 +85,37 @@ one() {
       done
     done
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
-  audit)    # the skill library passes its own audit with no flag at all
-    python3 "$S/audit-skills.py" --strict skills ;;
+  audit)    # the skill library passes its own audit with no flag at all; a big seeded skill with no principles
+            # gets advice, and the refactor gate, which reads --json, never counts it as a flag
+    python3 "$S/audit-skills.py" --strict skills
+    r=$(mktemp -d); seed_big_skill "$r"
+    python3 -c 'import importlib.util as u, json, subprocess, sys
+s = u.spec_from_file_location("g", sys.argv[1] + "/refactor-gate.py"); g = u.module_from_spec(s); s.loader.exec_module(g)
+v = json.loads(subprocess.run([sys.executable, sys.argv[1] + "/audit-skills.py", sys.argv[2], "--json"],
+                              capture_output=True, text=True).stdout)
+advice = v["skills"].get("big", {}).get("advice", [])
+bad = [k for k in g.audit(sys.argv[2], "big", "none-style")[0] if "no principles" in k]
+sys.exit("the audit gave the big seed no advice" if not any(a.startswith("no principles") for a in advice) else
+         f"the refactor gate counted advice as a flag: {bad}" if bad else 0)' "$S" "$r"
+    # a booster and a verification ritual are flagged; the same words quoted, or in lower case, are not
+    r=$(mktemp -d)
+    seed_skill "$r" hob "A seeded skill holding structure current models need less, which the audit must flag" \
+      "$(printf '## Gotchas\n- IMPORTANT: read the spec.\n- Double-check your work before replying.\n- An important detail, "MUST" quoted.\n')"
+    o=$(python3 "$S/audit-skills.py" "$r")
+    case "$o" in *'2 line(s) of structure current models need less'*) ;; *) say "the audit missed the boosters and rituals"; return 1 ;; esac
+    # a dated chat quote is flagged even when it wraps; a UI label after a date is not
+    r=$(mktemp -d)
+    seed_skill "$r" cq "A seeded skill holding one dated chat quote, which the audit must flag as a chat quote" \
+      "$(printf '## Gotchas\n- A case (a deck, 2026-10-26: "make it\n  pop").\n- A label (2026-10-25). **Per what**: "about 3 s".\n')"
+    o=$(python3 "$S/audit-skills.py" "$r")
+    case "$o" in *'1 dated chat quote(s)'*) ;; *) say "the audit missed the dated chat quote, or flagged the label"; return 1 ;; esac ;;
   install)  # the installer parses, a dry run writes nothing, a real run installs, re-runs and undoes in a temp HOME
     sh -n install.sh
     h=$(mktemp -d)
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci --dry-run
     [ -z "$(ls -A "$h")" ] || { say "the dry run wrote files:"; ls -A "$h"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci >/dev/null
-    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 6 ] || { say "install added $n hooks, want 6"; return 1; }
+    n=$(our_hooks "$h/.claude/settings.json"); [ "$n" = 11 ] || { say "install added $n hooks, want 11"; return 1; }
     grep -q capture-lesson "$h/.claude/CLAUDE.md" || { say "install wrote no routing to CLAUDE.md"; return 1; }
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --name ci)   # in $(), so a failing re-run stops the check
     case "$o" in *'hooks: nothing to add'*) ;; *) say "a re-run added hooks again"; return 1 ;; esac
@@ -82,20 +128,32 @@ one() {
     env -u CLAUDE_CONFIG_DIR HOME="$h" ./install.sh --uninstall >/dev/null
     [ "$(cat "$h/.claude/CLAUDE.md")" = "$(printf '# mine\n- a rule of my own')" ] || { say "uninstall did not give back your CLAUDE.md:"; cat "$h/.claude/CLAUDE.md"; return 1; } ;;
   watch)    # the routine scripts run: skills-watch writes its report offline, loose-ends passes its self-test and
-            # scans read only, practice-watch answers --help, skills-browser draws the library as one page
+            # scans read only, practice-watch ranks sources by quality, harness-trials judges fixed trials,
+            # skills-browser draws the library as one page
     h=$(mktemp -d)
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills skills --out "$h/out" --upstream
     [ -s "$h/out/$(date +%Y-%m-%d).md" ] || { say "skills-watch wrote no report"; return 1; }
+    # a big skill with no principles reaches the report's Health through the audit's own block
+    seed_big_skill "$h/seed"
+    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/skills-watch.py" --skills "$h/seed" --out "$h/seedout" --upstream
+    w="$h/seedout/$(date +%Y-%m-%d).md"
+    grep -q 'big\*\*: .*no principles' "$w" || { say "the weekly report lost the audit's no-principles note"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --test
     o=$(env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/loose-ends.py" --no-gh --no-state --roots "$h")
     case "$o" in '# Loose ends'*) ;; *) say "loose-ends printed no report"; return 1 ;; esac
     python3 "$S/skills-browser.py" --repo skills --out "$h/browser.html"
     grep -q '"path": "capture-lesson/SKILL.md"' "$h/browser.html" || { say "skills-browser drew no capture-lesson"; return 1; }
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/practice-watch.py" --help >/dev/null
+    python3 "$S/practice-watch.py" --self-test     # a lab's long-form post outranks a paper, a hot take, then hype
+    python3 "$S/harness-trials.py" --self-test     # helping, hurting and too early on fixed sessions
+    python3 "$S/touch-router.py" --test            # edits and commands route by touch; reads and repeats stay quiet
+    python3 skills/token-budget/scripts/project-ledger.py --test   # idle gaps capped; ongoing vs paused
+    env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/harness-trials.py" --skills "$h/none" >/dev/null
     env -u CLAUDE_CONFIG_DIR HOME="$h" python3 "$S/feed-trends.py" --help >/dev/null ;;
-  check-repair)   # the Workflow template, run against stub agents
+  check-repair)   # the Workflow template and the review-3 workflow, run against stub agents
     node --version
-    node tests/check-repair.test.mjs ;;
+    node tests/check-repair.test.mjs
+    node skills/code-practice/scripts/review-3.test.mjs ;;
   mermaid)  # every Mermaid block in README.md and AGENTS.md renders; a block that fails to parse fails here
     out=$(mktemp -d)
     for f in README.md AGENTS.md; do
@@ -108,7 +166,8 @@ one() {
     done ;;
   privacy)  # no email, home path or private word in a tracked file (the words live outside the repo: tests/privacy.py)
     python3 tests/privacy.py --test
-    python3 tests/privacy.py ;;
+    python3 tests/privacy.py
+    python3 skills/github-practice/scripts/secret-scan.py . >/dev/null ;;
   formatting)  # nothing public wraps where wrapping breaks a column layout
     python3 tests/formatting.py --test
     python3 tests/formatting.py ;;

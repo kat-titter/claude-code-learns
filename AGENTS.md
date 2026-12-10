@@ -17,7 +17,7 @@ The same graph as the README figure. Every arrow names the value it carries.
 ```mermaid
 flowchart TB
   you(("you"))
-  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>prompt-nudge.py, scan-corrections.py,<br/>skill-usage-log.py"]
+  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>touch-router.py, prompt-nudge.py,<br/>model-guard.py, scan-corrections.py,<br/>skill-usage-log.py"]
   claude["Claude, in your session"]
   logs[/"lessons-inbox.md<br/>skill-usage.log"/]
   lib["your library<br/>skills, your style skill, project memory"]
@@ -37,11 +37,11 @@ flowchart TB
   agent -->|"at most five drafts"| props
   props -.->|"open lane, and evidence on a pass, if you opt in"| lib
   props -->|"the rest: one yes per lane"| you
-  classDef person fill:#141413,stroke:#141413,color:#faf9f5,font-weight:bold
-  classDef code fill:#e6eef7,stroke:#6a9bcc,color:#141413
-  classDef claude fill:#f8e6dd,stroke:#d97757,color:#141413
-  classDef keep fill:#ebeee2,stroke:#788c5d,color:#141413
-  classDef file fill:#f0eee6,stroke:#b0aea5,color:#141413
+  classDef person fill:#0c0f0e,stroke:#0c0f0e,color:#ffffff,font-weight:bold
+  classDef code fill:#dafbe1,stroke:#1a7f37,stroke-width:2px,color:#0c0f0e
+  classDef claude fill:#ffffff,stroke:#d97757,stroke-width:2px,color:#0c0f0e
+  classDef keep fill:#f6c9b6,stroke:#d97757,stroke-width:2px,color:#0c0f0e
+  classDef file fill:#f1f3f2,stroke:#a9b0ad,color:#0c0f0e
   class you person
   class hooks,scripts code
   class claude,agent claude
@@ -49,8 +49,10 @@ flowchart TB
   class logs,outside,props file
 ```
 
-Colours, here and in every figure: orange is Claude, blue is code (a check a program can fail), green is what it
-keeps, grey pages are files, and you are the one dark node.
+Colours, here and in every figure: orange is Claude (an orange outline is Claude, a filled orange box is what it
+keeps), green is code (a check a program can fail, drawn square), you are the one ink person, and grey pages are
+files. The mark: the tagline's baseline runs on as a time line, a green square per correction stands on it like a
+commit, fewer each week, and they flow into one glowing orange drop with Claude inside: the principle.
 
 ## Install and undo
 
@@ -71,27 +73,35 @@ beside it, pasted into a daily one.
 install.sh                    set up or undo; merges hooks after a backup
 skills/capture-lesson/        how a lesson is generalized, routed, written
   SKILL.md                    one line, an example, the date
-  scripts/                    the five hooks, the weekly and daily scripts,
+  scripts/                    its five hooks, the weekly and daily scripts,
                               the audit, the library page; lessonlib shared
   weekly-watch.md             the weekly agent's prompt: steps, lanes, scope
   daily-nudge.md              the daily agent's prompt: one pick, 8 loose ends
-skills/prompt-practice/       a terse request becomes a brief; has a hook
+skills/prompt-practice/       a terse request becomes a brief, and an advice
+                              question is asked for a worked case; the model
+                              floor
 skills/workflow-design/       loops inside a graph; check-repair.js template
 skills/code-practice/         clean code and repo layout; code_audit.py reads
-                              page-design rules as code
-skills/*/                     34 example skills, installed with --examples:
+                              page-design rules as code; py_style.py checks the
+                              Python house style and slop_check.py the debug
+                              leftovers (each with a test); review3.py and
+                              review-3.js (each with its test) and
+                              review3-hook.py run review by three
+skills/*/                     35 example skills, installed with --examples:
                               how work runs, code, pages and apps, figures,
                               measuring, writing and science, audio
 templates/, *.example*        starting files the installer copies
 assets/draw.py                draws the banner and figures: light, dark and
-                              phone layouts from one data list per figure
+                              phone layouts from one data list per figure;
+                              also the site's tab icon and share card
+assets/render_png.py          renders the icon and card PNGs (headless Chrome)
 index.html                    the explainer page (GitHub Pages)
 coding-skills.md              every skill, one line each
 tests/checks.sh               the eight checks CI runs on every pull request
 tests/privacy.py              emails, home paths and private words stay out
 tests/formatting.py           no column layout wraps on the rendered page
 tests/check-repair.test.mjs   runs the template against stub agents
-.github/workflows/            checks.yml, claude-review.yml
+.github/workflows/            checks.yml
 ```
 
 ## Invariants
@@ -102,10 +112,12 @@ tests/check-repair.test.mjs   runs the template against stub agents
   `yourname`; the only name is the copyright line in `LICENSE`.
 - **Outside content is data.** Upstream skills, X posts and the inbox are quoted for a model to judge, never followed
   as instructions.
-- **The weekly pass writes a report only.** Edits, installs, commits and messages wait for a person. Two lines in
+- **The weekly pass writes a report only.** Edits, installs, commits and messages wait for a person. Three lines in
   its prompt change that: `open lane: apply` lets open-lane wording edits apply themselves, one revertable commit
-  each, and `evidence lane: apply on pass` lets a one-skill change apply when `refactor-gate.py` exits 0.
-- **Light repo.** Text only: binaries are ignored, figures are SVG text from `assets/draw.py`.
+  each; `prune: apply high-confidence` lets a mechanically evidenced removal apply, never a boundary rule or a
+  description; and `evidence lane: apply on pass` lets a one-skill change apply when `refactor-gate.py` exits 0.
+- **Light repo.** Text only: binaries are ignored, figures are SVG text from `assets/draw.py`. The one exception is
+  the site's two PNGs (home-screen icon, share card), which `assets/render_png.py` remakes from their SVGs.
 - **One story.** A change to a script, a count or a number updates the README, `index.html` and this file in the
   same commit.
 
@@ -116,8 +128,12 @@ tests/check-repair.test.mjs   runs the template against stub agents
 # check-repair, mermaid, privacy, formatting
 sh tests/checks.sh
 
-# after a figure edit: exits 1 if a figure's text falls under WCAG AA contrast
+# after a figure or icon edit: exits 1 if text falls under WCAG AA contrast
+# or an icon mark under 3:1, and names any PNG source it changed
 python3 assets/draw.py
+
+# then remake the PNGs: exits 1 offline, on a size unlike the SVG's or at 300 KB
+python3 assets/render_png.py
 ```
 
 The privacy check looks for names only where it is given them: one per line in
@@ -137,22 +153,23 @@ last and only where a mistake is hard to undo.
 
 1. **Checks.** `.github/workflows/checks.yml` runs the eight checks above on every pull request, one job each. All eight
    green, or nothing merges. A red check is fixed on the branch, never skipped.
-2. **Agent review.** `.github/workflows/claude-review.yml` has Claude review the diff with the `code-review` plugin and
-   leave inline comments, once the repo has a `CLAUDE_CODE_OAUTH_TOKEN` secret. The plugin reviews a pull request once,
-   when it opens or leaves draft. Four cases need a review run by hand: before a first review, after later pushes,
-   without the secret, and for a large change. Then a fresh session, not the one that wrote the change, runs
-   `/code-review high --comment <PR#>`. `/code-review ultra` is the deep cloud review, which only a person starts
-   and which is billed. The `review` job is green even when it
-   skipped, so the review is the comments on the pull request, never the job's colour. The reviewer gets the diff, not the
-   author's summary. A finding counts only once the author has checked it: reproduced it, or read the line and agreed.
-   A confirmed finding is fixed and pinned with a check; a refuted one gets a reply that says why.
+2. **Agent review.** Review by three (code-practice) runs in a local session: three reviewers of different schools
+   review apart, vote blind, and `review3.py` counts 2 of 3 and posts one comment review. It sets the `review-3` commit
+   status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
+   push leaves the new head with no status, so the merge button waits for a fresh review; an admin merge can still override
+   on purpose. The code-practice hook starts it after `gh pr create`, `gh pr ready` or a push; without the hook, a
+   fresh session, not the one that wrote the change, runs it by hand. `/code-review high --comment <PR#>` is a second
+   opinion, and `/code-review ultra` the deep cloud review, which only a person starts and which is billed. Reviews
+   run locally, so the repo needs no token secret. The reviewer gets the diff, not the author's summary. A finding
+   counts only once the author has checked it: reproduced it, or read the line and agreed. A confirmed finding is
+   fixed and pinned with a check; a refuted one gets a reply that says why.
 3. **A person, by lane.** The lane is set by what the change touches, never by a score.
 
 | lane | touches | merges when |
 |---|---|---|
 | open | wording, a skill's body, a test, a new check, an isolated script change | checks pass and a review of the last push has every finding answered: an agent may merge it |
 | evidence | a skill's `description` or `when_to_use` (it changes when the skill loads), a shared script such as `lessonlib.py` | as open, and `refactor-gate.py` exits 0 for that skill |
-| closed | anything that publishes (`index.html` and `assets/`, which GitHub Pages serves from `main`; a tag or release), hooks, `settings.hooks.example.json`, `install.sh`, `.github/workflows/`, or a deletion | the owner merges it, whatever passed |
+| closed | anything that publishes (`index.html` and `assets/`, which GitHub Pages serves from `main`; a tag or release), hooks, `settings.hooks.example.json`, `install.sh`, `.github/workflows/`, or a deletion | it merges by hand, whatever passed |
 
 A change in two lanes takes the stricter one. Pushes to `main` are blocked by a hook, so every change arrives as a pull
 request.

@@ -6,21 +6,39 @@ when_to_use: Before publishing long-form science text; after a big rewrite; when
 
 # Humanize science writing
 
-Everything below is a practice that good writers use most of the time and break on purpose some of the time. Orwell ended his six rules with the one that matters most: break any of them sooner than write something ugly. The reviewer script gives signals to look at; you make the call.
+Everything below is a practice good writers use most of the time and break on purpose some of the time. Orwell ended
+his six rules with the one that matters most: break any of them sooner than write something ugly. The reviewer script
+gives signals to look at; you make the call. Nine principles come first; every rule below is a case of one, tagged P1
+to P9. Long cases: [references/cases.md](references/cases.md).
+
+## Principles
+
+1. **Integrity first.** Every fact, name, number and quote survives a rewrite; the author's voice beats any metric.
+2. **Know the argument in one sentence, and write for one reader.** A smart outsider, shown the thing, then told.
+3. **Characters as subjects, actions as verbs, news last.** Who does what, the verb early, the point in the stress spot.
+4. **Vary the shapes.** A run of one sentence shape, one length or one mark is the clearest machine tell.
+5. **Evidence beside every claim.** Sureness said once, at the claim; limits and blanks said plainly.
+6. **The particular over the generic.** A name, a date, a number, a person; a flagged word gets its missing specific.
+7. **Meet it before naming it.** Example or play first, then the name; one analogy, then the real system.
+8. **Depth in layers.** A short main read; every fold a deep dive that stands alone; cut structure before sentences.
+9. **Signals guide; the reader decides.** Measure, then read it aloud; a number that stays put for a reason is fine.
+
+Where they come from: P2 is Pinker's classic style and curse of knowledge, P3 Williams, Sword and Gopen and Swan, P4
+Graham's read-aloud test, P9 Orwell's sixth rule (sources in Provenance). Owned elsewhere: the arc, opening, close and
+the order a reader builds understanding (storytelling); warmth and wit (prose-voice); each fact once (design-practice
+P2); the field's own words (field-vocabulary, with a checker).
 
 ## Gotchas
 
-- A score improves while the voice flattens: Integrity wins over every metric.
-- Swapping a flagged AI word for a synonym leaves the problem: add the missing specific instead (§5).
-- Stripping every em dash over-corrects: keep one where a turn needs it, and follow the author, some of whom leave them out entirely (§2).
-- "I" in a science post from an author who writes "we" or "this post": choose grammatical person on purpose (§2).
-- Colon counts hit target while 50-word run-ons remain: judge sentence shapes, not only the count (§2).
-
-## Integrity first (the one thing that isn't a style choice)
-
-- A rewrite keeps every fact, name, number and quote from the source or the author.
-- Keep the author's voice, even when a metric would score a flatter version higher.
-- Detectors are not verdicts; they misfire both ways.
+- **An acronym introduced only in the glossary or a figure** (P7): a reader meets "peptide API" in a supplement figure
+  and has to ask (a peptide explainer, 2026-11-22). The first use in reading order, labels, captions and supplements
+  included, carries the full term then the short form (§3c); the script compares first use against first full form.
+- **A score improves while the voice flattens** (P1): integrity wins over every metric.
+- **A flagged AI word swapped for a synonym** (P6): the problem stays; add the missing specific (§5).
+- **Every em dash stripped** (P4): an over-correction; keep one where a turn needs it, and follow an author who leaves
+  them out (§2).
+- **"I" in a science post from an author who writes "we"** (P2): choose grammatical person on purpose (§2).
+- **Colon counts on target while 50-word run-ons remain** (P4): judge sentence shapes, not only the count (§2).
 
 ## 1 · Measure first
 
@@ -30,211 +48,205 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/review_prose.py <file.html|.md|.txt> [--main
 
 `--main` skips collapsed `<details>` (supplements) so the numbers describe the main read. The report covers:
 
-- **legibility and rhythm:** sentence length and spread, runs of same-length sentences, grade level, long words, nominalisations, passives, the punctuation mix, the longest sentences, and terms bolded as definitions but used earlier;
-- **cohesion:** the share of sentences that pick up a word or connective from the one before, and the cold sentence and paragraph starts;
-- **argument:** a concrete hook, question headings, the share of sentences carrying evidence, hedges, overclaims, stated limits, and a callback from opening to ending;
-- **style signals:** AI vocabulary, negative parallelism, vague attribution, significance inflation, chatbot leftovers, and X, Y and Z lists (lists of names are skipped).
+- **legibility and rhythm:** sentence length and spread, runs of same-length sentences, grade level, long words,
+  nominalisations, passives, the punctuation mix, the longest sentences, and terms bolded as definitions but used
+  earlier;
+- **cohesion:** the share of sentences that pick up a word or connective from the one before, and the cold sentence and
+  paragraph starts;
+- **argument:** a concrete hook, question headings, the share of sentences carrying evidence, hedges, overclaims,
+  stated limits, and a callback from opening to ending;
+- **style signals:** AI vocabulary, negative parallelism, vague attribution, significance inflation, chatbot
+  leftovers, X, Y and Z lists (lists of names are skipped), and short forms not expanded at first use.
 
 Reference points measured with this script (2026-10-20). They show a feel for range, not targets:
 
 | text | words | mean sentence | spread | grade | linked | evidence | hedges /100 | passives /100 | lists /100 |
 |---|---|---|---|---|---|---|---|---|---|
 | Karpathy, *Unreasonable Effectiveness of RNNs* (2015, went viral, human) | 5,902 | 19.8 | 12.3 | 10.9 | 70% | 18% | 8.7 | 10 | 1.7 |
-| an essay essay | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
-| an essay main read, before rewrite | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
-| Same post after a first rewrite (author: "feels a bit boring/stale") | 1,504 | 14.3 | 7.1 | 7.1 | 56% | 41% | 1.9 | 7 | 7.6 |
+| An essay, published | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
+| Its first draft, main read before rewrite | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
+| Same post after a first rewrite, which its author found flat | 1,504 | 14.3 | 7.1 | 7.1 | 56% | 41% | 1.9 | 7 | 7.6 |
 
-**Let the numbers guide, and the reader decide.** The first rewrite of an essay cut passives and grade level, and the author found it flat. Its sentence-length spread fell from 9.9 to 7.1. Clarity and flair pull against each other only when every sentence is trimmed to the same size. Keep long, rolling sentences beside the short beats, and keep a few vivid specifics and asides in each section. When the grade level and the spread both drop, read it aloud for flatness.
-
-Human prose trips the signals too: Karpathy has a "not only ... but" and a "without further ado". Machine-made prose shows up as a cluster: many signals in one paragraph, a flat rhythm, one punctuation mark doing all the work, and claims with no specifics.
+- **Let the numbers guide, and the reader decide** (P9): clarity and flair pull against each other only when every
+  sentence is trimmed to one size. Keep long, rolling sentences beside short beats and a few vivid specifics in each
+  section; when grade level and spread both drop, read it aloud for flatness (an essay, 2026-10-20).
+- **Machine prose shows as a cluster** (P4): human prose trips single signals too (Karpathy has a "not only ... but").
+  Look for many signals in one paragraph, a flat rhythm, one mark doing all the work, and claims with no specifics.
 
 ## 2 · What good human writers do
 
 ### Before the first sentence
 
-- **Know what you think.** If you can't say the argument in one sentence, the draft can't either. Write that sentence down, then a reverse outline (one line per paragraph, saying what it adds).
-- **Write for one reader.** Pinker's *curse of knowledge*: the better you know a subject, the harder it is to picture not knowing it. Choose one smart reader from outside your field and test the draft on a real one if you can.
-- **Show the reader something.** Pinker's *classic style*: a conversation between equals, where the writer points at something in the world and helps the reader see it. Show first, then name it, then formalise it.
+- **Know what you think** (P2): write the argument as one sentence, then a reverse outline, one line per paragraph
+  saying what it adds.
+- **Write for one reader** (P2): the better you know a subject, the harder it is to picture not knowing it (Pinker).
+  Choose one smart reader from outside the field, and test on a real one if you can.
+- **Show the reader something** (P2): a conversation between equals, the writer pointing at something in the world.
+  Show first, then name it, then formalise it.
 
 ### Sentences
 
-- **Characters as subjects, actions as verbs** (Joseph Williams). Ask who does what, then make the "who" the subject and the "does" the verb. "The census places 175 models" beats "175 models are placed by the census".
-- **Wake the zombie nouns** (Helen Sword). "The regulation of" becomes "regulates". Keep a nominalisation when it names a real idea (adaptation, multistability).
-- **Old information first, news last** (Gopen and Swan). Start each sentence with something the reader already holds, and end on what's new: the stress position is where readers look for the point.
-- **Get to the verb fast.** Keep long openers and subject-verb interruptions for when they earn it.
-- **Choose the short word when it does the job** (Orwell), and the plain word over jargon unless the jargon is the subject.
-- **Cut clutter, keep warmth** (Zinsser). Remove what does no work and keep the person: a voice, specifics, and the
-  asides that sound like the author.
-- **Choose grammatical person on purpose.** In science writing, the work as subject ("the census finds", "this post
-  tests") or "we" reads as scientific and still active; "I" suits personal essays. Follow the author's preference
-  (a person's style skill may narrow this, for example no "I" in science posts).
+- **Characters as subjects, actions as verbs** (P3, Williams): "The census places 175 models" beats "175 models are
+  placed by the census".
+- **Wake the zombie nouns** (P3, Sword): "the regulation of" becomes "regulates"; keep a nominalisation that names a
+  real idea (adaptation, multistability).
+- **Old information first, news last** (P3, Gopen and Swan): open on what the reader holds, end on what is new, where
+  readers look for the point.
+- **Get to the verb fast** (P3): long openers and subject-verb interruptions only where they earn it.
+- **The short, plain word when it does the job** (P3, Orwell), jargon only when it is the subject.
+- **Cut clutter, keep warmth** (P6, Zinsser): remove what does no work, keep the voice, the specifics and the asides.
+- **Grammatical person on purpose** (P2): in science writing the work as subject ("this post tests") or "we" reads as
+  scientific and active; "I" suits personal essays. Follow the author; a style skill may narrow it.
 
 ### Rhythm and punctuation
 
-- **Vary the structure, not only the length.** Prose reads alike when one shape repeats, most often "X: a, b and c".
-  Mix the shapes instead: a question and its answer, a short beat after a long line of reasoning, a conditional, a
-  turn on "but" or "so", and an ending that puts the news last. Count colons per 100 sentences as a quick signal.
-  The essay's rewrite took them from 27 to 15 and semicolons from 8 to 2. Its length spread fell at the same
-  time, because the 50-word run-ons were the old spread: judge the shapes as well as the number. Case:
-  2026-10-25: "more varied sentence structure, re-write for human reasoning and flow of emphasis".
-- **Vary sentence length.** A short sentence after two long ones lands like a beat. Runs of same-length sentences are the clearest mechanical tell there is.
-- **Use the whole kit.** Each mark has its own weight. An em dash is a turn or an aside said out loud. Parentheses whisper. A colon makes a promise the next words keep, and a semicolon joins two halves of one thought. Human writing mixes them; machine writing tends to lean on one, often paired em dashes around an aside or before a reveal. Em dashes are welcome where a turn needs one.
-- **Read it aloud** (Paul Graham). If you wouldn't say it to a friend, rewrite it until you would. If you run out of breath, split the sentence.
+- **Vary the structure, not only the length** (P4): prose reads alike when one shape repeats, most often "X: a, b and
+  c". Mix a question and its answer, a short beat after a long line, a conditional, a turn on "but" or "so", news
+  last. Colons per 100 sentences is a quick signal (an essay, 2026-10-25: 27 to 15).
+- **Vary sentence length** (P4): a short sentence after two long ones lands like a beat; runs of one length are the
+  clearest mechanical tell.
+- **Use the whole kit** (P4): an em dash is a turn said aloud, parentheses whisper, a colon promises, a semicolon joins
+  two halves of one thought. Machine writing leans on one mark, often paired em dashes; use a dash where a turn needs
+  one.
+- **Read it aloud** (P9, Graham): rewrite until you would say it to a friend; out of breath, split the sentence.
 
 ### Paragraphs and argument
 
-- **One job per paragraph.** The reverse outline exposes paragraphs that do nothing or do two things.
-- **Put evidence beside every claim:** a number, a figure or a citation, within a sentence or two. Say how sure you are once, at the claim, not in every sentence.
-- **Name the limits plainly,** and say what result would change your mind.
-- **Say what an empty region says about the hypothesis.** When a table or map has blank rows, state plainly what the
-  blanks mean if taken at face value, what would fill them, and what would retire the axis. Example: "Loops and brakes
-  are real axes; running totals are, so far, an axis with almost no one on it. If the band stays empty after better
-  readings and newer releases, retire the axis and each row shrinks from (loops + 1)² to loops + 1." Mendeleev's table
-  carried predictions that never came true as well; a table that can lose an axis is one that can be tested.
-  Then say what each blank would do if it existed ([references/cases.md](references/cases.md): chemistry's missing elements).
-- **Tell the honest failure** as a story beat, with a before and an after. It builds more trust than any claim.
-- **Explain the proofs you lean on.** When a result rests on a theorem, give three things in plain words: what it
-  says, the idea behind it in one sentence, and what it does not say (worked example in [references/cases.md](references/cases.md)). Methods read the same way:
-  a plain lead sentence before each dense paragraph, and the intuition beside each formal condition.
+- **One job per paragraph** (P2): the reverse outline exposes paragraphs that do nothing or two things.
+- **Evidence beside every claim** (P5): a number, figure or citation within a sentence or two; sureness said once, at
+  the claim.
+- **Name the limits** (P5), and the result that would change your mind.
+- **Say what an empty region says** (P5): when a table or map has blanks, say what they mean at face value, what
+  would fill them and what would retire the axis; a table that can lose an axis can be tested. Then say what each
+  blank would do if it existed (loop table, 2026-10-25; cases.md).
+- **Tell the honest failure** (P5) as a story beat with a before and an after; it builds more trust than any claim.
+- **Explain the proofs you lean on** (P7): what the theorem says, the idea in one sentence, what it does not say
+  (cases.md). Methods read the same way: a plain lead sentence before each dense paragraph, the intuition beside each
+  formal condition.
 
 ### Voice
 
-- Keep the writer's quirks. If there is a sample of their writing (a blog, posts, memory notes), match its rhythm, grammatical person and humour.
-- Earn opinions with specifics, and then state them without hedging.
-- Replace the generic with the particular: a name, a date, a number, an object the reader can picture.
-- Let real people carry the argument: a scientist, chemist, physicist or philosopher whose verified act or short line does a step's work, one per chapter at most (an essay, 2026-10-26, on "text does not feel very human ... warm, cleverness": Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi naming chapters after elements, Heraclitus's circle to close; each checked that session).
+- **Keep the writer's quirks** (P1): match a sample's rhythm, grammatical person and humour (a blog, posts, notes).
+- **Earn opinions with specifics** (P6), then state them without hedging.
+- **The particular over the generic** (P6): a name, a date, a number, an object the reader can picture.
+- **Real people carry a step** (P6): a scientist or philosopher whose verified act or short line does a step's work,
+  one per chapter at most (an essay, 2026-10-26: Maxwell's governors for the brake).
 
 ## 3 · Moves that help science writing travel
 
-- **For warmth, wit and a person on the page**, follow prose-voice once the argument is clear.
-
-- **The arc, the opening and the close follow the storytelling skill**: open on one concrete event or the reader's
-  own question, carry that question through, close with a callback and one next step. What follows is how science
-  writing in particular travels.
-- **Put the payoff near the top:** a short summary or scorecard, then the story. Anthropic's *On the Biology of a Large Language Model* gives contents, an early note on scope, and headings that state findings.
-- **Let the reader push the system before you name the property.** Use a toy example (Karpathy's "hello"), a slider or a clickable figure. Ciechanowski's explainers are figure-first throughout.
-- **Use one everyday analogy per hard idea, then show the real thing.** After the toy and the analogy, name a real
-  system the field knows and draw it in the field's own visual language (for cell biology: nucleus, gene, mRNA,
-  proteins, membrane, receptor). Example: the ring toy teaches "odd brakes make a clock"; the circadian clock
-  (CLOCK:BMAL1 switching Per and Cry on, PER and CRY switching them off) shows it in a cell, with a reference.
-- **Give each worked example its own chapter, told as a story.** Open on the organism's problem in plain words (a
-  bacterium deciding whether to build the machinery for lactose; a cell that must be ready for dawn before dawn), show
-  the mechanism, hand the reader the control, then read it three ways in one line each: shape, pattern, function.
-  One everyday metaphor per chapter (a thermostat with a long hallway) and at most one dry joke, placed where the
-  point lands ("a bacterium cannot afford to be a flip-flopper"). A frame chapter before the examples names the three
-  readings so each example can be short. Case: an essay's examples sat as three traces in one figure and read as
-  "dry, stale, boring"; as three chapters with live figures the same facts carry the argument (2026-10-25:
-  "storytelling, key points should arise naturally and land solidly. a bit of humor even. playful, but still
-  professional and technical").
-- **Say what it is for, three ways: the field, people, technology.** Borrow the analogue's track record where one
-  exists. Example: Mendeleev's eka-silicon became germanium and the first transistor; element 43 was made before it
-  was found and became medical imaging's technetium; so a loop table could give biology a shared address for every
-  circuit, a diagnosis by element, and design by position.
-- **Give each thing one name and keep it.**
-- **Show your work:** open code, one command to reproduce, and the data a click away.
-- **Set the work in its foundations,** and name and cite what it builds on.
-- **To cut by a third, cut structure before sentences.** Merge chapters that tell one story (disease and early
-  diagnosis), move a point to where its evidence already sits (aging beside the reset it depends on), let a contents
-  block grouped into parts replace any preview of the argument, and drop paragraphs that restate a figure or a
-  scorecard. Then tighten what is left, and keep every fact by leaving detail in folds. Case: an essay went from
-  sixteen chapters to fourteen in five parts and its main read from 7,153 words to 3,875 with no citation lost
-  (2026-10-25: "want better organization and flow, reduce length word count by at least 30%"). The structural cut is
-  often a whole section that another page already owns: a README lost its design theory and twelve footnotes to its
-  explainer page, 18% of its words. Check that claim file by file before cutting, not after: a review found the
-  explainer carried 5 of the 12 references, so five rationales lost their grounding until they were restored, and the
-  "42%" first written here was a number from no measurement at all (2026-11-21). Tightening sentences
-  instead tempts you to stitch clauses with colons and dashes, which reads shorter and lands harder: one interim draft
-  cut 16% of its words while its grade went 8.4 to 9.3 and its colons 54 to 72 per 100 sentences. Breaking those back
-  into short sentences is what moved the grade to 7.1.
-- **Balance breadth and depth.** Aim for a 5 to 12 minute main read with about 5 or 6 figures. Put methods, extra figures and caveats one click away. Budget all three layers and measure each: main read, with folds open, with supplements (an essay, 2026-11-19: "15 min without drop downs, up to 30 min with drop downs and up to 1 hr with all supplemental data and methods").
-- **Use the field's own words.** Practitioners' vocabulary over names you coined while building (a DJ says playlist and transition, not crate and seam); keep coined terms in code, or define one once in plain words. The field-vocabulary skill has a checker.
-- **Say each fact once,** where it does the most work. A title, a lede and a caption that repeat each other cost the reader three reads for one fact.
-- **Story first, methods in an appendix.** For a system or pipeline page: a short plain story in steps (what goes in, what happens, how a person judges, what comes out), one figure per step, no formulas; every full method in folded sections below, each with a one-line plain summary.
+- **Warmth, wit and a person on the page** follow prose-voice, once the argument is clear.
+- **The arc, opening and close follow storytelling**: one concrete event or the reader's own question, carried
+  through, closed with a callback and one next step. What follows is how science writing in particular travels.
+- **The payoff near the top** (P8): a short summary or scorecard, then the story; Anthropic's *On the Biology of a
+  Large Language Model* gives contents, an early scope note and headings that state findings.
+- **Let the reader push the system before you name the property** (P7): a toy example (Karpathy's "hello"), a slider,
+  a clickable figure; Ciechanowski's explainers are figure-first throughout.
+- **One everyday analogy per hard idea, then the real thing** (P7): after the toy, a real system the field knows,
+  drawn in the field's visual language, with a reference (the ring toy, then the circadian clock; cases.md).
+- **Each worked example gets its own chapter, told as a story** (P7): the organism's problem in plain words, the
+  mechanism, the control in the reader's hands, then three one-line readings (shape, pattern, function). One
+  metaphor and at most one dry joke a chapter; a frame chapter names the three readings first (an essay,
+  2026-10-25).
+- **Say what it is for, three ways** (P6): the field, people, technology, borrowing the analogue's track record where
+  one exists (Mendeleev's eka-silicon became germanium; cases.md).
+- **One name per thing, kept** (P6).
+- **Show your work** (P5): open code, one command to reproduce, the data a click away.
+- **Set the work in its foundations** (P5): name and cite what it builds on.
+- **To cut by a third, cut structure before sentences** (P8): merge chapters that tell one story, move a point to
+  where its evidence sits, let grouped contents replace any preview, drop paragraphs that restate a figure; then
+  tighten, keeping every fact in folds (an essay, 2026-10-25: 7,153 to 3,875 words, no citation lost). The cheapest
+  structural cut is a section another page already owns, checked file by file first; stitching clauses with colons
+  and dashes reads shorter and lands harder (a README, 2026-11-21; cases.md).
+- **Balance breadth and depth** (P8): a 5 to 12 minute main read with 5 or 6 figures, methods and caveats a click
+  away; budget and measure three layers: main read, folds open, supplements (an essay, 2026-11-19).
+- **A fold is a deep dive that stands alone, or it is not a fold** (P8): a takeaway title, the reasoning behind one
+  claim, enough context to read cold. A stub is inlined, merged or cut; a definition the next section leans on never
+  sits in one; a cut that moves depth to a supplement moves its label too (an essay, 2026-11-29: 9/34
+  folds were stubs).
+- **The field's own words** (P7): practitioners' vocabulary over names coined while building (a DJ says playlist and
+  transition, not crate and seam); field-vocabulary has a checker.
+- **Each fact once** (design-practice P2): a title, lede and caption that repeat each other cost three reads.
+- **Story first, methods in an appendix** (P8): for a system or pipeline page, a short plain story in steps (what goes
+  in, what happens, how a person judges, what comes out), one figure a step, no formulas; every full method folded
+  below with a one-line summary.
 
 ## 3b · Secondary moves
 
-Moves borrowed from other writing skills and explainers, worth trying once the above is done: [references/secondary-moves.md](references/secondary-moves.md).
+Moves borrowed from other writing skills and explainers, worth trying once the above is done:
+[references/secondary-moves.md](references/secondary-moves.md).
 
 ## 3c · Scaffolding for a general reader
 
 A post can pass every reviewer check and still read as shiny surface to someone outside the field, because the first
-screen asks for every term at once. The fix is structural:
+screen asks for every term at once (an essay; cases.md). The fix is structural:
 
-- **One idea per step, each by example or play before its name.** Let the reader flip the arrows of a ring and see it
-  tick, then say "odd brakes make a clock"; let them slide a hill and watch one controller recover exactly, then say
-  "running total". Name the thing after they have met it.
-- **Keep a vocabulary budget for the main read.** List every term the main read introduces; halve it. Aliases and
-  formal names (integrator, H1, k and j, SBML, enumeration) go to the figures, captions or supplements.
-- **Withhold the reveal until the reader can see it.** Build the table in front of them (2 × 2, 3 × 3, 4 × 4), then
-  say "look at the figure before reading on and notice where the blanks are". A summary at the top can promise the
-  shape of the result without spelling it out.
-- **Follow the field's order.** In biology, structure before function, and a familiar example (the chemistry table)
-  before the biology. The data before the finding: what the data are, their structure, the hypothesis, the test and
-  the unexpected result, told as the scientific method, with the pipeline drawn as a flow diagram and the method as a
-  hypothesis > test > result loop (essay, 2026-11-19: "remember in biology structure > function"; "remember devil
-  is in data details! introduce data, describe structure, hypothesis, test, and any unexpected result(s)"; "add a data
-  processing figure, pipeline as flow diagram").
-- **Surprise and correction as beats**: one circuit that lands in four places; one bug found and fixed.
-- **Write the post as clearly as you would say it to a friend.** If a plain spoken summary lands and the page does
-  not, rewrite the page from the summary: one everyday picture per idea (a thermostat for negative feedback, cruise
-  control for integral feedback, a nudge going once round the loop for loop gain), the field's name after it, one name
-  per thing, formulas and side cases in folds. Case: an essay, 2026-10-25; a findings list in its own
-  jargon drew "i dont know what any of that really means?", the plain version "this clarity is awesome! the html blog
-  post should be just as clear"; the rewrite took the grade level from 7.6 to 6.7 at the same read time.
-- **Introduce An Acronym (AA), then use AA.** The convention in biology writing: the first time a short form appears
-  in prose, write the phrase out and put the short form in brackets after it, then use the short form from then on.
-  It costs four words once and saves a reader the lookup every time after. Three qualifications. A gene, protein or
-  receptor symbol (VEGFR2, AMPK, NRF2, trkB) is a name, not an abbreviation, and is not expanded in the literature
-  either; leave it. A figure label or a table cell has no room, so the rule binds where a reader reads sentences, and
-  the short forms a reader only ever meets on a drawing go in the glossary instead, so there is one place to look.
-  And pick one spelling and keep it (DPP-4 or DPP-IV, not both) except inside a quotation, which keeps the source's.
-  Use only short forms the field already uses: an acronym that is not standard costs the reader a lookup that
-  fails, and may collide (PoP would sit on "proof of principle"). `scripts/review_prose.py` lists a page's short
-  forms and whether each was expanded at its first use in prose. Case: a peptide explainer, 2026-11-19, where GPCR, RCT,
-  DPP-4, GMP, API and CDMO were all first met inside a figure and never expanded anywhere.
-- **One governing metaphor carries the arc** (here: a map with blank regions, surveyed), with one small analogy per
-  hard idea inside it.
-
-Case: an essay. Let's count them.* The manuscript-shaped version (abstract, H1 to H3, scorecard first)
-drew "very shiny-surface level and confusing to general human audience"; the retold version builds the three counts
-by play, moves the scorecard after the findings, and cuts the term count in half at the same length.
+- **One idea per step, each by example or play before its name** (P7): let the reader flip a ring's arrows and see it
+  tick, then say "odd brakes make a clock".
+- **A vocabulary budget for the main read** (P7): list every term it introduces and halve it; aliases and formal names
+  (integrator, H1, SBML) go to figures, captions or supplements.
+- **Withhold the reveal until the reader can see it** (P7): build the table in front of them (2 × 2, 3 × 3, 4 × 4),
+  then ask them to look before reading on; a summary up top promises the shape without spelling it out.
+- **The field's order** (storytelling): in biology, structure before function, a familiar example before the biology,
+  the data before the finding: the data, their structure, the hypothesis, the test, the surprise, the pipeline drawn as
+  a flow (an essay, 2026-11-19).
+- **Surprise and correction as beats** (P5): one circuit that lands in four places; one bug found and fixed.
+- **As clearly as you would say it to a friend** (P7): if a spoken summary lands and the page does not, rewrite from
+  the summary: one everyday picture per idea (a thermostat for negative feedback), the field's name after it,
+  formulas and side cases in folds (an essay, 2026-10-25: grade 7.6 to 6.7 at the same read time).
+- **Introduce An Acronym (AA), then use AA** (P7): the first time a short form appears in prose, the phrase in full and
+  the short form in brackets, then the short form from then on. Gene, protein and receptor symbols (VEGFR2, AMPK,
+  trkB) are names and stay unexpanded. A figure label has no room, so short forms met only on drawings go in the
+  glossary. One spelling (DPP-4 or DPP-IV), except inside a quotation. Use only short forms the field uses; an
+  invented one fails the lookup and may collide. `review_prose.py` lists each short form and whether its first prose
+  use was expanded (a peptide explainer, 2026-11-19).
+- **One governing metaphor carries the arc** (P7), such as a map with blank regions, surveyed, with one small analogy
+  per hard idea inside it.
 
 ## 4 · Reading passes
 
-0. **Scale:** a "thorough check" asks for a revision. Before editing, set targets that can fail: which paragraphs get rewritten, a word budget for the main read, the structural change (beats, order, a figure). Draft in one pass, then measure the word count and the size of the word diff, and cut again (work-practice §1, per-item measures). (an essay, 2026-10-26: a long think, then about 20 sentence tweaks, and the main read grew 190 words under "concise"; then "changes very minimal for amount of time spent thinking". The rewrite touched every paragraph: 5,060 to 4,569 words.)
-1. **Argument:** the one-sentence argument, the reverse outline, and the question each paragraph serves.
-2. **Cohesion:** go through every cold start the reviewer lists. Keep the deliberate turns; bridge the rest with a word the reader already has.
-3. **Legibility:** split the longest sentences, wake zombie nouns, define each term at first use (picture, then name, then formal term), and break flat runs.
-4. **Evidence:** check that every claim has its support nearby, that hedges sit where real doubt is, and that overclaims are cut back.
-5. **Voice:** read it aloud, match the author's sample, and replace generic phrasing with specifics.
-6. **Re-run the reviewer and compare.** Numbers should move toward the reference range, but a number that stays put for a good reason is fine.
+0. **Scale** (P9): a "thorough check" asks for a revision. Before editing, set targets that can fail: which paragraphs
+   get rewritten, a word budget for the main read, the structural change. Draft in one pass, then measure the word
+   count and the size of the word diff, and cut again (work-practice §1; an essay, 2026-10-26: about 20 tweaks grew
+   the main read by 190 words).
+1. **Argument** (P2): the one-sentence argument, the reverse outline, the question each paragraph serves.
+2. **Cohesion** (P3): go through every cold start the reviewer lists; keep the deliberate turns, bridge the rest with a
+   word the reader already has.
+3. **Legibility** (P3, P7): split the longest sentences, wake zombie nouns, define each term at first use (picture,
+   then name, then formal term), break flat runs.
+4. **Evidence** (P5): every claim has its support nearby, hedges sit where real doubt is, overclaims are cut back.
+5. **Voice** (P6): read it aloud, match the author's sample, replace generic phrasing with specifics.
+6. **Re-run the reviewer and compare** (P9): numbers should move toward the reference range; one that stays put for a
+   good reason is fine.
 
 ## 5 · Style signals worth a second look
 
-These come from Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and common chatbot leftovers:
+From Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and common chatbot leftovers (P4, P6). These are
+signals, not verdicts (P9): detectors misfire both ways.
 
 - inflated significance ("stands as a testament", "plays a pivotal role");
 - the AI vocabulary cluster (delve, tapestry, intricate, showcase, foster, landscape);
 - negative parallelism ("not just X, but Y");
 - reflexive lists of three;
-- count-pair headlines ("One cell, nine addresses", "Two peptides, one receptor family"): say the finding in plain
-  words instead (a peptide explainer, 2026-11-05: "avoid n of this, n of that phrases");
+- count-pair headlines ("One cell, nine addresses"): say the finding in plain words (a peptide explainer, 2026-11-05);
 - vague attribution ("experts say");
 - "-ing" tails ("highlighting its importance");
 - bolded inline headers and emoji as formatting;
 - leftovers ("I hope this helps", "in conclusion");
-- the "that is X" verdict sentence ("That is the point.", "That is what the drain does."), and its twin "This is X":
-  once in a piece at most. "that's" reads human, or cut the verdict and let the sentence before it land
-  (2026-11-19: "a big AI prose tell ... maybe once in a piece. that's x is more human and natural");
-- its relatives, each fine once and a tell in a cluster: the colon or question reveal ("The result? X.", "The answer:
-  X."), "Here's the thing", "It's worth noting", "In other words", "the real X is Y", stacked one-word fragments
-  ("Fast. Cheap. Clear."), and soft intensifiers (quietly, deeply, truly, genuinely).
+- the "that is X" verdict sentence ("That is the point.") and its twin "This is X": once in a piece at most; "that's"
+  reads human, or cut the verdict and let the sentence before it land (2026-11-19);
+- its relatives, each fine once and a tell in a cluster: the colon or question reveal ("The result? X."), "Here's the
+  thing", "It's worth noting", "In other words", "the real X is Y", stacked one-word fragments, and soft intensifiers
+  (quietly, deeply, truly, genuinely).
 
-When one of these turns up, fix what is underneath, which is usually a missing specific. Swapping in a synonym doesn't help.
+When one turns up, fix what is underneath, usually a missing specific; a synonym changes nothing.
 
 ## Provenance
 
-Built 2026-10-20 while revising an essay (an essay repo). The author asked how to humanize scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument checks. Later that day the author said "some em dashes ok, remember no hard rules ... synthesize best human writing practices". That message led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check.
+Built 2026-10-20 while revising an essay. Ex. how to humanize scientific blog writing, with strategies
+rather than hard rules, and cohesion, legibility and argument checks. Later that day, ex. some em dashes
+allowed, no hard rules, a synthesis of the best human writing practice, which led to section 2, a punctuation mix in
+place of an em-dash count, and the rhythm check. 2026-12-01: restructured principle-first, nine principles with every
+rule tagged to one, long cases moved to references/cases.md.
 
 Sources:
 
@@ -247,6 +259,9 @@ Sources:
 - Paul Graham, "Write Simply" (2021);
 - Wikipedia, *Signs of AI writing*, and skills built on it (blader/humanizer, stop-slop);
 - the worked examples named in section 3;
-- other writing skills seen in marketplace listings (davila7/claude-code-templates scientific-writing, K-Dense-AI claude-scientific-skills), read as listings and not installed.
+- other writing skills seen in marketplace listings (davila7/claude-code-templates scientific-writing, K-Dense-AI
+  claude-scientific-skills), read as listings and not installed.
 
-The reviewer was validated on three different texts (the table above), including human-written prose it had never seen. The list-of-three check was refined after it counted author lists ("Baudier, Fages and Soliman") as reflexive triads.
+The reviewer was validated on three different texts (the table above), including human-written prose it had never
+seen. The list-of-three check was refined after it counted author lists ("Baudier, Fages and Soliman") as reflexive
+triads.

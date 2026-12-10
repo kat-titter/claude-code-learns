@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UserPromptSubmit hook: when the person's message reads like feedback (a correction, a preference, a style note,
+"""UserPromptSubmit hook: when a typed message reads like feedback (a correction, a preference, a style note,
 surprise at a result), add one line of context asking the session to route the lesson: general skill, personal style
 skill, or project memory. Quiet otherwise (most prompts add nothing). Never blocks the prompt.
 

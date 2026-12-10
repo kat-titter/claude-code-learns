@@ -4,18 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>claude-code-learns</title>
-<meta name="description" content="Claude Code that keeps what you teach it: feedback becomes skills, the library organizes itself, and a weekly check finds new skills that fill a gap.">
+<meta name="description" content="Your taste, on tap: Claude draws the principle out of each correction, writes it as what to do at the level where it holds, and loads it when the work calls for it.">
+<!--icon--><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='16'%20height='16'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%23000000'/%3E%3Cpath%20d='M8.00%20-0.72L12.25%207.37A4.80%204.80%200%201%201%203.75%207.37Z'%20fill='%23d97757'/%3E%3C/svg%3E"><!--/icon-->
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="claude-code-learns">
+<meta property="og:description" content="Your taste, on tap: Claude draws the principle out of each correction, writes it as what to do at the level where it holds, and loads it when the work calls for it.">
+<meta property="og:url" content="https://kat-titter.github.io/claude-code-learns/">
+<meta property="og:image" content="https://kat-titter.github.io/claude-code-learns/assets/share-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="claude-code-learns: Your taste, on tap.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@400;500;600&display=swap">
 <style>
 :root{
-  --bg:#faf9f5; --panel:#f0eee6; --line:#e8e6dc; --ink:#141413; --dim:#5e5d59; --acc:#d97757; --acc-text:#a8492a; --bar:#b0aea5; --mark:#c96442; --keep:#788c5d;
+  --bg:#ffffff; --panel:#f3f5f4; --line:#e3e7e5; --ink:#0c0f0e; --dim:#5d6662; --acc-text:#a8492a; --bar:#c3c9c6; --keep:#d97757; --code:#1a7f37;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; --sans:Archivo,"Helvetica Neue",Helvetica,Arial,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --bg:#1f1e1d; --panel:#2a2927; --line:#3d3d3a; --ink:#faf9f5; --dim:#b0aea5; --acc:#d97757; --acc-text:#f0a284; --bar:#6b6a65; --mark:#d97757; --keep:#788c5d; color-scheme:dark }}
-:root[data-theme="dark"]{ --bg:#1f1e1d; --panel:#2a2927; --line:#3d3d3a; --ink:#faf9f5; --dim:#b0aea5; --acc:#d97757; --acc-text:#f0a284; --bar:#6b6a65; --mark:#d97757; --keep:#788c5d; color-scheme:dark }
+  --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#e8875f; --bar:#3a4240; --keep:#d97757; --code:#3fb950; color-scheme:dark }}
+:root[data-theme="dark"]{ --bg:#000000; --panel:#0e1110; --line:#1f2322; --ink:#f3f5f4; --dim:#8e9894; --acc-text:#e8875f; --bar:#3a4240; --keep:#d97757; --code:#3fb950; color-scheme:dark }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}
 main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
@@ -24,7 +35,7 @@ main{max-width:760px;margin:0 auto;padding:32px 16px 64px}
 h1{font-family:var(--mono);font-weight:500;font-size:clamp(1.6rem,4.6vw,2.2rem);line-height:1.2;margin:28px 0 12px;letter-spacing:-.01em}
 h1 b{color:var(--acc-text);font-weight:500}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:21px}
-.hero svg{flex:none;width:117px;height:auto}
+.hero svg{flex:none;width:176px;height:auto}
 .lede{margin:0 0 28px;max-width:62ch}
 h2{font-family:var(--mono);font-weight:500;font-size:1rem;margin:44px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 h2 span{color:var(--dim);margin-right:12px}
@@ -42,66 +53,70 @@ table{border-collapse:collapse;width:100%;font-size:.93rem;margin:6px 0 12px}
 th,td{text-align:left;vertical-align:top;padding:7px 10px 7px 0;border-bottom:1px solid var(--line)}
 th{font-family:var(--mono);font-weight:500;font-size:.8rem;color:var(--dim)}
 code,pre{font-family:var(--mono);font-size:.86rem}
-code{background:var(--panel);padding:1px 5px;border-radius:4px}
-pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:8px 0 14px;overflow-x:auto;line-height:1.55}
+code{background:var(--panel);padding:1px 5px;border-radius:2px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:0;padding:14px 16px;margin:8px 0 14px;overflow-x:auto;line-height:1.55}
 pre code{background:none;padding:0}
 .c{color:var(--dim)}
 ul.tight{margin:0 0 12px;padding-left:20px;max-width:66ch} ul.tight li{margin:4px 0}
 .bars{display:grid;grid-template-columns:minmax(9rem,auto) 1fr 4.5rem;gap:8px 12px;align-items:center;margin:10px 0 6px;font-size:.9rem}
 .bars .v{font-family:var(--mono);text-align:right}
-.bars i{display:block;height:12px;border-radius:2px;background:var(--bar)}
-.bars i.on{background:var(--acc)}
+.bars i{display:block;height:12px;border-radius:0 2px 2px 0;background:var(--bar)}
+.bars i.on{background:var(--ink)}
 .bars .grp{grid-column:1/-1;font-family:var(--mono);font-size:.8rem;color:var(--dim);margin-top:6px}
 .key{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:.85rem;color:var(--dim);margin:0 0 12px}
 .key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px;background:var(--bar)}
-.key i.on{background:var(--acc)}
+.key i.on{background:var(--ink)}
 sup.ref{font-size:.7em;line-height:0}
 sup.ref a{color:var(--dim);text-decoration:none}
 ol.refs{padding-left:22px;font-size:.88rem;color:var(--dim)} ol.refs li{margin:6px 0} ol.refs a{color:var(--dim)}
 a{color:var(--ink);text-decoration-color:var(--bar);text-underline-offset:2px}
 footer{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:.85rem;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 24px}
 footer a{color:var(--dim)}
-@media (max-width:520px){ .hero{flex-direction:column-reverse;align-items:flex-start;gap:13px} .hero svg{width:78px} pre{white-space:pre-wrap;overflow-wrap:anywhere} ol.loop li,</style>
+@media (max-width:520px){ .hero{flex-direction:column-reverse;align-items:flex-start;gap:13px} .hero svg{width:132px} pre{white-space:pre-wrap;overflow-wrap:anywhere} ol.loop li,</style>
 </head>
 <body>
 <main>
-<div class="top"><a href="https://github.com/kat-titter/claude-code-learns">github.com/kat-titter/claude-code-learns</a><span>updated Nov 2026</span></div>
+<div class="top"><a href="https://github.com/kat-titter/claude-code-learns">github.com/kat-titter/claude-code-learns</a><span>updated Dec 2026</span></div>
 
-<div class="hero"><h1>Learns in one turn.<br><b>Keeps it for good.</b></h1>
-<!--mark--><svg viewBox="0 0 117 72" width="117" height="72" shape-rendering="crispEdges" role="img" aria-label="Claude keeping one line"><rect x="18" y="0" width="9" height="9" fill="var(--mark)"/><rect x="27" y="0" width="9" height="9" fill="var(--mark)"/><rect x="36" y="0" width="9" height="9" fill="var(--mark)"/><rect x="45" y="0" width="9" height="9" fill="var(--mark)"/><rect x="54" y="0" width="9" height="9" fill="var(--mark)"/><rect x="9" y="9" width="9" height="9" fill="var(--mark)"/><rect x="18" y="9" width="9" height="9" fill="var(--mark)"/><rect x="27" y="9" width="9" height="9" fill="var(--mark)"/><rect x="36" y="9" width="9" height="9" fill="var(--mark)"/><rect x="45" y="9" width="9" height="9" fill="var(--mark)"/><rect x="54" y="9" width="9" height="9" fill="var(--mark)"/><rect x="63" y="9" width="9" height="9" fill="var(--mark)"/><rect x="81" y="9" width="9" height="9" fill="var(--keep)"/><rect x="90" y="9" width="9" height="9" fill="var(--keep)"/><rect x="99" y="9" width="9" height="9" fill="var(--keep)"/><rect x="9" y="18" width="9" height="9" fill="var(--mark)"/><rect x="18" y="18" width="9" height="9" fill="#141413"/><rect x="27" y="18" width="9" height="9" fill="var(--mark)"/><rect x="36" y="18" width="9" height="9" fill="var(--mark)"/><rect x="45" y="18" width="9" height="9" fill="var(--mark)"/><rect x="54" y="18" width="9" height="9" fill="#141413"/><rect x="63" y="18" width="9" height="9" fill="var(--mark)"/><rect x="81" y="18" width="9" height="9" fill="var(--keep)"/><rect x="90" y="18" width="9" height="9" fill="var(--keep)"/><rect x="99" y="18" width="9" height="9" fill="var(--keep)"/><rect x="108" y="18" width="9" height="9" fill="var(--keep)"/><rect x="9" y="27" width="9" height="9" fill="var(--mark)"/><rect x="18" y="27" width="9" height="9" fill="var(--mark)"/><rect x="27" y="27" width="9" height="9" fill="var(--mark)"/><rect x="36" y="27" width="9" height="9" fill="var(--mark)"/><rect x="45" y="27" width="9" height="9" fill="var(--mark)"/><rect x="54" y="27" width="9" height="9" fill="var(--mark)"/><rect x="63" y="27" width="9" height="9" fill="var(--mark)"/><rect x="81" y="27" width="9" height="9" fill="var(--keep)"/><rect x="90" y="27" width="9" height="9" fill="var(--keep)"/><rect x="99" y="27" width="9" height="9" fill="var(--keep)"/><rect x="108" y="27" width="9" height="9" fill="var(--keep)"/><rect x="0" y="36" width="9" height="9" fill="var(--mark)"/><rect x="9" y="36" width="9" height="9" fill="var(--mark)"/><rect x="18" y="36" width="9" height="9" fill="var(--mark)"/><rect x="27" y="36" width="9" height="9" fill="var(--mark)"/><rect x="36" y="36" width="9" height="9" fill="var(--mark)"/><rect x="45" y="36" width="9" height="9" fill="var(--mark)"/><rect x="54" y="36" width="9" height="9" fill="var(--mark)"/><rect x="63" y="36" width="9" height="9" fill="var(--mark)"/><rect x="72" y="36" width="9" height="9" fill="var(--mark)"/><rect x="81" y="36" width="9" height="9" fill="var(--keep)"/><rect x="90" y="36" width="9" height="9" fill="var(--bg)"/><rect x="99" y="36" width="9" height="9" fill="var(--bg)"/><rect x="108" y="36" width="9" height="9" fill="var(--keep)"/><rect x="9" y="45" width="9" height="9" fill="var(--mark)"/><rect x="18" y="45" width="9" height="9" fill="var(--mark)"/><rect x="27" y="45" width="9" height="9" fill="var(--mark)"/><rect x="36" y="45" width="9" height="9" fill="var(--mark)"/><rect x="45" y="45" width="9" height="9" fill="var(--mark)"/><rect x="54" y="45" width="9" height="9" fill="var(--mark)"/><rect x="63" y="45" width="9" height="9" fill="var(--mark)"/><rect x="81" y="45" width="9" height="9" fill="var(--keep)"/><rect x="90" y="45" width="9" height="9" fill="var(--keep)"/><rect x="99" y="45" width="9" height="9" fill="var(--keep)"/><rect x="108" y="45" width="9" height="9" fill="var(--keep)"/><rect x="18" y="54" width="9" height="9" fill="var(--mark)"/><rect x="54" y="54" width="9" height="9" fill="var(--mark)"/><rect x="81" y="54" width="9" height="9" fill="var(--keep)"/><rect x="90" y="54" width="9" height="9" fill="var(--keep)"/><rect x="99" y="54" width="9" height="9" fill="var(--keep)"/><rect x="108" y="54" width="9" height="9" fill="var(--keep)"/><rect x="18" y="63" width="9" height="9" fill="var(--mark)"/><rect x="54" y="63" width="9" height="9" fill="var(--mark)"/></svg><!--/mark--></div>
-<p class="lede">You correct the agent once and it keeps the lesson. Feedback in any chat becomes a short guideline in a
-Skill, the library organizes itself, and a weekly check looks for new skills that fill a gap. It is built only on what
-Claude Code already has: Skills, hooks, memory and scheduled tasks.</p>
+<div class="hero"><h1>Your taste,<br><b>on tap.</b></h1>
+<!--mark--><svg viewBox="0 0 236 136" width="236" height="136" role="img" aria-label="Corrections, one green square each, fewer every week, distilled into one orange drop"><defs><radialGradient id="hero-glow"><stop offset="0" stop-color="var(--keep)" stop-opacity=".45"/><stop offset="1" stop-color="var(--keep)" stop-opacity="0"/></radialGradient><linearGradient id="hero-fill" x1="0" y1="1" x2=".9" y2=".1"><stop offset="0" stop-color="var(--code)"/><stop offset=".26" stop-color="var(--keep)"/><stop offset="1" stop-color="#f6b394"/></linearGradient><radialGradient id="hero-shade" cx=".38" cy=".42" r=".72"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></radialGradient></defs><path d="M0.0 128.0H212.0" stroke="var(--bar)" stroke-width="1.0"/><circle cx="182.6" cy="88.0" r="47.0" fill="url(#hero-glow)"/><path d="M182.60 27.69L208.63 77.23A29.40 29.40 0 1 1 156.57 77.23Z" fill="url(#hero-fill)"/><path d="M182.60 27.69L208.63 77.23A29.40 29.40 0 1 1 156.57 77.23Z" fill="url(#hero-shade)"/><ellipse cx="169.4" cy="80.6" rx="3.5" ry="8.8" fill="#fff" opacity=".55" transform="rotate(24 169.4 80.6)"/><path fill="#fff" d="M173.0 77.1h3.82v3.82h-3.82zM176.9 77.1h3.82v3.82h-3.82zM180.7 77.1h3.82v3.82h-3.82zM184.5 77.1h3.82v3.82h-3.82zM188.3 77.1h3.82v3.82h-3.82zM169.2 81.0h3.82v3.82h-3.82zM173.0 81.0h3.82v3.82h-3.82zM176.9 81.0h3.82v3.82h-3.82zM180.7 81.0h3.82v3.82h-3.82zM184.5 81.0h3.82v3.82h-3.82zM188.3 81.0h3.82v3.82h-3.82zM192.2 81.0h3.82v3.82h-3.82zM169.2 84.8h3.82v3.82h-3.82zM176.9 84.8h3.82v3.82h-3.82zM180.7 84.8h3.82v3.82h-3.82zM184.5 84.8h3.82v3.82h-3.82zM192.2 84.8h3.82v3.82h-3.82zM169.2 88.6h3.82v3.82h-3.82zM173.0 88.6h3.82v3.82h-3.82zM176.9 88.6h3.82v3.82h-3.82zM180.7 88.6h3.82v3.82h-3.82zM184.5 88.6h3.82v3.82h-3.82zM188.3 88.6h3.82v3.82h-3.82zM192.2 88.6h3.82v3.82h-3.82zM165.4 92.4h3.82v3.82h-3.82zM169.2 92.4h3.82v3.82h-3.82zM173.0 92.4h3.82v3.82h-3.82zM176.9 92.4h3.82v3.82h-3.82zM180.7 92.4h3.82v3.82h-3.82zM184.5 92.4h3.82v3.82h-3.82zM188.3 92.4h3.82v3.82h-3.82zM192.2 92.4h3.82v3.82h-3.82zM196.0 92.4h3.82v3.82h-3.82zM169.2 96.3h3.82v3.82h-3.82zM173.0 96.3h3.82v3.82h-3.82zM176.9 96.3h3.82v3.82h-3.82zM180.7 96.3h3.82v3.82h-3.82zM184.5 96.3h3.82v3.82h-3.82zM188.3 96.3h3.82v3.82h-3.82zM192.2 96.3h3.82v3.82h-3.82zM173.0 100.1h3.82v3.82h-3.82zM188.3 100.1h3.82v3.82h-3.82zM173.0 103.9h3.82v3.82h-3.82zM188.3 103.9h3.82v3.82h-3.82z"/><rect x="76.0" y="114.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="76.0" y="96.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="76.0" y="78.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="76.0" y="60.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="94.0" y="114.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="94.0" y="96.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="94.0" y="78.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="112.0" y="114.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="112.0" y="96.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="130.0" y="114.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="130.0" y="96.0" width="14" height="14" rx="2.0" fill="var(--code)"/><rect x="148.0" y="114.0" width="14" height="14" rx="2.0" fill="var(--code)"/></svg><!--/mark--></div>
+<p class="lede">Your judgement comes out one correction at a time. Claude finds the principle behind each one, lifts it
+to the level where it holds, and writes it as what to do, in a skill that loads when the work calls for it. Many
+corrections go in; a few clear principles come out. It runs on what Claude Code already has: skills, hooks, memory
+and scheduled tasks.</p>
 
 <div class="three">
-  <div><h3>Learns fast</h3><p>A correction becomes guidance in the same turn, written for the whole family of problems.
-  A lesson that fits an existing skill is folded into it.</p></div>
-  <div><h3>Notices its own mistakes</h3><p>Hooks flag feedback, and the agent treats its own surprise and debugging as
-  signals. It asks whether each lesson applies beyond the task, and audits the library weekly.</p></div>
-  <div><h3>Stays light</h3><p>Every session carries only skill descriptions, each short with its use case first, and
-  one memory index. Bodies and notes load when a task calls for them, and scripts do the reading.</p></div>
+  <div><h3>Draws it out</h3><p>Hooks hear a correction, a preference or a surprise, and Claude asks what you meant: which
+  principle this is a case of, and how far it reaches.</p></div>
+  <div><h3>Boils it down</h3><p>A new case joins the principle it belongs to as one more example. Only a new question
+  earns a new principle, so the library grows wiser faster than it grows longer.</p></div>
+  <div><h3>Stays light</h3><p>Every session carries only skill descriptions and one memory index. Bodies and notes load
+  when a task calls for them, and scripts do the reading.</p></div>
 </div>
 
-<h2><span>00</span>the loop</h2>
+<h2><span>00</span>from a correction to a principle</h2>
 <ol class="loop">
   <li><b>notice</b><span>a correction, a preference, surprise at a result, or the agent's own bug</span></li>
-  <li><b>generalize</b><span>which family of problems is this? write for the siblings</span></li>
-  <li><b>route</b><span>a general skill, your style skill, project memory, or CLAUDE.md</span></li>
-  <li><b>write</b><span>the gist in one line: what to do, the example, the date</span></li>
-  <li><b>validate</b><span>it parses, triggers on realistic prompts and handles a second case</span></li>
-  <li><b>organize</b><span>one home per guideline; merge, split and compress on signals</span></li>
-  <li><b>watch</b><span>weekly: new skills upstream, gaps, health and footprint</span></li>
+  <li><b>choose the level</b><span>a general skill, your style skill, project memory, or CLAUDE.md</span></li>
+  <li><b>write what to do</b><span>the gist in one line: the behaviour, the example, the date</span></li>
+  <li><b>make sure it loads</b><span>it parses, triggers on realistic prompts and handles a second case</span></li>
+  <li><b>boil it down</b><span>a new case joins the principle it belongs to; merge, split and compress on signals</span></li>
+  <li><b>tidy weekly</b><span>new skills upstream, gaps, health and footprint</span></li>
 </ol>
 
-<h2><span>01</span>notice</h2>
+<h2><span>01</span>it listens for feedback</h2>
 <p>Hooks are tiny scripts Claude Code runs at set moments. When your message reads like feedback, one adds a line of
-context: <em>does this apply beyond the task? if so, route it.</em> Skills often go unused even when they fit, so a
+context: <em>does this apply beyond the task? if so, route it.</em> Skills often sit unused even when they fit, so a
 second hook reads each request for rare words that match a skill's description and names that skill. When nothing
-matches and no skill has loaded yet, it asks Claude to pick from the list itself. After each reply, a third
+matches and no skill has loaded yet, it asks Claude to pick from the list itself. Words are fuzzy, so another hook
+routes by what the work touches: writing an <code>.svg</code> names the figure skill, a <code>git push</code> the
+GitHub one. After each reply, a third
 jots any feedback into a lessons inbox, a quick notebook. The agent also counts its own surprise ("17 s a frame seems
-like a lot") and its own debugging as signals. Most messages trigger none of this.</p>
+like a lot") and its own debugging as signals. Most messages pass through quietly.</p>
 
-<h2><span>02</span>route</h2>
+<h2><span>02</span>each lesson finds its level</h2>
+<p>A lesson climbs as high as its reason holds, and stops there. Too low, and the next project learns it again; too
+high, and one taste becomes everyone's rule.</p>
 <table>
   <tr><th>the lesson is about</th><th>it goes to</th><th>example</th></tr>
   <tr><td>how anyone does this work well</td><td>a general skill</td><td>name each control by what was in the well</td></tr>
@@ -111,7 +126,7 @@ like a lot") and its own debugging as signals. Most messages trigger none of thi
 </table>
 <p>General skills stay usable by anyone; your taste lives in one place they point to.</p>
 
-<h2><span>03</span>write the gist</h2>
+<h2><span>03</span>it writes what to do</h2>
 <pre><code><span class="c">---
 name: macos-long-render
 description: Keep long Mac jobs awake (renders, training, batch) so they don't stall
@@ -121,31 +136,48 @@ description: Keep long Mac jobs awake (renders, training, batch) so they don't s
   A steady rate that drops off a cliff overnight is sleep, not heat.
   <span class="c">(2026-06-28: "17s/frame seems like a lot")</span></code></pre>
 <p>The description is the trigger, so it opens with the use case and ends with the words people say. Each guideline
-says what to do, with the example and the reason: guidance the agent can weigh, not rules, and only what the agent
-does not already know. A second case folds into the same line.</p>
+names the behaviour wanted, with the example and the reason: guidance the agent can weigh, holding only what it
+would otherwise miss. A second case folds into the same line.</p>
 
-<h2><span>04</span>validate</h2>
+<h2><span>04</span>name the goblin and you summon it</h2>
+<p>In 2026, GPT-5.5 picked up a goblin habit in training, and OpenAI's quick fix was a line in its Codex prompt:
+never talk about goblins. Goblins kept turning up in ChatGPT for a while after<sup class="ref"><a href="#r14">14</a></sup>.
+Whatever kept them around, the patch shows the bind: a rule against goblins has to say <em>goblins</em>, and a "don't
+X" puts X in the context. The evidence that negation trips models up comes from a study: larger language models
+handled negated instructions worse than smaller ones<sup class="ref"><a href="#r15">15</a></sup>. Anthropic's
+prompting guide gives the same advice for formatting: tell Claude what to do instead of what not to
+do<sup class="ref"><a href="#r16">16</a></sup>.</p>
+<p>So a correction that arrives as "no, the legend covers the data" is written down as "the legend gets its own band
+below the plot". Writing it that way is also a test of understanding: to name what you want, Claude first has to
+work out what you meant.</p>
+
+<h2><span>05</span>it checks the lesson loads</h2>
 <ul class="tight">
   <li>The frontmatter parses in a YAML parser (<code>claude plugin validate</code> can pass with nothing checked); one that doesn't loads with no description.</li>
   <li>Three realistic prompts load it and two near-misses don't (<code>trigger-evals.py</code>, old description against new, three runs each).</li>
-  <li>It loads in real sessions: <code>trigger-misses.py</code> shows, per skill, how often a request that matched it actually loaded it. In one library the answer was about 1 time in 5.</li>
+  <li>It loads in real sessions: <code>trigger-misses.py</code> shows, per skill, how often a request that matched it actually loaded it. In a working library it was about 1 time in 5.</li>
   <li>It handles a sibling case; a bundled checker proves it on a second input.</li>
   <li>It traces to a real moment. Anything that doesn't stays in the inbox.</li>
 </ul>
 
-<h2><span>05</span>organize and refactor</h2>
-<p>Every guideline has one obvious home, so the next lesson knows where to go. Before writing, find the section that
-already answers the question and extend its line. When the signs show, refactor in one pass:</p>
+<h2><span>06</span>your nudges boil down to rules of thumb</h2>
+<p>A library that keeps every correction as its own rule fills up with the same idea in many costumes: in a working
+library, the design skills ran about 90 words a bullet, 68–78% of them dated one-off cases. So the big skills now open
+with five to nine principles, one line each (all but two so far), and a new correction joins one as an example. "3/8
+of what?" becomes a case of <em>every number names its whole</em>, which also covers a table with headers and an
+acronym spelled out at first use. Four skills rebuilt this way went from 41–99 words a bullet to 28–47.</p>
+<p>Every guideline has one obvious home, so the next lesson knows where to go. When the signs show, refactor in one
+pass:</p>
 <ul class="tight">
   <li>two descriptions fire on the same prompt: merge</li>
   <li>one skill answers several questions or passes ~200 lines: split by task</li>
-  <li>the same guideline sits in two skills: keep it in its owner, link from the other</li>
+  <li>the same guideline sits in two skills: keep it in its home, link from the other</li>
   <li>personal taste in a general skill: move it to your style skill</li>
   <li>a line no task has needed in months: archive it</li>
 </ul>
 <p><code>audit-skills.py</code> reports each sign, including the same advice in two skills, in well under a second.</p>
 
-<h2><span>06</span>watch, weekly</h2>
+<h2><span>07</span>a weekly pass, and your yes</h2>
 <p>A scheduled task runs <code>skills-watch.py</code>, which remembers what it saw and reports only what changed. The
 agent then reads just the new skills' descriptions and leaves at most five proposals. Installing and editing wait for
 your yes.</p>
@@ -157,13 +189,12 @@ Library health             audit flags; a flag two weeks running becomes a propo
 Footprint                  what loads every session against what waits on disk
 Proposed                   at most five changes, most useful first</code></pre>
 
-<h2><span>07</span>loops and graphs</h2>
+<h2><span>08</span>loops that close without you</h2>
 <p>A loop makes one piece of work correct without you: a check a program can fail, a repair, a rule for when to stop.
 A graph decides which pieces exist, in what order, and where you sign off<sup class="ref"><a href="#r8">8</a></sup>.
 Without a loop you read every output; without a graph you approve every step. The step most setups skip writes each
 failure down as a rule for the next run. That step is this repo.</p>
-<p>The whole system, drawn as a graph. You appear twice, once with a correction and once with a yes; every
-arrow names the value it carries.</p>
+<p>The whole system, drawn as a graph. Every arrow names the value it carries.</p>
 <figure class="fig"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/how-it-works-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/how-it-works-phone-light.svg">
@@ -184,7 +215,7 @@ arrow names the value it carries.</p>
   <tr><td><b>evidence</b></td><td>a skill description (it changes when the skill loads), a merge, a script</td><td>a skill: <code>refactor-gate.py</code> (strict audit, then its trigger test), and ships on a pass if you opt in; a script: a run on last week's data</td></tr>
   <tr><td><b>closed</b></td><td>hooks, <code>settings.json</code>, <code>CLAUDE.md</code>, installs, deletions, anything that publishes</td><td>you, whatever the evidence</td></tr>
 </table>
-<p>Measured in one person's harness: 103 workflows written over three weeks (Oct 15 to Nov 4, 2026, 138 runs), and
+<p>From a working harness: 103 workflows written over three weeks (Oct 15 to Nov 4, 2026, 138 runs), and
 the weekly pass three days after its last report.</p>
 <div class="bars" role="img" aria-label="fan out to agents in parallel 85 of 103; a schema on each agent&#39;s output 79 of 103; saved and reused, not drawn fresh 0 of 103; an agent asked to run a test 81 of 103; the script gates on the exit code 0 of 103; a bounded repair cycle 0 of 103; runs resumed, not rerun whole 17 of 138; weekly proposals that landed 0 of 4">
   <span class="grp">the graph</span>
@@ -212,20 +243,20 @@ exit code and repaired alone up to three times, and every repair that passes com
   <img src="assets/check-repair-light.svg" alt="check-repair.js. Each unit, in parallel: an agent builds it; a check reads the exit code; exit 0 after a fix becomes a candidate rule; a non-zero exit sends the code and the last 40 lines to an agent that repairs that unit only, up to three rounds; a unit still failing comes to you." width="740" loading="lazy">
 </picture></figure>
 
-<h2><span>08</span>stays light</h2>
-<p>What a session carries against what waits until it is needed. The skill figures are this repo's own 36 skills,
-so you can reproduce them from a clone; the memory figures are one real library on 2026-10-26:</p>
+<h2><span>09</span>it stays light</h2>
+<p>What a session carries against what waits until it is needed. The skill figures are this repo's own 37 skills,
+so you can reproduce them from a clone; the memory figures come from a working library on 2026-10-26:</p>
 <div class="key"><span><i class="on"></i>carried every session</span><span><i></i>loaded when a task needs it</span></div>
-<div class="bars" role="img" aria-label="Skill descriptions 19.6 KB carried; skill bodies and references 495 KB on demand; memory index 11.0 KB carried; memory notes 226 KB on demand">
-  <span>skill descriptions</span><i class="on" style="width:4.0%"></i><span class="v">19.6 KB</span>
-  <span>skill bodies</span><i style="width:100%"></i><span class="v">495 KB</span>
-  <span>memory index</span><i class="on" style="width:2.2%"></i><span class="v">11.0 KB</span>
-  <span>memory notes</span><i style="width:45.7%"></i><span class="v">226 KB</span>
+<div class="bars" role="img" aria-label="Skill descriptions 20.1 KB carried; skill bodies and references 553 KB on demand; memory index 11.0 KB carried; memory notes 226 KB on demand">
+  <span>skill descriptions</span><i class="on" style="width:3.6%"></i><span class="v">20.1 KB</span>
+  <span>skill bodies</span><i style="width:100%"></i><span class="v">553 KB</span>
+  <span>memory index</span><i class="on" style="width:2.0%"></i><span class="v">11.0 KB</span>
+  <span>memory notes</span><i style="width:40.9%"></i><span class="v">226 KB</span>
 </div>
 <p>Memory keeps one fact per note and one line per note in its index. Scripts read every file; the agent reads their
 short reports and only the files they name.</p>
 
-<h2><span>09</span>why it works</h2>
+<h2><span>10</span>it borrows from how brains learn</h2>
 <figure class="fig"><picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/mind-phone-dark.svg">
   <source media="(max-width: 600px)" srcset="assets/mind-phone-light.svg">
@@ -249,22 +280,20 @@ also proposed for intelligent agents<sup class="ref"><a href="#r2">2</a></sup>.<
   <tr><td>about four things are held in mind at once<sup class="ref"><a href="#r13">13</a></sup></td><td>the always-loaded layer stays a few lines; the rest waits on disk</td></tr>
 </table>
 
-<h2><span>10</span>install</h2>
+<h2><span>11</span>install</h2>
 <pre><code>git clone https://github.com/kat-titter/claude-code-learns
 cd claude-code-learns && ./install.sh --name yourname --dry-run
 ./install.sh --name yourname</code></pre>
 <p>It adds <code>capture-lesson</code>, <code>prompt-practice</code>, a <code>yourname-style</code> skill, a
-<code>CLAUDE.md</code> that routes feedback, an inbox and an index, and merges five small hooks into
+<code>CLAUDE.md</code> that routes feedback, an inbox and an index, and merges seven small hooks into
 <code>settings.json</code> after a backup. Re-running is
 safe, and <code>./install.sh --uninstall</code> undoes it. For the weekly watch, paste <code>weekly-watch.md</code>
-into a weekly scheduled task. Add <code>--examples</code> for the 34 example skills: how work runs, code, pages and
+into a weekly scheduled task. Add <code>--examples</code> for the 35 example skills: how work runs, code, pages and
 figures, writing and science, audio.</p>
 
-<p>One limit worth saying out loud. Every number on this page was measured on one person's library and sessions, so
-the rates are a case, not a benchmark. The scripts that produced them ship with the repo, so you can measure your
-own.</p>
+<p>The scripts behind every number on this page ship with the repo, so you can measure your own.</p>
 
-<h2><span>11</span>references</h2>
+<h2><span>12</span>references</h2>
 <ol class="refs">
   <li id="r1">McClelland, J. L., McNaughton, B. L., &amp; O'Reilly, R. C. (1995). Why there are complementary learning systems in the hippocampus and neocortex. <i>Psychological Review</i>, 102(3), 419–457. <a href="https://doi.org/10.1037/0033-295X.102.3.419">doi:10.1037/0033-295X.102.3.419</a></li>
   <li id="r2">Kumaran, D., Hassabis, D., &amp; McClelland, J. L. (2016). What learning systems do intelligent agents need? Complementary learning systems theory updated. <i>Trends in Cognitive Sciences</i>, 20(7), 512–534. <a href="https://doi.org/10.1016/j.tics.2016.05.004">doi:10.1016/j.tics.2016.05.004</a></li>
@@ -279,6 +308,9 @@ own.</p>
   <li id="r11">Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning: taking memory tests improves long-term retention. <i>Psychological Science</i>, 17(3), 249–255. <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">doi:10.1111/j.1467-9280.2006.01693.x</a></li>
   <li id="r12">Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., &amp; Rohrer, D. (2006). Distributed practice in verbal recall tasks: a review and quantitative synthesis. <i>Psychological Bulletin</i>, 132(3), 354–380. <a href="https://doi.org/10.1037/0033-2909.132.3.354">doi:10.1037/0033-2909.132.3.354</a></li>
   <li id="r13">Cowan, N. (2001). The magical number 4 in short-term memory: a reconsideration of mental storage capacity. <i>Behavioral and Brain Sciences</i>, 24(1), 87–114. <a href="https://doi.org/10.1017/S0140525X01003922">doi:10.1017/S0140525X01003922</a></li>
+  <li id="r14">Tidbits. (2026, May 5). <i>ChatGPT's goblin obsession evades OpenAI's fixes</i>. <a href="https://tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes/">tidbits.com/2026/05/05/chatgpts-goblin-obsession-evades-openais-fixes</a></li>
+  <li id="r15">Jang, J., Ye, S., &amp; Seo, M. (2022; PMLR 2023). Can large language models truly understand prompts? A case study with negated prompts. <i>Proceedings of the 1st Transfer Learning for NLP Workshop</i>, PMLR 203, 52–62. <a href="https://arxiv.org/abs/2209.12711">arXiv:2209.12711</a></li>
+  <li id="r16">Anthropic. <i>Prompting best practices</i>: "Tell Claude what to do instead of what not to do". Claude Platform Docs. <a href="https://platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices">platform.claude.com/en/docs/build-with-claude/prompt-engineering/claude-prompting-best-practices</a></li>
 </ol>
 
 <footer><span>MIT licensed</span><a href="https://github.com/kat-titter/claude-code-learns">source and install</a></footer>
