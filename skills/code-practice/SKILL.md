@@ -56,8 +56,8 @@ found by brace matching, so it is approximate; Python uses the AST.
   clocks sit in thin wrappers around them, so the core tests on plain inputs.
 - **Numbers come from data or a rule, not by hand.** A number in code is fit from data (a validation run, a measured
   file), computed from the inputs, or a named setting whose comment cites its source; a count set by hand for one run
-  means a rule is missing ("render the next take until K pass", not "render 4"). (A render pipeline, 2026-10-28: "avoid
-  hard code numbers", after a batch size was set to 4 by hand on three jobs to get two outputs past the checks.)
+  means a rule is missing ("render the next take until K pass", not "render 4"). (A render pipeline, 2026-10-28: a
+  batch size was set to 4 by hand on three jobs to get two outputs past the checks.)
 - **One path per decision, and the explicit call wins.** Each setting is decided in one function; mode defaults fill
   only what the caller left unset, and a test proves an explicit value survives every mode. (The same pipeline,
   2026-10-14: an explicit start offset was overridden by one mode's default, the second time an explicit call lost to
@@ -152,7 +152,7 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/slop_check.py FILE_OR_DIR [--todo]
   a big rewrite grows beside the old path and replaces it once the outputs match.
 - **As fast as before, and reviewed**: time the script on both sides of a refactor and run a code review on the diff
   before the PR goes up; equal bytes, equal time and a clean review mean done. (An essay builder's 700-line `build()`
-  split into steps, 2026-11-19: "code should be performant, pass code review"; 0.17 s before, 0.16 s after.)
+  split into steps, 2026-11-19: 0.17 s before, 0.16 s after.)
 - **Published results keep their exact behaviour**: scripts behind a shipped render or paper change only to import an
   identical helper.
 
@@ -251,15 +251,13 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
 
 ## Provenance
 
-2026-11-19: "carry over learnings from great visual design to great code organization ... easy to read, well
-organized, logical flow, minimal redundancy, one thing at a time"; the design-rules table and `code_audit.py`, and the
-Pages pictures rule. 2026-10-25, on an art project's code folder: "repo should be organized, avoid redundant code".
-2026-10-26: "skills: clean code, refactors, code organization"; renamed from code-organization the same day; cases
-from the lessons inbox. 2026-11-21: review by three, `review3.py` and the `review-3` workflow; 2026-11-22:
-the `review-3` commit status, the hook, near-twin merging and built pages left out. 2026-12-01: "make sure PEP is in
-skills ... python best practice"; the Python section, from an audit of 97 `.py` files (22k lines) — 120 not 79, the
-density and the hand-formatting kept, black and stock pycodestyle off, and the real smells named as what to catch.
-2026-12-01: "biggest additions ... to prevent embarrassing code"; the Plain code section and `slop_check.py` — debug
-leftovers a gate, the rest a review lens.
-2026-12-01: "how do we feel about imports? where should they be?"; the imports rule in the Python section — top and
+2026-11-19, ex. lessons from visual design carried into code organisation: easy to read, logical flow, minimal
+redundancy, one thing at a time; the design-rules table and `code_audit.py`, and the Pages pictures rule. 2026-10-25,
+on an art project's code folder: an organised repo with no redundant code. 2026-10-26: clean code, refactors and
+organisation; renamed from code-organization the same day; cases from the lessons inbox. 2026-11-21: review by three,
+`review3.py` and the `review-3` workflow; 2026-11-22: the `review-3` commit status, the hook, near-twin merging and
+built pages left out. 2026-12-01: PEP and Python practice; the Python section, from an audit of 97 `.py` files (22k
+lines): 120 not 79, the density and the hand-formatting kept, black and stock pycodestyle off, and the real smells
+named as what to catch. 2026-12-01, ex. preventing embarrassing code: the Plain code section and `slop_check.py`, debug
+leftovers a gate, the rest a review lens. 2026-12-01: where imports go; the imports rule in the Python section: top and
 grouped by default, a heavy dep deferred only off a hot path, the installed hooks kept stdlib-fast.
