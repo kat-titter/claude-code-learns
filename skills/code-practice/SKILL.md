@@ -15,6 +15,8 @@ question (a simplicity skill such as grug-brain, if you keep one).
 - The same helper pasted into a second script drifts apart silently: give it one home and import it (One home per helper).
 - A refactor that reads as equivalent can still change output: run old and new on the same inputs and diff (Refactors that keep behaviour).
 - An A/B winner left beside the loser as v2, v3, _old: delete or archive the loser once the comparison is decided (The live program).
+- Agent-written code decays as the agent extends it: more redundant lines and more branchy functions with each
+  change, and a "write clean code" prompt does not stop it. Gate each change with `code_audit.py --diff` (Agent-written code).
 
 ## Design rules, read as code
 
@@ -30,6 +32,9 @@ A repo is a page someone reads, so the rules of good page design carry over. Eac
 | Negative space groups things | Folders by job; a top level that reads at a glance | `space`: ≤ 15 entries |
 | Every figure has a caption | Every script opens with one line saying what it does | `legend` |
 | Embedded media stays small | Binaries over 1 MB stay out of git (a release asset or local); a Pages site keeps web copies | `light` |
+| One reading path per view | A function a reader can trace: few branches, flat | `branch`: Python complexity ≤ 10 |
+| A mark that means nothing goes | No catch that hides an error | `defend`: no bare `except:`, no swallowed `except Exception`, no empty JS `catch {}` |
+| Sources stay traceable | Dependencies pinned to an exact version | `pins`: `==` in requirements, no `^`/`~` ranges in package.json |
 | One meaning per colour | One name per concept in every file (`width_px` everywhere, never `w` here, `width` there) | by eye |
 | One left edge, one rhythm | One formatter and one naming style per language | formatter |
 
@@ -46,6 +51,27 @@ tracked .gitignore ignores also passes (what a script writes into `build/` or `d
 - **Judge a generated page at its source.** A self-contained page built from one shared head carries copies by design;
   the head has one home in the builder (a docs folder built by `docs/build.py`). The audit traces each page to its
   builder (a `.src` sibling, a script that writes it, a README line, a "do not edit" header) and lists it.
+
+`code_audit.py REPO --diff BASE` gates one change: only findings on lines changed since BASE count (working tree and
+new files included), so an old repo's debt does not block a clean edit. It adds ruff's findings when ruff is installed
+(on PATH, or as `python3 -m ruff`) and says so when it skipped them. `--test` runs its self-test on a throwaway repo.
+
+## Agent-written code
+
+What the 2026 studies report, and what each implies here:
+
+- **It decays as it is extended.** Agents that keep extending their own solution pass checkpoints while the code grows
+  more redundant and its complexity concentrates in a few functions (SlopCodeBench, arXiv 2603.24755). So the gate
+  runs per change, on the changed lines: `branch` and `once` are those two signals.
+- **A check that fails moves it; a quality instruction does not.** A static-analyzer feedback loop is the technique
+  that cut analyzer findings in a controlled re-evaluation, where a plain quality instruction did not (Beyond Passing
+  Tests, arXiv 2610.38977). So: run `code_audit.py --diff`, hand its findings back one at a time, and keep the test
+  suite as the correctness gate.
+- **The usual slop**: defensive checks and catches, single-use wrappers, deep nesting, if/else ladders, comments that
+  restate the line, features nobody asked for (Clean code has a rule for each).
+- **Security**: 38.9% of 4,022 agent pull requests carried at least one security smell, mostly supply-chain ones, and
+  the critical ones were hard-coded credentials (Trust but Verify?, arXiv 2607.12428): `pins`, and github-practice's
+  secret scan before a commit.
 
 ## Clean code
 

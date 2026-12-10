@@ -43,6 +43,7 @@ one() {
     [ -z "$o" ] || { say "prompt-nudge nudged harness text: $o"; return 1; }
     python3 skills/code-practice/scripts/py_style_test.py >/dev/null
     python3 skills/code-practice/scripts/slop_check_test.py >/dev/null
+    python3 skills/code-practice/scripts/code_audit.py --test >/dev/null
     python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
     python3 skills/code-practice/scripts/slop_check.py skills tests assets >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
@@ -86,6 +87,9 @@ one() {
         case "$o" in *'Skill pick'*) got="$got $c:${q%% *}" ;; esac
       done
     done
+    # a typed prompt behind the app's <system-reminder> block still gets its pick (the block is stripped first)
+    o=$(printf '{"prompt": "<system-reminder>Linked sessions now</system-reminder>\\nmake the readme better and check it all still holds up", "transcript_path": "%s"}' "$t/defs.jsonl" | python3 "$S/skill-router.py")
+    case "$o" in *'Skill pick'*) ;; *) say "skill pick stayed silent behind a system-reminder block"; return 1 ;; esac
     [ "$got" = " defs:make quoted:make" ] || { say "skill pick fired for:$got (want: defs:make quoted:make)"; return 1; } ;;
   audit)    # the skill library passes its own audit with no flag at all; a big seeded skill with no principles
             # gets advice, and the refactor gate, which reads --json, never counts it as a flag

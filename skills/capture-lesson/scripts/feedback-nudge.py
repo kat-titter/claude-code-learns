@@ -8,11 +8,11 @@ Test it: echo '{"prompt": "no, from now on keep legends outside the plot"}' | py
 import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lessonlib import FEEDBACK, HARNESS, read_hook_input, style_skill
+from lessonlib import FEEDBACK, HARNESS, read_hook_input, style_skill, typed
 
 
 def main():
-    prompt = str(read_hook_input(sys.stdin).get('prompt', ''))
+    prompt = typed(read_hook_input(sys.stdin).get('prompt', ''))
     if not prompt or HARNESS.search(prompt) or not FEEDBACK.search(prompt):
         return
     note = ("This message may carry reusable feedback. After acting on it, ask: does it apply beyond this task? "
