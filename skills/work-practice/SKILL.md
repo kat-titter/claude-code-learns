@@ -208,9 +208,11 @@ Work lands once (P8) is owned here; other skills link to this section.
   approach already rejected. One line each: what was tried, what happened, why it was dropped.
 - **Update the progress file in place, in git** (P8): `git diff` on it then shows what each generation changed; a line
   that vanished without being done is drift, and goes back in.
-- **The new session checks before it builds** (P8): read the progress file, then `git log` and a run of the checks;
-  where the note and the record disagree, the record wins and the note is corrected (Anthropic's long-running agent
-  harness opens each session with its progress file and git history, 2025-11-26).
+- **The new session reads the record before it builds** (P8): the progress file, then `git log`; where the note and
+  the record disagree, the record wins and the note is corrected (Anthropic's long-running agent harness opens each
+  session with its progress file and git history, 2025-11-26). Run the checks only for a claim the next step stands
+  on, such as "tests pass"; a check on every arrival is a verification ritual, cost with no gain on current models
+  ("Unhobbling agent harnesses", 2026-12-08, https://claude.dev/blog/unhobbling-agent-harnesses/).
 - **Say it in one line with the reason** (P2), and offer to start it where the tool can (a session card, a command, a
   prompt to paste); the person decides, and this session finishes the step in hand.
 - **A session started for a task finishes that task and reports** (P4): follow-ups go in its report as proposals; it
