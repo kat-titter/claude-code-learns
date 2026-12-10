@@ -167,6 +167,9 @@ playlist URL, and went back to private until the rewrite (step 1 caught it). A s
 one, had 16 of 18 commits under hostnames or a Gmail (2026-10-26); steps 3 to 6 left the head tree hash and the live
 page unchanged.
 
+- **Checks and review by risk**: how much testing and review each kind of change takes lives in code-practice
+  ("Review and tests scale with risk"); a pull request says in its body which row it is and what it ran.
+
 ## Provenance
 
 2026-10-25: GitHub practice, in one note on how work should run (its siblings live in work-practice). 2026-10-26: repo
