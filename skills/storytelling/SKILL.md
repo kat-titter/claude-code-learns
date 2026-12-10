@@ -15,9 +15,18 @@ skills apply them.
 - Sections in the order they were written rather than the order a reader reasons ("I still don't understand how this connects"): reorder by cause and consequence (§2).
 - An ending that summarizes: close on a callback or the next step (§5).
 - The writer's journey up front: open on the reader's problem (§3).
+- A research page or report that is a stack of correct, sourced figures with no question, answer or close: rebuild it on the skeleton in §1.
 
 ## 1. Find the one sentence
 
+- **Every work product is a thesis on a skeleton: intro, context, one thread, conclusion.** The intro poses the reader's
+  question and answers it in a sentence; the context gives only what the reader needs to follow (terms, scale, the frame,
+  basics before depth); each section is one step of the argument toward that answer, its heading stating the step; the
+  close returns to the opening question with the verdict, ranked where there are several candidates, with its confidence
+  and what would change it. Every claim on the way cites a source read in that session, and derived numbers say they are
+  derived, so the chain can be checked link by link. Accurate figures without the spine read as research notes, not an
+  answer (ex. a research page, 2026-12-02: six well-sourced figures never answered the page's own question; it was
+  rebuilt around one question, which input limits the build-out, with a ranked conclusion).
 - **Say the whole piece as And, But, Therefore** (Olson 2015): what we know, *and*; the problem or surprise, *but*;
   what follows, *therefore*. a pitch deck: "Every result is a difference from a control, and labs check controls
   locally, but a plate can pass local QC and still look like another lab's, therefore put every lab's controls on one
@@ -57,6 +66,9 @@ skills apply them.
   and the big question comes back near the end ("So how would you know?"); a page with one question in its whole main
   read reads as a lecture (a peptide explainer, 2026-11-17, ex. more leading questions to humanize the text; 1.6 to 8.9
   questions per 100 sentences).
+- **Vary the headings' grammar as story beats**, not a run of questions: the hook as a question, then a hypothesis
+  stated, the reveal, a scene, an instruction, and a label for the close ("The verdict"). Drop a lead sentence that
+  only repeats its heading.
 - **Group sections by one axis, the subject; a shared rating is a column, not a chapter.** Two things that share a
   chapter only because both score low on the same measure belong apart, each in its own chapter, with the rating shown
   once in the table that ranks everything (and chapter order may follow it). A peptide explainer, 2026-11-17, ex.

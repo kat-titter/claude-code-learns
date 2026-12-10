@@ -214,6 +214,13 @@ before putting a number on a card, chip or dashboard.
   carets and icons as much as words. A verdict colour travels with a glyph; once a colour means something, it says so
   alone. Before calling a page done, grep the accent's hex and move every use outside its meaning to neutral ink
   (an art piece's feed and a pitch deck, 2026-10-26).
+- **A flat, academic page reads as lifeless; give it one living material** (P7): a gradient glow and fine grain in the
+  header, a slow drifting wave (off under reduced motion), and a hand voice for a few annotations that point at the
+  winner. Keep it to the frame and the notes; the data marks stay flat (ex. a resources page, 2026-12-02, read as
+  bland and advertisement-like until the header and notes carried the life).
+- **Light hues with dark accents, light type with one bold** (P1): fills and surfaces sit high in lightness, and each
+  role gets one darker accent for its text and key marks; body, labels and table text at regular weight, bold kept for
+  the title and one key number per view. Mid-tone fills everywhere plus bold labels read as clunky (ex. the same page).
 - **A companion page wears the app's state code and nothing of its own** (P2): series are told apart by position and
   value (A above B, two greys), the lit phrase by value. Count accents per figure with `accent_census.py`; an accent on a figure whose
   meaning lacks it is the finding (a DJ tool's about page, 2026-11-03).
