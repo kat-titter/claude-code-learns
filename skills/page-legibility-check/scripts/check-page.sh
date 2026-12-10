@@ -8,7 +8,7 @@
 [[ -f $1 ]] || { echo "usage: check-page.sh <page.html> [query] [delay-ms] [screenshot-dir]  (no page at '$1')"; exit 2; }
 SRC=${1:A}; Q=${2:-}; DELAY=${3:-1500}; SHOTS=${4:-}
 CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-# WIDTHS overrides the widths checked, e.g. WIDTHS="1280 1000 400"; one under 500 is measured inside an iframe,
+# WIDTHS overrides the widths checked, ex. WIDTHS="1280 1000 400"; one under 500 is measured inside an iframe,
 # since headless Chrome will not size a window below 500 px.
 typeset -a SPECS; NARROW=400
 if [[ -n $WIDTHS ]]; then

@@ -6,7 +6,7 @@ when_to_use: Composing or sharpening any social post; reads the author's style s
 
 ## Gotchas
 
-- Punctuation the author leaves out (e.g. no em dashes): read their style skill first.
+- Punctuation the author leaves out (ex. no em dashes): read their style skill first.
 - A thesis spread across the thread: distil it into the first line.
 
 ## What drives reach (sourced, not vibes)
@@ -37,7 +37,7 @@ or a team is always a peer.
 ## Replying to someone else's work: everyone looks good
 
 A reply or quote tweet makes friends with the builders: it leaves the original author looking smart and glad they
-posted (2026-12-09, e.g. a quote tweet of a lab's agent-swarm launch).
+posted (2026-12-09, ex. a quote tweet of a lab's agent-swarm launch).
 - **Credit first, and specifically**: name the result you admire, with its number ("33% fewer tokens").
 - **A critique becomes the next experiment**: "next fun test: switch each piece off one at a time", phrased as
   curiosity, with a bet that flatters them ("my bet is they compound").

@@ -22,11 +22,11 @@ from lessonlib import SKILLS, style_skill
 
 def flag_key(note):
     """A flag without its numbers and example, so it keeps its identity when only its count changes."""
-    return re.sub(r'\d[\d,.]*%?', 'N', note.split(', e.g. ')[0].split(': "')[0])
+    return re.sub(r'\d[\d,.]*%?', 'N', note.split(', ex. ')[0].split(': "')[0])
 
 
 def first_number(note):
-    m = re.search(r'\d[\d,]*', note.split(', e.g. ')[0])
+    m = re.search(r'\d[\d,]*', note.split(', ex. ')[0])
     return int(m.group().replace(',', '')) if m else 0
 
 

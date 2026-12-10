@@ -53,7 +53,7 @@ the words people in that field already use. A term the field doesn't use reads a
 `python3 ${CLAUDE_SKILL_DIR}/scripts/check_vocab.py --glossary GLOSSARY.json FILE_OR_DIR ...`
 - GLOSSARY.json: `{"prefer": {"crate": "playlist", "seam": "transition"}, "ignore": ["crate_map", "data-crate"]}`
   (`prefer` maps a term to the field's word; older glossaries call it `banned`, which still works)
-  (keys are case-insensitive whole words; `ignore` lists substrings that make a hit OK, e.g. identifiers in code).
+  (keys are case-insensitive whole words; `ignore` lists substrings that make a hit OK, ex. identifiers in code).
 - Scans visible text of .html (tags/attributes stripped except title/alt/aria-label), .md, .txt, .svg text; prints
   `file:line: term -> suggestion`; exit 1 if any hit. A default glossary for a DJ tool lives next to the script
   (`dj_glossary.json`), and one for cell-biology decks (`science_glossary.json`).

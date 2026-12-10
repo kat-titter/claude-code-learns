@@ -47,7 +47,7 @@ id and the superscript — so a citation silently points at the wrong reference.
 
 **Rule:** the item with `id="rN"` must *visibly show* N, and every in-text
 superscript must both *display* N and *link* to `#rN`. With a single `<ol>` this
-is automatic. **Grouped lists are fine** (e.g. subheadings between groups) — just
+is automatic. **Grouped lists are fine** (ex. subheadings between groups) — just
 set `start=` on each `<ol>` *after the first* to `(items so far) + 1`, so the
 visible numbering continues. The first list needs no `start=` (it defaults to 1).
 The failure mode is a 2nd+ `<ol>` **missing** `start=`: it silently restarts at 1,
