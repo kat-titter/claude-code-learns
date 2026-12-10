@@ -5,7 +5,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 (capture-lesson §2: most new cases fold under one of these principles). The finished pieces worth copying are in
 `exemplars.md`, the mechanism playbook in `moa-figures.md`.
 
-## P1. Show the thing, not the idea of it
+## P1. Show the thing itself
 
 - **Machinery, not boxes** (Gotchas, §2). A peptide explainer's port, 2026-11-05, ex. a mechanism shown with real
   shape: chemical structure and cell machinery. A cell-biology diagram, 2026-10-24, ex. rich scientific detail in place

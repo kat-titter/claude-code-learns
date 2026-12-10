@@ -15,14 +15,14 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 
 ## Principles
 
-1. **Show the thing, not the idea of it.** Real structures and machinery with shape; a box only for a step nobody can draw.
+1. **Show the thing itself.** Real structures and machinery with shape; a box only after a drawing of the step fails.
 2. **One level of abstraction and one scale per figure.** Every element at one realism, true relative sizes.
 3. **Drawn from the source.** Computed geometry, open icons with their licence, the pipeline's own intermediates.
 4. **A thing's identity travels with its mark.** Glyph, name, structure and hue the same on every figure and page.
 5. **A hue codes a class, and the page's subject decides the class.** Siblings share a family; context is grey.
 6. **Two marks drawn alike claim two things alike.** Draw the real, citable difference, or draw one thing.
 7. **A note sits on the part it describes.** On the residues, inside the protein, climbing from chemistry to function.
-8. **The figure claims what a specialist would accept.** The mechanism, not a verdict; names drawn, definitions below.
+8. **The figure claims what a specialist would accept.** The mechanism, the verdict left to the prose; names drawn, definitions below.
 9. **The field's published conventions.** Its layouts, its glyphs for DNA and membranes, Nature and Cell style.
 
 Where they come from, linked rather than copied: P4 applies design-practice P2 (one thing, one form) and

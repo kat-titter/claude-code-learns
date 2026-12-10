@@ -65,7 +65,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   tool's first screen, 2026-11-05: labels right-aligned close to their rows; a DJ tool's swap list, the same day: row
   and column labels outside the table region, with a balanced heatmap shading every step.
 
-## P4. The data area holds only data, and nothing overlaps
+## P4. The data area holds only data, every element in clear space
 
 - **A figure measured over its cycle** (§1). A peptide explainer's hook, 2026-11-17: a 3D turn rose into the byline;
   the box now comes from the turn's extent, 66 px clear in every frame.
