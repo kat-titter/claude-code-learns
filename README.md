@@ -114,8 +114,10 @@ The dry run prints every change and writes nothing. The real run adds two skills
 prompt for its gist), and seven hooks in `settings.json`. It backs up each file first, and re-running is safe. Start a new session so everything loads. Add
 `--examples` for all 35 example skills too.
 
-Two scheduled tasks finish the loop, both optional. Paste `skills/capture-lesson/weekly-watch.md` into a weekly task
+Three scheduled tasks finish the loop, all optional. Paste `skills/capture-lesson/weekly-watch.md` into a weekly task
 for the tidy-up pass, and `daily-nudge.md`, from the same folder, into a daily one for a nudge about what to do next.
+`nightly-inbox.md` goes into a nightly one: it sorts the day's logged feedback and proposes the lessons on a branch
+and a pull request, and nothing lands until you approve.
 
 ```bash
 python3 ~/.claude/skills/capture-lesson/scripts/skills-browser.py --open

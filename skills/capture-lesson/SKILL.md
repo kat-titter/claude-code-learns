@@ -38,7 +38,7 @@ can block a prompt:
 
 | hook | runs | does |
 |---|---|---|
-| `feedback-nudge.py` | on each prompt | one line of context when the prompt reads like feedback (about 1 prompt in 7) |
+| `feedback-nudge.py` | on each prompt | one line of context when the prompt reads like feedback (about 1 prompt in 7); on a later prompt, one reminder when earlier feedback in the session has no skill or memory edit after it |
 | `skill-router.py` | on each prompt | names the likely skill when the prompt shares 3+ rare words with its description (about 1 in 16); with no match and no skill loaded yet, asks for a pick from the skill list (about 1 in 3) |
 | `touch-router.py` | before an edit or a command | names a skill by what the work touches (an `.svg` written, a `git push`), once a session; reads never fire |
 | `scan-corrections.py` | after each reply | logs each feedback-like prompt once to `lessons-inbox.md`, including messages typed while Claude worked |
@@ -46,7 +46,9 @@ can block a prompt:
 
 **When to capture.** Act on every piece of feedback first. Then, in the same turn, capture it if a future task would
 use it: a general guideline, a taste, a project fact. Feedback about this task only stays in the inbox, and the
-weekly watch promotes it if it comes back.
+weekly watch promotes it if it comes back. A nightly pass (`nightly-inbox.md`, pasted into a nightly scheduled task)
+sorts the day's inbox lines with `inbox-triage.py` and proposes the lessons on a branch and a pull request; nothing
+lands until the person approves.
 
 ## 2. Generalize: the principle, then the case
 
