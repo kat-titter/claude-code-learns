@@ -63,6 +63,22 @@ that fit the comparison in front of you.
   beside the data description (essay, 2026-11-19, ex. a dataset described without its dedupe step or the source of its
   imbalance).
 
+## Power and isolation before the claim
+
+- **Size the run before the claim.** A difference is only news if the run could have seen it: runs per arm for 80%
+  power at α = 0.05 are about 15.7 × σ² / δ², with σ the run-to-run spread and δ the gap claimed. A pilot of about
+  five runs per arm measures σ. Ex. a 1.5-point gap from three runs per arm needs a spread under 0.5 points to mean
+  anything; at a spread of 2 it needs about 28.
+- **One change per arm, or a factorial.** When a method bundles several parts (a scorer, batching, flags, a catch-up
+  step), a single bundled arm cannot say which part did the work, or whether two only help together. Switch each part
+  on and off: a 2^(k−1) fractional factorial gives every main effect from half the arms; test a suspected interaction
+  in a follow-up. Block what is not under test (every model in every arm).
+- **A manipulation check is not an outcome.** Proof that the treatment happened (the nudge was seen, the filter
+  filtered) says nothing about the result; report task success, cost and time, and for a filter, recall on a labelled
+  sample of what it dropped.
+- **Include the cheap baseline.** Beat the simplest standard method, not only the worst one (ex. a ranked feed scored
+  only against broadcast, never against plain pull).
+
 ## Luck baselines that fit the question
 
 - "1 in k" assumes every answer is equally likely. When answers are lopsided (one input picks the same neighbour for
