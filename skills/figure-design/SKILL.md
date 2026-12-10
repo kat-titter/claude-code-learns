@@ -36,7 +36,7 @@ palette and fonts (the style skill).
 - **Overlapping categories stacked** (P2): when a source counts one event under several categories, they sum past the
   total; draw each as a line under the total, say once that one event counts under both, and give counts on hover
   (a public-health dashboard, 2026-11-08).
-- **Bars with a dark outline, or every corner rounded** (P6): flat fills, no stroke, square corners (§3).
+- **A data series with a darker outline** (P6): the fill alone carries the mark, no stroke (§3).
 - **A value label that flips to the left of its mark** (P4) when space runs out: reserve a measured right margin (§3).
 - **Keys of different kinds in one row** (P3), dots beside a shaded band: one row per kind of mark, each under its own
   minimal title ("fill", "left to right") with its keys below the title (§2).
@@ -186,10 +186,11 @@ and the legend in its own `<g>` translated below it. Mermaid diagrams have no ax
 - **Every figure names its winner and its control** (P8). The title states the comparison; the mark that wins is the
   one in colour; the standard it is judged against is drawn (the year before, the decade's range, the deadline line
   with the late zone hatched), so the reader never has to supply the baseline.
-- **Bars are flat fills with square corners** (P6). No stroke on a data mark: a dark outline is a second mark that
-  thickens thin bars and fights the fill; part neighbouring fills with a 2 px surface gap instead. The end on the axis
-  is always square. Rounding is the rare exception: a stacked bar (a share split, a pass/fail strip) may round its
-  outer free ends while its segment dividers stay square, so it reads as one object cut into parts.
+- **A data series carries no outline** (P6): bars, bins and areas are flat fills with no stroke. A darker border is a
+  second mark that thickens thin marks and fights the fill; part neighbouring fills with a 2 px surface gap instead.
+- **A bar's end on the axis is square** (P2). Rounding is the rare exception: a stacked bar (a share split, a
+  pass/fail strip) may round its outer free ends while its segment dividers stay square, so it reads as one object
+  cut into parts.
 - **Figures share the reading column's left edge** (P5): keys, controls and captions left-align with the text; a solo
   panel fills the content width.
 - **Captions name, figures speak** (P8): cut a caption to number and title when the figure and the sentence above
