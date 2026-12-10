@@ -1,7 +1,7 @@
 export const meta = {
   name: 'review-3',
   description: 'Three reviewers of different schools review one PR apart, vote blind on each other, and review3.py tallies 2 of 3 and posts one review',
-  whenToUse: 'A PR needs a review the person does not have to do. Run review3.py prep and make the Workflow call it prints, then the ready command it prints.',
+  whenToUse: 'A PR of executable code (scripts, hooks, CI, publish paths, logic over ~100 lines), or when prompted. Docs, wording, HTML copy and data skip it. Run review3.py prep and make the Workflow call it prints, then the ready command it prints.',
   phases: [
     { title: 'Find', detail: 'grug, Ousterhout and maintainability each review the PR alone' },
     { title: 'Vote', detail: 'each votes blind on the findings the other two raised' },

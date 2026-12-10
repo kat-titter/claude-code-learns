@@ -68,4 +68,5 @@ for skill in sorted(matched, key=lambda s: (-(matched[s] - hit[s]), s)):
 
 bare = sum(calls >= 10 and not loaded_one for calls, loaded_one in map(scan_transcript, paths))
 print(f'\n## Skill pick\n\n{bare} of {len(paths)} sessions made ten or more tool calls and loaded no skill. A count '
-      'that does not fall week on week means the pick line is ignored: make it stronger, or move it into CLAUDE.md.')
+      'that does not fall week on week means the pick line is ignored or never shown. First count the router\'s own '
+      'lines in those transcripts (hook_additional_context): a silent hook needs a fix, not a stronger rule.')

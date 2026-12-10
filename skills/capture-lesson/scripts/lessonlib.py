@@ -32,8 +32,16 @@ def style_skill(skills_dir=SKILLS):
 # text the harness injects as a "user" turn: summaries, skill bodies, notifications, reminders, events
 HARNESS = re.compile(
     r'This session is being continued|The user sent a new message while you were working|Base directory for this skill|'
-    r'<task-notification>|<system-reminder>|<command-name>|<local-command-|<side-sessions-event>|<ci-monitor-event>|'
+    r'<task-notification>|<system-reminder>|<command-name>|<local-command-|<bash-input>|<bash-stdout>|<side-sessions-event>|<ci-monitor-event>|'
     r'^Background \(from the session|<agent-message |<cross-session-message |<scheduled-task |\[Subagent hand-back\]|\[SYSTEM NOTIFICATION|\[Request interrupted')
+REMINDER = re.compile(r'<system-reminder>.*?</system-reminder>', re.S)
+
+
+def typed(text):
+    """What the person typed: the text without the app's <system-reminder> blocks. In linked sessions the app puts a
+    status block ("Linked sessions now") ahead of every prompt, and a hook's prompt carries it, so HARNESS on the raw
+    prompt silenced the router on 195 of 195 typed prompts there (2026-11-22). Strip first, then test for HARNESS."""
+    return REMINDER.sub('', str(text)).strip()
 
 # feedback: a correction, a preference for next time, a style note, or surprise at a result.
 # Measured on real prompts before changing (see SKILL.md §1); bare "don't", "never", "always", "instead" and
@@ -91,7 +99,7 @@ def user_prompts(path, tail_bytes=2_000_000):
                     continue
                 if isinstance(content, list):
                     content = ' '.join(b.get('text', '') for b in content if isinstance(b, dict) and b.get('type') == 'text')
-                text = str(content).strip()
+                text = typed(content)
                 if text and not HARNESS.search(text):
                     out.append(text)
     except OSError:

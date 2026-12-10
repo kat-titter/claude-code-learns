@@ -174,7 +174,7 @@ def audit_findings(repo):
     spec = importlib.util.spec_from_file_location("code_audit", AUDIT)
     audit = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(audit)
-    opts = SimpleNamespace(fn_lines=60, file_lines=500, dup_lines=8, top_level=15, binary_kb=1024)
+    opts = SimpleNamespace(fn_lines=60, file_lines=500, dup_lines=8, top_level=15, binary_kb=1024, cc=10, diff=None)
     built, res, _, _ = audit.audit(str(repo), opts)
     return built, {(rule, path, re.sub(r"\d+", "#", msg)): f"{rule:8}{path}:{line}  {msg}"
                    for rule, hits in res.items() for path, line, msg in hits}

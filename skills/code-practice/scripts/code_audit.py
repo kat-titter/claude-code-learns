@@ -9,8 +9,17 @@ Each check is a page-design rule read as a code rule:
   space   negative space groups things  -> a top level short enough to read at a glance
   legend  every figure has a caption    -> every script opens with a line saying what it does
   light   embedded media stays small    -> no heavy binaries tracked in git
+  branch  one reading path per view     -> no Python function past cyclomatic complexity 10
+  defend  a mark that means nothing goes-> no bare or swallowed except, no empty catch
+  pins    sources stay traceable        -> dependencies pinned to an exact version
+
+Agent-written code drifts toward clones, branchy functions and defensive catches as it is extended, and
+quality prompts barely slow that; a check that fails does (SlopCodeBench, arXiv 2603.24755; Beyond Passing
+Tests, arXiv 2610.38977). --diff BASE judges only the lines changed since BASE, so it gates one change.
 
 Usage: code_audit.py REPO [REPO ...] [--detail N] [--fn-lines 60] [--file-lines 500] [--dup-lines 8]
+       code_audit.py REPO --diff origin/main      (gate a change; adds ruff findings when ruff is installed)
+       code_audit.py --test                       (self-test)
 Function length for JS is found by brace matching, so it is approximate; Python uses the AST.
 """
 import argparse
@@ -18,8 +27,10 @@ import ast
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 
 CODE_EXT = {".py", ".js", ".mjs", ".sh", ".css"}
@@ -62,6 +73,7 @@ def generated_pages(repo, files):
     made = {out: f"{src} (source)" for src, out in made.items() if out in pages}
     made.update({f: "its own header" for f in files if os.path.splitext(f)[1] in CODE_EXT and not skipped(f)
                  and GENERATED_HEAD.search(read(repo, f, 300).split("\n", 2)[0])})
+    sources = set()                         # pages a script here reads: never a built page, whatever the README's wording
     for script in (f for f in files if f.endswith((".py", ".sh")) and not skipped(f)):
         lines = read(repo, script).splitlines()
         writes = [i for i, l in enumerate(lines) if WRITES.search(l)]
@@ -70,6 +82,12 @@ def generated_pages(repo, files):
             named = [i for i, l in enumerate(lines) if name in l]
             # written within three lines of where it is named, or through a variable that holds its name
             names = {m.group(1) for i in named for m in [re.match(r"\s*(\w+)\s*=", lines[i])] if m}
+            # a page beside the script, with a twin of the same name elsewhere, is what the script reads, not what it
+            # writes (src/index.html built into site/index.html): the twin is the built page, this one is source
+            twin = any(os.path.basename(q) == name and os.path.dirname(q) != os.path.dirname(page) for q in pages)
+            if twin and os.path.dirname(page) == os.path.dirname(script):
+                sources.add(page)
+                continue
             if any(abs(w - i) <= 3 for w in writes for i in named) or \
                     any(re.search(rf"\b{v}\b", lines[w]) for w in writes for v in names):
                 made[page] = script
@@ -78,7 +96,7 @@ def generated_pages(repo, files):
         for line in read(repo, readme).splitlines():
             if BUILT_README.search(line):
                 named = [p for p in pages if os.path.basename(p) in line] or (sorted(pages) if "built pages" in line else [])
-                made.update({p: "README" for p in named if p not in made and not p.endswith(".src.html")})
+                made.update({p: "README" for p in named if p not in made and p not in sources and not p.endswith(".src.html")})
     return made
 
 
@@ -145,7 +163,8 @@ def check_focus(units, fn_max, file_max):
         if kind in {".py", ".js", ".mjs"} and n_lines > file_max:
             hits.append((path, off, f"{n_lines} lines of {kind[1:]} in one {'block' if path.endswith('.html') else 'file'}"))
         fns = python_functions(text) if kind == ".py" else js_functions(text) if kind in {".js", ".mjs"} else []
-        hits += [(path, off + line - 1, f"{name}() {length} lines") for name, line, length in fns if length > fn_max]
+        hits += [(path, off + line - 1, f"{name}() {length} lines", off + line + length - 2)
+                 for name, line, length in fns if length > fn_max]
     return hits
 
 
@@ -156,8 +175,8 @@ def normalise(line, kind):
     return re.sub(r"\s+", " ", s) if len(s) > 3 else None
 
 
-def check_once(units, min_lines):
-    """Find blocks of min_lines meaningful lines that appear in two or more places."""
+def shared_windows(units, min_lines):
+    """{hash: [(path, line)]} for every run of min_lines meaningful lines."""
     windows = defaultdict(list)
     for path, kind, off, text in units:
         lines = [(off + i, normalise(l, kind)) for i, l in enumerate(text.splitlines())]
@@ -166,8 +185,13 @@ def check_once(units, min_lines):
             chunk = "\n".join(s for _, s in lines[i:i + min_lines])
             if len(chunk) >= 25 * min_lines:
                 windows[hashlib.sha1(chunk.encode()).hexdigest()].append((path, lines[i][0]))
+    return windows
+
+
+def check_once(units, min_lines, both=False):
+    """Find blocks of min_lines meaningful lines that appear in two or more places."""
     pairs = defaultdict(set)
-    for locs in windows.values():
+    for locs in shared_windows(units, min_lines).values():
         if len(locs) > 1:
             first = locs[0]
             for other in locs[1:]:
@@ -175,7 +199,10 @@ def check_once(units, min_lines):
     hits = []
     for (a, b), starts in sorted(pairs.items(), key=lambda kv: -len(kv[1])):
         la, lb = min(starts)
-        hits.append((a, la, f"{len(starts) + min_lines - 1}+ lines shared with {b}:{lb}"))
+        n = len(starts) + min_lines - 1
+        hits.append((a, la, f"{n}+ lines shared with {b}:{lb}", la + n - 1))
+        if both:
+            hits.append((b, lb, f"{n}+ lines shared with {a}:{la}", lb + n - 1))
     return hits
 
 
@@ -281,53 +308,271 @@ def check_light(repo, files, max_kb):
     return hits, total
 
 
+BRANCH_NODES = (ast.If, ast.For, ast.AsyncFor, ast.While, ast.IfExp, ast.ExceptHandler, ast.Assert,
+                ast.comprehension) + tuple(getattr(ast, n) for n in ("match_case",) if hasattr(ast, n))
+NESTED = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+
+
+def complexity(fn):
+    """McCabe cyclomatic complexity of one function, not counting functions nested inside it."""
+    cc, stack = 1, list(ast.iter_child_nodes(fn))
+    while stack:
+        n = stack.pop()
+        if isinstance(n, NESTED):
+            continue
+        if isinstance(n, BRANCH_NODES):
+            cc += 1 + (len(n.ifs) if isinstance(n, ast.comprehension) else 0)
+        elif isinstance(n, ast.BoolOp):
+            cc += len(n.values) - 1
+        stack.extend(ast.iter_child_nodes(n))
+    return cc
+
+
+def check_branch(units, cc_max):
+    hits = []
+    for path, kind, off, text in units:
+        if kind != ".py":
+            continue
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            continue
+        for n in ast.walk(tree):
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and complexity(n) > cc_max:
+                hits.append((path, off + n.lineno - 1, f"{n.name}() complexity {complexity(n)}",
+                             off + n.end_lineno - 1))
+    return hits
+
+
+EMPTY_CATCH = re.compile(r"catch\s*(\([^)]*\))?\s*\{\s*\}")
+
+
+def swallowed(handler):
+    """True when an except block only passes, continues or returns nothing: the error vanishes."""
+    body = handler.body
+    return all(isinstance(b, (ast.Pass, ast.Continue)) or (isinstance(b, ast.Return) and b.value is None)
+               or (isinstance(b, ast.Expr) and isinstance(b.value, ast.Constant)) for b in body)
+
+
+def python_defend(path, off, text):
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return []
+    hits = []
+    for n in ast.walk(tree):
+        if not isinstance(n, ast.ExceptHandler):
+            continue
+        if n.type is None:
+            hits.append((path, off + n.lineno - 1, "bare except: catches KeyboardInterrupt and bugs alike"))
+        elif isinstance(n.type, ast.Name) and n.type.id in {"Exception", "BaseException"} and swallowed(n):
+            hits.append((path, off + n.lineno - 1, f"except {n.type.id} swallowed: the error vanishes"))
+    return hits
+
+
+def check_defend(units):
+    hits = []
+    for path, kind, off, text in units:
+        if kind == ".py":
+            hits += python_defend(path, off, text)
+        elif kind in {".js", ".mjs"}:
+            hits += [(path, off + text.count("\n", 0, m.start()), "empty catch: the error vanishes")
+                     for m in EMPTY_CATCH.finditer(text)]
+    return hits
+
+
+REQ_LINE = re.compile(r"^\s*([A-Za-z0-9_.\-\[\]]+)\s*(.*)$")
+NPM_LOOSE = re.compile(r'^\s*"([^"]+)"\s*:\s*"(\^|~|\*|>|latest|x)')
+
+
+def loose_requirements(path, text):
+    hits = []
+    for i, line in enumerate(text.splitlines(), 1):
+        s = line.split("#")[0].strip()
+        m = REQ_LINE.match(s) if s and not s.startswith(("-", "git+", "http")) else None
+        if m and "==" not in m.group(2):
+            hits.append((path, i, f"{m.group(1)} not pinned to an exact version"))
+    return hits
+
+
+def check_pins(repo, files):
+    hits = []
+    for f in (f for f in files if not skipped(f)):
+        base = os.path.basename(f)
+        if re.match(r"requirements.*\.txt$", base):
+            hits += loose_requirements(f, read(repo, f))
+        elif base == "package.json":
+            hits += [(f, i, f"{m.group(1)} takes a version range")
+                     for i, line in enumerate(read(repo, f).splitlines(), 1) if (m := NPM_LOOSE.match(line))]
+    return hits
+
+
+def changed_lines(repo, base):
+    """{path: set of line numbers} added or edited since base, working tree included."""
+    out = subprocess.run(["git", "-C", repo, "diff", "-U0", "--no-color", base], capture_output=True, text=True,
+                         check=True).stdout
+    changed, path = defaultdict(set), None
+    for line in out.splitlines():
+        if line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None
+        elif line.startswith("@@") and path:
+            m = re.search(r"\+(\d+)(?:,(\d+))?", line)
+            start, count = int(m.group(1)), int(m.group(2) or 1)
+            changed[path].update(range(start, start + count))
+    untracked = subprocess.run(["git", "-C", repo, "ls-files", "--others", "--exclude-standard"],
+                               capture_output=True, text=True, check=True).stdout.split()
+    for f in untracked:
+        changed[f].update(range(1, read(repo, f).count("\n") + 2))
+    return changed
+
+
+def touches(hit, changed, span=0):
+    """A finding counts in diff mode when its lines overlap the change."""
+    path, line, _msg, *end = hit
+    lines = changed.get(path, ())
+    last = end[0] if end else line + span
+    return any(line <= n <= last for n in lines)
+
+
+def ruff_command():
+    """ruff on PATH, else the copy pip installed for this Python (pip --user puts it off PATH on macOS)."""
+    if shutil.which("ruff"):
+        return ["ruff"]
+    probe = subprocess.run([sys.executable, "-m", "ruff", "--version"], capture_output=True, check=False)
+    return [sys.executable, "-m", "ruff"] if probe.returncode == 0 else None
+
+
+def ruff_findings(repo, paths):
+    ruff = ruff_command()
+    if not ruff or not paths:
+        return None
+    out = subprocess.run([*ruff, "check", "--output-format", "concise", "--quiet", *paths], cwd=repo, check=False,
+                         capture_output=True, text=True).stdout
+    hits = []
+    for line in out.splitlines():
+        m = re.match(r"(.+?):(\d+):\d+: (.*)", line)
+        if m:
+            hits.append((m.group(1), int(m.group(2)), m.group(3)))
+    return hits
+
+
 def audit(repo, args):
     files = tracked_files(repo)
     generated = generated_pages(repo, files)
+    try:
+        changed = changed_lines(repo, args.diff) if args.diff else None
+    except subprocess.CalledProcessError as e:
+        sys.exit(f"{repo}: git diff {args.diff} failed: {e.stderr.strip()}")
+    if changed is not None:
+        files = sorted(set(files) | set(changed))
     units = list(code_units(repo, files, generated))
     code_lines = sum(t.count("\n") + 1 for _, k, _, t in units if k != ".css")
     light, binary_kb = check_light(repo, files, args.binary_kb)
-    return generated, {
+    res = {
         "focus": check_focus(units, args.fn_lines, args.file_lines),
-        "once": check_once(units, args.dup_lines),
-        "front": check_front(repo, files),
+        "once": check_once(units, args.dup_lines, both=changed is not None),
+        "branch": check_branch(units, args.cc),
+        "defend": check_defend(units),
+        "pins": check_pins(repo, files),
         "clutter": check_clutter(units, files),
-        "space": check_space(files, args.top_level),
-        "legend": check_legend(repo, files),
-        "light": light,
-    }, code_lines, binary_kb
+    }
+    if changed is None:
+        res.update(front=check_front(repo, files), space=check_space(files, args.top_level),
+                   legend=check_legend(repo, files), light=light)
+        return generated, res, code_lines, binary_kb
+    return generated, diff_only(repo, res, changed), code_lines, binary_kb
+
+
+def changed_python(repo, changed):
+    return [f for f in changed if f.endswith(".py") and os.path.exists(os.path.join(repo, f))]
+
+
+def diff_only(repo, res, changed):
+    """Keep the findings on changed lines, and add ruff's when ruff is installed."""
+    res = {r: [h for h in hits if touches(h, changed)] for r, hits in res.items()}
+    lint = ruff_findings(repo, changed_python(repo, changed))
+    if lint is None:
+        print("lint skipped: ruff not installed (pip install ruff)", file=sys.stderr)
+    res["lint"] = [h for h in lint or [] if touches(h, changed)]
+    return res
+
+
+def self_test():
+    """Build a throwaway repo, make one change that breaks each code rule, and check each one fires once."""
+    clean = "def add(a, b):\n    return a + b\n"
+    branchy = "def pick(x):\n" + "".join(f"    if x == {i}:\n        return {i}\n" for i in range(11)) + "    return -1\n"
+    defend = "def load(p):\n    try:\n        return open(p).read()\n    except Exception:\n        pass\n"
+    block = "".join(f"    total_value_{i} = compute_something_long(item_{i}, weight_{i})\n" for i in range(9))
+    with tempfile.TemporaryDirectory() as d:
+        make_fixture(d, clean, branchy, defend, block)
+        args = argparse.Namespace(diff="HEAD", fn_lines=60, file_lines=500, dup_lines=8, cc=10, binary_kb=1024)
+        _, res, _, _ = audit(d, args)
+    check_fixture(res, branchy)
+    print("self-test ok: branch, defend, pins and once fire on the change; unchanged code is left alone")
+
+
+def check_fixture(res, branchy):
+    want = {"branch": "pick()", "defend": "swallowed", "pins": "requests", "once": "b.py"}
+    for rule, word in want.items():
+        assert any(word in h[2] or word == h[0] for h in res[rule]), (rule, res[rule])
+    assert not res["focus"] and not res["clutter"], res
+    assert all("first" not in h[2] for h in res["branch"]), "unchanged code must not be judged"
+    assert complexity(ast.parse(branchy).body[0]) == 12
+
+
+def make_fixture(d, clean, branchy, defend, block):
+    """A base commit, then one uncommitted change that breaks branch, defend, pins and once."""
+    run = lambda *a: subprocess.run(["git", "-C", d, *a], check=True, capture_output=True)
+    run("init", "-q")
+    open(os.path.join(d, "a.py"), "w").write(clean + "\n\ndef first():\n" + block)
+    open(os.path.join(d, "requirements.txt"), "w").write("numpy==2.1.0\n")
+    run("add", "."), run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "base")
+    open(os.path.join(d, "a.py"), "a").write("\n\n" + branchy + "\n\n" + defend)
+    open(os.path.join(d, "b.py"), "w").write("def second():\n" + block)
+    open(os.path.join(d, "requirements.txt"), "a").write("requests\n")
 
 
 def main():
+    if "--test" in sys.argv:
+        return self_test()
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("repos", nargs="+")
+    p.add_argument("--diff", metavar="BASE", help="judge only lines changed since BASE (a gate for one change)")
     p.add_argument("--fn-lines", type=int, default=60, help="longest function, in lines")
     p.add_argument("--file-lines", type=int, default=500, help="longest .py/.js file or inline script")
     p.add_argument("--dup-lines", type=int, default=8, help="shortest duplicated block reported")
+    p.add_argument("--cc", type=int, default=10, help="highest cyclomatic complexity per Python function")
     p.add_argument("--top-level", type=int, default=15, help="most entries at the repo's top level")
     p.add_argument("--binary-kb", type=int, default=1024, help="largest binary file kept in git")
     p.add_argument("--detail", type=int, default=3, help="findings listed per rule per repo (0 = table only)")
     args = p.parse_args()
 
-    rules = ["focus", "once", "front", "clutter", "space", "legend", "light"]
-    print(f"{'repo':24} {'code ln':>8} {'bin MB':>7} {'gen':>4}  " + "  ".join(f"{r:>7}" for r in rules))
     results, failed = [], False
     for repo in args.repos:
         generated, res, code_lines, binary_kb = audit(repo, args)
-        results.append((repo, generated, res))
+        results.append((repo, generated, res, code_lines, binary_kb))
         failed |= any(res.values())
+    report(results, args.detail)
+    sys.exit(1 if failed else 0)
+
+
+def report(results, detail):
+    rules = list(results[0][2])
+    print(f"{'repo':24} {'code ln':>8} {'bin MB':>7} {'gen':>4}  " + "  ".join(f"{r:>7}" for r in rules))
+    for repo, generated, res, code_lines, binary_kb in results:
         cells = "  ".join(f"{('ok' if not res[r] else len(res[r])):>7}" for r in rules)
         print(f"{os.path.basename(repo.rstrip('/')):24} {code_lines:>8} {binary_kb / 1024:>7.1f} {len(generated):>4}  {cells}")
-    if args.detail:
-        for repo, generated, res in results:
-            shown = [(r, h) for r in rules for h in res[r][:args.detail]]
-            if shown or generated:
-                print(f"\n{os.path.basename(repo.rstrip('/'))}")
-                for page, source in sorted(generated.items()):
-                    print(f"  {'gen':7} {page}  made by {source}; judged at its source")
-                for rule, (path, line, msg) in shown:
-                    print(f"  {rule:7} {path}:{line}  {msg}")
-    sys.exit(1 if failed else 0)
+    for repo, generated, res, _, _ in results if detail else []:
+        report_repo(repo, generated, [(r, h) for r in rules for h in res[r][:detail]])
+
+
+def report_repo(repo, generated, shown):
+    if shown or generated:
+        print(f"\n{os.path.basename(repo.rstrip('/'))}")
+    for page, source in sorted(generated.items()):
+        print(f"  {'gen':7} {page}  made by {source}; judged at its source")
+    for rule, (path, line, msg, *_) in shown:
+        print(f"  {rule:7} {path}:{line}  {msg}")
 
 
 if __name__ == "__main__":
