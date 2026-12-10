@@ -59,7 +59,7 @@ with no headers, an acronym never spelled out and a mask that does not say what 
 Each large skill opens with its principles, five to nine, one line each, so the first screen carries the why and the
 cases sit beneath them. (2026-11-21, measured: in seven days 2,119 lines were added and 20 were marked as a repeat;
 the design skills ran 68 to 78% dated cases at about 90 words a bullet, so one principle showed up as many literal
-rules: "the skills seem a little bit too literal".)
+rules.)
 Once rules keep short dated cases, dated share stays near 70% by design, so words a bullet and quoted share are the
 literalness signal: four skills restructured this way here went from 41-99 to 28-47 words a bullet and from
 9-17% to 2-5% quoted (2026-12-01, `audit-skills.py`). Principle numbers are addresses: rules tag them, cases.md files
@@ -71,7 +71,7 @@ this person, everyone. Test each rung with a sibling. Would the reason hold in a
 personal. Would it hold for another person? Then it's general. Too low, and the next project learns it again. Too
 high, and one taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
 has drifted, so move the specific down a rung and keep the reason up top. (2026-11-20: 27 general skill files still
-named their author; the attributions kept their dates and quotes, the names went.)
+named their author; the names went. 2026-12-09: the chat quotes went too, each replaced by an ex. of the case.)
 
 ## 3. Route: general, personal, project
 
@@ -94,7 +94,8 @@ named their author; the attributions kept their dates and quotes, the names went
   actually say when they need it (they are the cues it is found by).
 - **Connect the sections**: an opening that names them in the order the work runs, and cross-references by section
   number instead of repeats.
-- **Provenance**: the date and the words it came from.
+- **Provenance**: the date and an ex. of the case, in your own words. The person's words stay in the private inbox;
+  skills can be public, so a skill names no author and quotes no chat.
 
 ## 5. Validate
 

@@ -48,7 +48,10 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
 
 ## Composition
 
-- **Pick the format by what the information is** (P5). A result to see is a numbered figure; a key the reader looks things up in is a table caption or legend beside what it decodes; a definition is a hover; an aside is a fold; a comparison is a table row. A drawing that only explains a scale used elsewhere is a legend, not a figure (a peptide explainer ladder of proof, 2026-11-21: "this should be table, not figure? its more of a whole-text legend then a standalone result figure ... remember to choose right place and format to convey information").
+- **Pick the format by what the information is** (P5). A result to see is a numbered figure; a key the reader looks
+  things up in is a table caption or legend beside what it decodes; a definition is a hover; an aside is a fold; a
+  comparison is a table row. A drawing that only explains a scale used elsewhere is a legend, not a figure (a peptide
+  explainer ladder of proof, 2026-11-21, ex. a whole-text scale drawn as a figure became a table).
 - **Group by what the reader does with it** (P5). Things used together sit together and share one control; a drawing
   and its name share one cell, flush. Every line belongs to something: inside a card, under its figure at the figure's
   left edge, or in a fixed header or footer slot; after a cut, move what remains next to what it describes (a DJ tool set
@@ -104,7 +107,13 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
 
 ## Text
 
-- **Break where the meaning breaks, at every scale** (P5). Chunk lines, blocks and pages along their natural separations. A two-line title breaks at its phrase boundary, after a colon or before a prepositional phrase ("Peptides: / messages, mechanisms, & money", "Frontier biotech / in first-class mail"), never inside a compound: use a non-breaking hyphen (`&#8209;`) so "first-class" is not split. At page scale (a PDF or print render) a page turns between sections, never between a heading and its first paragraph, a figure and its caption, or a table's header and its rows (`break-after: avoid`, `break-inside: avoid`); open the PDF and look at every page turn (a peptide explainer, 2026-11-21: "carefully consider where to make new line, in text, whole page ... such as in pdf render ... how things are chunked. try to follow natural separation").
+- **Break where the meaning breaks, at every scale** (P5). Chunk lines, blocks and pages along their natural
+  separations. A two-line title breaks at its phrase boundary, after a colon or before a prepositional phrase
+  ("Peptides: / messages, mechanisms, & money", "Frontier biotech / in first-class mail"), never inside a compound: use
+  a non-breaking hyphen (`&#8209;`) so "first-class" is not split. At page scale (a PDF or print render) a page turns
+  between sections, never between a heading and its first paragraph, a figure and its caption, or a table's header and
+  its rows (`break-after: avoid`, `break-inside: avoid`); open the PDF and look at every page turn (a peptide
+  explainer, 2026-11-21, ex. a PDF that turned the page mid-section).
 
 - **Say each fact once, in the element where it is most useful** (P2): the set name in the header, the sample size in
   the caption, a fact on the element it describes (a flag about one take on that take). The same holds for controls,
@@ -114,9 +123,9 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
     figure goes, and so does a thumbnail repeating the text beside it;
   - a group label shows only where two groups meet; a mark every row shares goes;
   - in a figure, a key carries only marks the drawing does not label in place, and a label never restates itself;
-  - one graph, one control and one name per thing on a page, and one look for that name wherever it appears, in
-    text, chips, tables and figures (a peptide explainer, 2026-11-21: peptide names were chips in the intro and
-    underlines in the figures; "consistency and formatting is super important")
+  - one graph, one control and one name per thing on a page, and one look for that name wherever it appears, in text,
+    chips, tables and figures (a peptide explainer, 2026-11-21: peptide names were chips in the intro and underlines in
+    the figures)
   (a DJ studio, 2026-10-24 to 11-06; an essay, 2026-10-25; a peptide explainer, 2026-11-05).
 - **One title and description style for every section** (P2): one size and face, the description stacked beneath at
   one measure; facts a table gives leave the description (an art doc, 2026-10-26).
@@ -268,14 +277,11 @@ controlled-comparisons (scientific figures), the style skill.
 
 ## Provenance
 
-a DJ studio notes, 2026-10-14 to 2026-10-20: "less text"; "negative space, element balance and positioning follow
-standard visual harmony practices ex golden ratio, buffer space around elements"; "separate rows for separate legend key
-elements (dots vs shaded region)"; "x and y axis for projection bottom left corner"; "pca ... what each PC axis is should
-be clear"; "hover to explain flags instead of drop down (more legible text, less jumpy)"; "scrub-able time bar should
-align with plot visualization"; "check for redundant text"; "first principles color from album art ... use at same
-frequency as in image"; "check symbols for each element should be unique". a pitch deck deck, 2026-10-15 to 2026-10-20:
-every line anchored ("minimize floating text"), "y axis clarity 1 = perfect agreement", "cell scale bars ... should have
-um units", one colour one meaning across a deck; "where do 'numbers' come from? dont assume reader knows what a plate is, illustrate key concepts use more iconography" (25 Oct). Personal taste (golden-ratio scale, separators, palette choices)
-lives in jo-style since 2026-10-20. Apps and interaction moved to app-design on 2026-10-27, when this skill reached
-251 lines. 2026-11-21: restructured principle-first, seven principles with every rule tagged to one, long cases and
-quotes moved to references/cases.md ("the skills seem a little bit too literal").
+a DJ studio's notes, 2026-10-14 to 2026-10-20, ex. less text, balanced negative space, a row per legend key, axes for a
+projection in the bottom left, each PC axis named, hover in place of drop-downs, a time bar aligned with its plot,
+colours drawn from the album art at the same frequency, and a unique symbol per element. A pitch deck, 2026-10-15 to
+2026-10-25, ex. every line anchored, axis scales explained, scale bars in µm, one colour one meaning, and key concepts
+illustrated rather than assumed. Personal taste (golden-ratio scale, separators, palette choices) lives in the personal
+style skill since 2026-10-20. Apps and interaction moved to app-design on 2026-10-27, when this skill reached 251
+lines. 2026-11-21: restructured principle-first, seven principles with every rule tagged to one, long cases moved to
+references/cases.md.

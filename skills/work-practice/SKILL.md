@@ -156,9 +156,8 @@ judgement-calls picks. P8 is owned here (§6); design-practice and the medium sk
   classifier, an audit), the report lists each step as what it does, the setting chosen and why it beat the
   alternative, then the test's numbers and its weak spots, and says who chose it when another session did. When it
   turns inputs into changes, add a trace with real examples: each input linked, why it was chosen (its numbers at each
-  gate), and what it changed (file and line) or "nothing yet" (weekly X intake, 2026-11-21: "summarize the methods
-  ... which ones did you choose and why"; "I want to see the actual tweets, the raw data ... I chose this tweet and
-  why, and here's how it was applied").
+  gate), and what it changed (file and line) or "nothing yet" (weekly X intake, 2026-11-21, ex. a digest that named the
+  posts it chose, why, and the line each one changed).
 - **Watch every running job** (P5, P6): a progress line at a steady pace (what runs, how far, ETA), comparing output,
   size or CPU with the last look; a stalled job is diagnosed and reported at once (macos-long-render; 2026-10-26).
 
@@ -224,21 +223,17 @@ Work lands once (P8) is owned here; other skills link to this section.
 
 ## Provenance
 
-2026-10-25: "focus on doing what matters, prefer do stuff incrementally for user course correction, keep feedback
-loops tight, ... flag if anything is indirect/inefficient"; "Build on what exists" moved here from the personal style
-skill ("remember be efficient, integrate things that already exist"); "skills and practices to avoid duplicate work,
-make more incremental progress?" (section 6, from the lessons inbox); "validation should be efficient (only
-validate/verify when needed)". 2026-10-26: "completeness, feedback, thinking about 'gist' of what i want, freedom of
-choice to execute according to desired vision, bias towards more changes/more complete integration" (section 1 and
-the complete-step lines); renamed from incremental-work the same day, since that name pulled toward small changes.
-Later that day: "skill: suggest starting new session" (section 7). 2026-10-27: "skills: add truth, autonomy, err on
-side of making more, comprehnsive changes" (the autonomy and making-more lines in section 1, truthful reports in
-section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases and
-quotes moved to references/cases.md ("the skills seem a little bit too literal"). 2026-12-09: section 7 now writes
-the handoff from git and the checks, keeps what failed, diffs the progress file, and has the new session verify it
-first. Sources, each read on that date: the
-initializer writes a progress log and a first commit, and every later session orients from that file plus git history
-(Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
+2026-10-25: doing what matters first, small steps the person can steer, tight feedback loops, and a flag on anything
+indirect; "Build on what exists" moved here from the personal style skill; avoiding duplicate work (section 6, from the
+lessons inbox); validation only where needed. 2026-10-26: completeness, the gist of the request, freedom to execute
+toward the vision, a bias toward fuller integration (section 1 and the complete-step lines); renamed from
+incremental-work the same day, since that name pulled toward small changes. Later that day: suggesting a new session
+(section 7). 2026-10-27: truthful reports, autonomy, and erring toward more comprehensive changes (section 1 and
+section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases moved
+to references/cases.md, ex. rules had read as too literal. 2026-12-09: section 7 now writes the handoff from git and
+the checks, keeps what failed, diffs the progress file, and has the new session verify it first. Sources, each read on
+that date: the initializer writes a progress log and a first commit, and every later session orients from that file
+plus git history (Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
 https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); reliability falls as input grows,
 across 18 models (Chroma, "Context Rot", 2025-07-14, https://trychroma.com/research/context-rot); length alone costs
 13.9–85% even with perfect retrieval (Du et al., 2025, https://arxiv.org/abs/2510.05381); Claude Code's compaction
