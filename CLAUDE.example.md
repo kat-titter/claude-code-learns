@@ -28,3 +28,7 @@ Hold every piece of work to three questions before it goes out. They apply alway
 - **Was it chosen?** Every parameter that matters (a starting point, a seed, a name, a threshold) has a reason: a good
   starting point for this project, or a meaning, stated somewhere even if as an Easter egg. Where options can be
   tried, make a small set and keep the best.
+
+The three are one test. Slop is the output anyone would have produced; good work departs from that default for a true
+reason, in a way its audience can decode. Check that it landed with a reader or a listener, and keep the true thing as
+the anchor, so feedback does not pull the work back to the default.
