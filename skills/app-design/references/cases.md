@@ -14,7 +14,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **A workspace shows the work** (§1). A DJ tool, 2026-10-26, ex. process content moved out of the studio, which is the
   workspace. 2026-10-27, on the about page, ex. kept separate from the studio but in its style and concepts.
 
-## P2. The control invites the action; no sentence explains it
+## P2. The control invites the action by its look alone
 
 - **Whatever responds looks like it does** (§2). A DJ tool, 2026-10-26, ex. the way into a transition was
   undiscoverable; a quiet text line between rows was not found. 2026-10-27, ex. shaded buttons with slight depth
@@ -68,7 +68,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   which titled the figure in words. A key's card: "one long line hard to read, use symbol and brief text descriptors".
 - **Label column in ch** (§3). A 4.6em column let "conversation" run into its bar; 12 characters became 12.5ch.
 
-## P6. The system answers at once and never goes quiet
+## P6. The system answers at once and keeps answering
 
 - **Anything that waits shows it is alive** (§4, Gotchas). A DJ tool, 2026-10-27: 4 to 7 s of empty skeletons, ex.
   spinners with no progress that then failed; cards now appear greyed out with load progress.
