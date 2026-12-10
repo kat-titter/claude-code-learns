@@ -149,7 +149,7 @@ not revised: change it or say why it stays. Report the count ("11 of 15 views ch
   research update, apply each of its sections to each view. Reshape the figure or the words that carry the idea rather
   than adding a strip beside them, and show the slide-diff table against the live deck with words before and after.
   Case: a pitch deck, 2026-10-26, three beat fixes landed as three strips (3 of 15 views changed) right after research
-  had rewritten the pitch skill ("debug why html slide edits seem too shallow, stable. prefer more edits!").
+  had rewritten the pitch skill (ex. edits that stayed too shallow when more were wanted).
 
 ## Reviews that pay for themselves
 

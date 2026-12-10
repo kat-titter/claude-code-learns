@@ -120,9 +120,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P8. Titles state the finding; captions and hovers carry the rest
 
-- **Takeaway titles** (§2). A peptide explainer, 2026-11-20: "What crossed human skin in the lab" became "Skin permeability
-  of peptides falls with molecular mass": "prefer scientific title: skin permeability of peptide(s) varies by x ...
-  key takeaway which is supported by figure content".
+- **Takeaway titles** (§2). A peptide explainer, 2026-11-20: "What crossed human skin in the lab" became "Skin
+  permeability of peptides falls with molecular mass", ex. a scientific title stating the takeaway the figure supports.
 - **Panel titles as noun phrases** (§2). A peptide explainer's Figure 2, 2026-11-21: "joining two amino acids" became
   "Formation of a peptide bond", ex. text only where needed, in the register of scientific figures. Figure 25,
   2026-11-20: its chapter head already said "the label, not the molecule", so the title took the testing gradient

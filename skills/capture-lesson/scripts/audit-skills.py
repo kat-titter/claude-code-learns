@@ -8,6 +8,7 @@ and hyphens, 64 characters at most, no "claude" or "anthropic"); a description u
 when_to_use, under 1,536 (about 600 is the aim); a body under 500 lines with a `## Gotchas` list in its first 40 lines;
 scripts it names that exist; lines phrased as prohibitions (rewrite as positive guidelines with an example); structure
 current models need less (capital-letter boosters, scripted reasoning, generic verification rituals, forced delegation);
+dated chat quotes (a skill keeps the date and an ex. of the case, since skills can be public);
 and
 personal-taste markers outside the personal skill (move them to the personal skill).
 Library: two descriptions that would fire on the same prompt, the same guideline in two skills, skills missing from the
@@ -34,6 +35,9 @@ PROHIBIT = re.compile(r"(?:^\s*(?:[-*]|\d+\.)?\s*|[.!?;:]\s+)(?:\*\*)?(?:don'?t|
 HOBBLE = re.compile(r"\b(?:IMPORTANT|CRITICAL|MUST|NEVER|ALWAYS)\b|"
                     r"(?i:think step by step|think out loud|<thinking>|<brainstorm>|"
                     r"double[- ]check your|check your (?:own )?work|always (?:delegate|spawn)|must (?:delegate|spawn))")
+# a dated chat quote ("2026-10-26: \"make it pop\""): skills can be public, so a lesson keeps the date and an ex. of
+# the case, never the person's words (capture-lesson 4)
+CHAT_QUOTE = re.compile(r'\b20\d\d-\d\d-\d\d[^"\n().*]{0,60}:\s*"[a-z]')
 SCRIPT = re.compile(r"(?:\$\{CLAUDE_SKILL_DIR\}/|~/.claude/skills/([\w-]+)/|`)(scripts/[\w./-]+)")
 NAME = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 FRONT = re.compile(r'^---\n.*?\n---\n', re.S)
@@ -198,6 +202,9 @@ def main():
         prov = body.split('## Provenance')[0]
         neg = [l.strip() for l in prov.splitlines() if PROHIBIT.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]  # quotes and code are provenance, not advice
         if neg: notes.append(f'{len(neg)} line(s) phrased as prohibitions, ex. "{neg[0][:90]}"' + (''.join(f'\n      > {l[:160]}' for l in neg) if a.lines else ''))
+        flat = re.sub(r'\n\s*', ' ', body)                       # a quote can wrap onto the next line
+        chat = CHAT_QUOTE.findall(flat)
+        if chat: notes.append(f'{len(chat)} dated chat quote(s): keep the date and write an ex. of the case, ex. "{chat[0][:60]}"')
         hob = [l.strip() for l in prov.splitlines() if HOBBLE.search(re.sub(r'"[^"]*"|“[^”]*”|`[^`]*`', '', l))]
         if hob: notes.append(f'{len(hob)} line(s) of structure current models need less (a booster, scripted reasoning, '
                              f'a verification ritual or forced delegation), ex. "{hob[0][:90]}"'

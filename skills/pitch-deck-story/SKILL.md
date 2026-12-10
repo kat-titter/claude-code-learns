@@ -13,8 +13,8 @@ the page and its colour in design-practice, axes and keys in figure-design, the 
 
 ## Gotchas
 
-- Too many words for five minutes: move them to the script ("less text per slide. can always add this to script!").
-- The value isn't clear ("value add should be clear"): say who pays for what, in one line, on the product slide.
+- Too many words for five minutes: move them to the script (ex. less text per slide, the rest in the script).
+- The value isn't clear: say who pays for what, in one line, on the product slide.
 - A competition slide that flatters the pitch: show the field's everyday tools fairly (a judge flagged it).
 - A chart that disagrees with the image beside it (A12): check that each figure shows the claim its caption makes.
 - A deck that dwells on the problem's pain: keep the tone positive and excited, and lead with what becomes possible.
@@ -89,7 +89,7 @@ The arc, opening and close follow storytelling; these are the moves that work on
   the consequence with its number: fentanyl has no OH, grips as tight, is 580× more fat-soluble, so reaches the brain
   in minutes (a drug-mechanism deck, 2026-10-27, ex. keys compared before the lock was shown).
 - **Similar slides sit together, and a figure is drawn once**: the second becomes a click view of the first with only
-  the new thing added (the certificate became the lab map's second view; "similar slides should be next to each other").
+  the new thing added (the certificate became the lab map's second view; ex. similar slides placed side by side).
 
 ## Each slide
 
@@ -105,7 +105,7 @@ The arc, opening and close follow storytelling; these are the moves that work on
   needs two ("Labs ask for free." / "Companies that buy cell data pay."), each read at a glance.
 - **One count, deck-wide**: a count the room hears (labs, sites, samples) is the same number on every slide; a subset
   count lives in the reader's layer with its reason in the judge Q&A (a pitch deck showed six labs on 03 and eleven
-  elsewhere until the author asked "6 or 11?", 2026-10-26).
+  elsewhere until a reader asked which of two counts was right, 2026-10-26).
 - **Every key number traces to a source, kept off the slide.** The slide carries the number and the fewest words that
   make it land; its source, legend and exact statistics go to the speaker notes and the script, read out or shown on
   request (a pitch deck, 2026-11-10, ex. figure legends and fine print at the foot of each slide read as busy; this

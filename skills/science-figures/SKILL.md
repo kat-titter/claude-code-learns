@@ -9,7 +9,7 @@ when_to_use: Before drawing a figure whose subject is a molecule, a cell or an e
 A scientific figure shows the thing, not a picture of the idea of the thing. The sections run in the order a figure
 is built: the molecule (§1), the biology around it (§2), the colours that code them (§3), the mechanism that joins
 them (§4), and what the experiment saw (§5). Nine principles come first; every rule below is a case of one, tagged P1
-to P9, with a few words of where it came from. Long cases and the words behind them:
+to P9, with a few words of where it came from. Long cases:
 [references/cases.md](references/cases.md). Axes, keys, spacing and flow diagrams are figure-design; a fair
 comparison, its controls and its scale bars are controlled-comparisons; a whole mechanism page is moa-explainer.
 
@@ -184,9 +184,8 @@ skill (palette, type, strip plots).
 
 ## Provenance
 
-Split from figure-design on 2026-11-21, when that skill passed 420 lines and was answering two questions at once: how
-a chart reads, and how the science inside it is drawn. The cases are unchanged, from a peptide explainer and the
-a chemistry explainer (2026-11-05 to 2026-11-21), a Cell Painting figure (2026-11-08) and a cell-biology diagram (2026-10-24:
-"rich, detailed, scientific ... not over-simplified"). Mirrors the split published in claude-code-learns the same day.
-2026-12-01: restructured principle-first, nine principles with every rule tagged to one, long cases and quotes moved
-to references/cases.md.
+Split from figure-design on 2026-11-21, when that skill passed 420 lines and was answering two questions at once: how a
+chart reads, and how the science inside it is drawn. The cases are unchanged, from a peptide explainer and a chemistry
+explainer (2026-11-05 to 2026-11-21), a Cell Painting figure (2026-11-08) and a cell-biology diagram (2026-10-24).
+Mirrors the split published in claude-code-learns the same day. 2026-12-01: restructured principle-first, nine
+principles with every rule tagged to one, long cases moved to references/cases.md.

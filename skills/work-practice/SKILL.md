@@ -8,7 +8,7 @@ when_to_use: When feedback arrives mid-task; before calling a task done or start
 
 Work goes fastest when the person who judges it sees something real early and often, and each thing they see is
 finished. Small is the step; the scope stays whole. Eight principles come first; every rule below is a case of one,
-tagged P1 to P8, with a few words of where it came from. Long cases and the words behind them:
+tagged P1 to P8, with a few words of where it came from. Long cases:
 [references/cases.md](references/cases.md). The sections run in the order the work does: read the gist (§1), do what
 matters first (§2), take small complete steps (§3), keep the loops tight (§4), flag the indirect (§5), do each piece
 once (§6), and hand off to a new session when it serves (§7).

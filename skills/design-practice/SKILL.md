@@ -7,7 +7,7 @@ when_to_use: Before building a page or slide; in a design review or audit. Apps 
 # Design practice
 
 How any page, document, deck or screen is laid out and worded. Seven principles come first; every rule below is a
-case of one, tagged P1 to P7, with a few words of where it came from. Long cases and the words behind them:
+case of one, tagged P1 to P7, with a few words of where it came from. Long cases:
 [references/cases.md](references/cases.md). Apps and interactive parts add app-design. Start with a quick critique
 (first impression, usability, hierarchy, consistency, accessibility), write the plan, then build; measure with
 page-legibility-check. For a person with a style profile, read it too (`<name>-style`).

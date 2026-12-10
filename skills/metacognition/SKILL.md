@@ -14,17 +14,17 @@ matched across projects, a match found can be echoed, an echo recorded is found 
 
 ## Gotchas
 
-- A lesson learned in one project gets taught again in its sibling ("always have legend, prefer position under plot"
-  for a pitch deck on 2026-10-26: "remember, legend should go below plot" for a DJ studio the next
-  day): when feedback lands, ask which sibling projects it also fits, and apply it there before being asked (§2).
+- A lesson learned in one project gets taught again in its sibling (ex. a legend below the plot, taught for a pitch
+  deck on 2026-10-26 and again for a DJ studio the next day): when feedback lands, ask which sibling projects it also
+  fits, and apply it there before being asked (§2).
 - The same mistake can land twice in one day from two projects (an accent worn outside its meaning: gold in an art piece's
   basin feed, then pink in a pitch deck, 2026-10-26): before starting, read what the sibling just learned (§2).
 
 ## 1. Notice: what am I learning?
 
 - **Ask at three moments**: after a surprise (a result off from the guess), after a correction (the person says no, or
-  "remember"), and before the reply. Each answer is one line, written as a finding, not a diary: "a legend placed below
-  the plot reads first in every project that has asked", not "worked on legends".
+  asks to remember), and before the reply. Each answer is one line, written as a finding, not a diary: "a legend placed
+  below the plot reads first in every project that has asked", not "worked on legends".
 - **Three kinds of lesson, kept apart**: about the domain (a fact: in a cell-painting deck, "normal" means published
   images plus the lab's past data), about the method (a step that worked: measure text baselines, not box centres),
   about the person (a taste: three colours at most). Each kind has a different home (§4).
@@ -64,8 +64,8 @@ reader who notices finds a second layer, and a reader who does not loses nothing
 
 - **Companion documents rhyme.** Two pieces written for the same reader share a beat shape, an opening and closing
   device, one motif, one figure grammar and one colour and name per shared entity, linked across; restructure them
-  together, one outline as the reference and the other mirroring it beat by beat (a peptide explainer and a chemistry doc
-  basket, 2026-11-06: "the two docs should rhyme. we are learning great scientific blog writing").
+  together, one outline as the reference and the other mirroring it beat by beat (a peptide explainer and a chemistry
+  doc basket, 2026-11-06, ex. two docs made to rhyme).
 
 ## 4. Keep: make the link findable
 
@@ -84,6 +84,6 @@ the style skill (threads and taste).
 
 ## Provenance
 
-2026-10-27, after a pitch and a DJ tool audit found a lesson taught twice across two projects in one day:
-"skill: meta-cognition. always ask, what am i learning? try to connect elements, themes, learning across documents and
-projects. more connection in everything, almost like easter eggs style resonance".
+2026-10-27, after a pitch and a DJ tool audit found a lesson taught twice across two projects in one day; ex. always
+asking what is being learned, and connecting elements, themes and lessons across documents and projects, like easter
+eggs.

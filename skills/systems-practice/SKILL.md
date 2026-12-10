@@ -11,7 +11,8 @@ respect one of those.
 
 ## Gotchas
 
-- Base64 images or PDFs embedded in a page or repo ("repos should be memory efficient"): link, compress, or keep them local.
+- Base64 images or PDFs embedded in a page or repo (ex. a repo kept memory-efficient): link, compress, or keep them
+  local.
 - A server or tunnel from an earlier session still holding the port: name ports and give each service one keeper.
 - Home paths, emails or names in logs, URLs or commits: scrub before anything leaves the machine.
 
@@ -73,5 +74,5 @@ macos-long-render (shared machines, sleep, thermal), work-practice (resume point
 
 ## Provenance
 
-2026-10-26: "computer skills: memory efficiency, privacy, infrastructure, logging, bug finding and debugging, refactors,
-compression"; cases from the lessons inbox and project memory.
+2026-10-26, ex. memory efficiency, privacy, infrastructure, logging, debugging, refactors and compression; cases from
+the lessons inbox and project memory.

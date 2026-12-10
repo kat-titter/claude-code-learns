@@ -79,9 +79,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
   grade to 7.1.
 - **Three layer budgets** (§3). An essay, 2026-11-19: "15 min without drop downs, up to 30 min with drop
   downs and up to 1 hr with all supplemental data and methods".
-- **Stub folds** (§3). An essay, 2026-11-29: nine of 34 folds held 21 to 80 words after a length cut, the
-  running total's definition among them: "drop-downs that don't have much content are ... extraneous text ... almost
-  like a standalone mini information blurb or article. Use it to do deeper dives".
+- **Stub folds** (§3). An essay, 2026-11-29: nine of 34 folds held 21 to 80 words after a length cut, the running
+  total's definition among them, ex. thin folds read as extraneous text; a fold earns its place as a standalone deeper
+  dive.
 
 ## P9. Signals guide; the reader decides
 

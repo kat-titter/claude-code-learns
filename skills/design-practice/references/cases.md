@@ -6,9 +6,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P1. Every element earns its place
 
-- **Passing every check is not a design** (Gotchas). a peptide explainer, 2026-11-05: five builds passed legibility while
-  each fix added a device (a hint pill, a linked key, a rail, a boxed lede). The page had 55 colours, 9 sizes, 132
-  classes and 17 shadows; rebuilt to 21, 6, 17 and 0. Then: "still a mess ... lots of great AI-designed front ends".
+- **Passing every check is not a design** (Gotchas). a peptide explainer, 2026-11-05: five builds passed legibility
+  while each fix added a device (a hint pill, a linked key, a rail, a boxed lede). The page had 55 colours, 9 sizes,
+  132 classes and 17 shadows; rebuilt to 21, 6, 17 and 0. Then, ex. still messy beside well-designed AI front ends.
 - **Three summary numbers at most** (Numbers). A DJ tool's set block, 2026-11-06, ex. a row of summary metrics cut to
   three. For a DJ set: track count, length, tempo arc.
 - **A number lives in its sentence** (Numbers). A peptide explainer, 2026-11-06, ex. stat tiles on a page of chapters
@@ -115,8 +115,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
   table.
 - **Air between, tight inside** (Composition). A pitch deck's one-pager, 2026-11-01, ex. a dense page given more
   negative space between elements and less inside them, and a disjointed timeline.
-- **Shared alignment claims a relation** (Composition). Same one-pager: "elements arranged similarly should relate ...
-  do not align in shared grid".
+- **Shared alignment claims a relation** (Composition). Same one-pager, ex. unrelated elements aligned in a shared grid
+  as if related.
 - **Vary the organisation, give it a centre** (Composition). A peptide explainer masthead, 2026-11-05, ex. a row
   rearranged as a diamond around a central connecting element, for varied organisation and eye flow.
 - **Connect related elements with lines** (Composition). An art piece's ring, 2026-10-26, ex. an icon joined to its
@@ -129,8 +129,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
   went onto one subgrid and were tinted, green for what is shared, pink for what stays yours, a pitch deck on white
   between them.
 - **One left edge, two measures, one rhythm** (Composition). A DJ tool's about page, 2026-11-06, and a peptide
-  explainer, 2026-11-05, ex. inconsistent margins and an indented legend; left edges at 200, 220, 320 and 960 became
-  220. Same page: 640 px prose centred in 880 px figures still read uneven, since the keys' rules spanned 880 while
+  explainer, 2026-11-05, ex. inconsistent margins and an indented legend; left edges at 200, 220, 320 and 960 became 220;
+  on the same page, 640 px prose centred in 880 px figures still read uneven, since the keys' rules spanned 880 while
   their swatches began at 640, four vertical edges.
 - **A row fills its rows** (Composition). An MoA explainer, 2026-11-17: four identity entries fell to 3 + 1, because
   four 180 px columns plus three 32 px gaps did not fit a 740 px band; one row of four, or 2 × 2. A peptide explainer

@@ -32,10 +32,10 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P3. A control takes the shape of its job and sits on its object
 
-- **Class honesty** (§2). an essay's Figure 1, 2026-11-19: a line-to-loop slider in an essay whose point is
-  that closing is all or nothing. "line> loop is portrayed as continuous, should be discrete switch"; "class honesty.
-  use discrete where discrete, continuous where continuous". A slider over a two-state choice claims states that do
-  not exist, and a stepper over a real continuum hides them.
+- **Class honesty** (§2). an essay's Figure 1, 2026-11-19: a line-to-loop slider in an essay whose point is that
+  closing is all or nothing. Ex. the slider became a discrete switch: discrete controls for discrete classes,
+  continuous for continuous. A slider over a two-state choice claims states that do not exist, and a stepper over a
+  real continuum hides them.
 - **An action sits on its object** (§2). A DJ studio, 2026-11-06, ex. the set's export moved into the set's space, and
   the guide marked by a small sparkle button at top right.
 - **A live tool steers by choice** (§2). A DJ tool, 2026-10-27, ex. hands-on choices in place of words, since speaking
@@ -64,9 +64,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 - **What is under the pointer** (§3). A DJ tool, 2026-10-27, ex. a long string of hover text cut to a short name of
   what is hovered.
-- **A measure's card** (§3). Same day: "love the hover metric blurbs!"; then "i dont understand graphs? is this summary
-  of this metric for this set?", which titled the figure in words. A key's card: "one long line hard to read, use
-  symbol and brief text descriptors".
+- **A measure's card** (§3). Same day: the hover blurbs landed, then a reader could not tell what a graph summarised,
+  which titled the figure in words. A key's card: "one long line hard to read, use symbol and brief text descriptors".
 - **Label column in ch** (§3). A 4.6em column let "conversation" run into its bar; 12 characters became 12.5ch.
 
 ## P6. The system answers at once and never goes quiet
@@ -111,18 +110,17 @@ the rule and a few words of each case; read this when a rule needs its full stor
   water's note under the live water, rather than in a strip below; an icon at the start of each headline line beat a
   detached key row ("this is a little unclear").
 - **Two controls, two names** (P2 there; §2). The faucet handle (the power symbol, rests the GPU while held) and the
-  wall's power strip (turns the piece off): "behavior of switch on wall vs sink?".
+  wall's power strip (turns the piece off), ex. two switches whose different jobs were unclear.
 - **Linked highlights, position and order** (P5 there; §3). A DJ tool, 2026-10-26, ex. position and order of elements
   connected better.
 - **One number per item** (P2 there; §3). A DJ tool, 2026-10-27, ex. rendered takes hard to find on the cue map, given
   numbers in order of creation in place of letters.
-- **A pop-up of what opened it** (P5 there; §3). Same day: "should show popping out of red check"; "simplify take
-  preview ... this is in expanded view only".
+- **A pop-up of what opened it** (P5 there; §3). Same day, ex. the pop-up drawn emerging from the check that opened it,
+  and a simpler take preview, kept to the expanded view.
 - **One code per state** (P2 there; §4). A DJ tool, 2026-10-27, ex. pink for keep and blue for being worked on,
   everywhere, with a third symbol for rendering: a light-grey dotted ring that fills.
-- **The mark alone says a row's state** (P2 there; §4). "excluded songs should always be left-aligned, no
-  strikthrough".
+- **The mark alone says a row's state** (P2 there; §4). Ex. excluded songs left-aligned, with no strikethrough.
 - **One table per kind** (P2 there; §4). A DJ tool, 2026-10-27: the Recommended table folded into the tracks table, ex.
   one table for songs with every class, the same dot and style as the playlist, one row height, and one format for
   positions (a recommended place "#02" as the set's "#01", not "after 01").
-- **No build stamps** (P1 there; §4). "dont show updated text".
+- **No build stamps** (P1 there; §4). Ex. an "updated" stamp removed.

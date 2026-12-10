@@ -101,7 +101,7 @@ options. Full lists and sources: [references/canon.md](references/canon.md).
 
 ## Provenance
 
-2026-11-05: "add to skills: HCI greats design principles", with a page on Design Space Analysis (the scroll bar example:
-Q how wide, O wide or narrow, C ease of hitting with a mouse). Sources retrieved that day: the QOC paper's summary
-(AcaWiki), UCT's design-rationale notes (the phone-menu example), Nielsen Norman Group's ten heuristics, Shneiderman's
-eight golden rules (cs.umd.edu), Wikipedia on The Design of Everyday Things.
+2026-11-05, ex. the classic HCI design principles added as a skill, with a page on Design Space Analysis (the scroll
+bar example: Q how wide, O wide or narrow, C ease of hitting with a mouse). Sources retrieved that day: the QOC paper's
+summary (AcaWiki), UCT's design-rationale notes (the phone-menu example), Nielsen Norman Group's ten heuristics,
+Shneiderman's eight golden rules (cs.umd.edu), Wikipedia on The Design of Everyday Things.

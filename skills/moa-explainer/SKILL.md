@@ -50,12 +50,12 @@ Headings state findings, not topics. Keep one carried question from the lead to 
 
 ## The first screen shows the thing
 
-A page that opens on a headline and six lines of prose has told the reader nothing they can look at. Put a
-masthead above the fold, before the byline: the molecule's structure at one side, and at the other the mechanism
-at the scale the reader will meet it, drawn in the piece's own channel colours. For a drug that changes a cell,
-that is a control cell beside a treated one, the changed feature drawn to its measured scale with both numbers on
-it. Then drop the separate structure figure, because the masthead already draws the molecule and a page says each
-thing once. (AMG 900 explainer, 2026-11-17: "molecule and simple moa should be visible right away not just text".)
+A page that opens on a headline and six lines of prose has told the reader nothing they can look at. Put a masthead
+above the fold, before the byline: the molecule's structure at one side, and at the other the mechanism at the scale
+the reader will meet it, drawn in the piece's own channel colours. For a drug that changes a cell, that is a control
+cell beside a treated one, the changed feature drawn to its measured scale with both numbers on it. Then drop the
+separate structure figure, because the masthead already draws the molecule and a page says each thing once. (AMG 900
+explainer, 2026-11-17, ex. the molecule and a simple mechanism visible at once, not only text.)
 
 Author it at the figure band's width, with the key under it and the caption under that, like any other figure; a
 one-line mechanism strip repeating the caption's bold line is the first thing to cut when it runs past the edge.
@@ -125,5 +125,5 @@ page-legibility-check. A house style for micrograph panels, if the library has o
 
 ## Provenance
 
-Written 2026-11-17 while building one MoA explainer, at the request "this Moa doc should be a skill". The five beats
-are the order that brief asked for; the gotchas are the four things that went wrong in that build.
+Written 2026-11-17 while building one MoA explainer, on request, as a skill. The five beats are the order that brief
+asked for; the gotchas are the four things that went wrong in that build.

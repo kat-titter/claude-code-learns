@@ -43,9 +43,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 - **One piece at a time, zoom out** (§3). README refresh, 2026-11-05, ex. one figure at a time, with an occasional step
   back to consider a larger refactor.
-- **Finished and integrated** (§3). 2026-10-26: renaming this skill carried through the index, the global
-  instructions, the style file, three skills, memory and the public mirror; again for a repo: "consider how change in
-  one content requires change in related content. harmony".
+- **Finished and integrated** (§3). 2026-10-26: renaming this skill carried through the index, the global instructions,
+  the style file, three skills, memory and the public mirror; again for a repo, ex. a change in one place carried to
+  the related content, for harmony.
 - **Bank each step** (§3). 2026-10-26, ex. progress lost when a step was not committed.
 - **A new prompt joins the plan** (§3). 2026-10-26, ex. a mid-task request folded into the tracked subtasks instead of
   replacing them.
@@ -87,9 +87,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **A choice or skip left unsaid** (Gotchas). 2026-10-26, ex. a skipped step the person found later.
 - **The null first** (§4). 2026-10-27, ex. an audio-embedding study opened on its null result, that no listening score
   beat chance; its re-run on 10 more takes cut the formula's 0.66 to 0.59, and the report led with that too.
-- **Each decision with its why** (§4). A peptide explainer's palette, 2026-11-21: the pick, six numbered whys, the cost (a hot
-  pink that had to become raspberry, and the pair it would have folded into), the swatch sheet sent. "simply state
-  choice/decisions made and why. show me in chat whenever possible ... i find this very helpful".
+- **Each decision with its why** (§4). A peptide explainer's palette, 2026-11-21: the pick, six numbered whys, the cost
+  (a hot pink that had to become raspberry, and the pair it would have folded into), the swatch sheet sent. Ex. the
+  choices and their reasons stated plainly in the chat.
 
 ## P8. Work lands once
 

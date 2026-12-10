@@ -52,10 +52,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P5. A hue codes a class, and the page's subject decides the class
 
-- **Classes on one axis** (§3). A peptide explainer, 2026-11-21: "GLP-1 drugs / mitochondria and brain / repair and skin"
-  mixed a drug class, an organelle with an organ, and a process with an organ: "keep these all in the same degree of
-  abstraction ... could better class organizations be made?"; picked by body function: appetite / energy / mind /
-  repair.
+- **Classes on one axis** (§3). A peptide explainer, 2026-11-21: "GLP-1 drugs / mitochondria and brain / repair and
+  skin" mixed a drug class, an organelle with an organ, and a process with an organ, ex. groups kept at one degree of
+  abstraction; picked by body function: appetite / energy / mind / repair.
 - **The subject decides** (§3). A peptide explainer, 2026-11-05: Claude argued four compounds should share one
   site-of-action hue; then, ex. the four-molecule page gives each molecule its own colour, and the peptide page gives
   each peptide its own.
@@ -85,10 +84,10 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P8. The figure claims what a specialist would accept
 
-- **Mechanism, not verdict** (§4). A peptide explainer, 2026-11-05: "Occupying the receptor is not the same as treating the
-  illness" became "Aticaprant antagonises the kappa-opioid receptor on dopamine terminals, removing dynorphin's
-  Gi/o-mediated inhibition of dopamine release": "figures: objective, not opinion ... just describe 1 line takeaway of
-  current understanding of MoA".
+- **Mechanism, not verdict** (§4). A peptide explainer, 2026-11-05: "Occupying the receptor is not the same as treating
+  the illness" became "Aticaprant antagonises the kappa-opioid receptor on dopamine terminals, removing dynorphin's
+  Gi/o-mediated inhibition of dopamine release", ex. an objective one-line takeaway of the current understanding of the
+  mechanism, not an opinion.
 - **Names in the drawing, definitions in the legend** (§2). A chemistry explainer, 2026-11-06, ex. the drawing names
   cytoplasm and the figure legend defines it.
 

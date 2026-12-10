@@ -20,7 +20,8 @@ things out from the first commit (3), give the repo a front page (4), and go pub
 - Sessions sharing one checkout share one git index: hunks one session stages ride into the next session's `git commit`
   (essay, 2026-11-19: a hero-table change landed inside another session's Figure 12 commit 557bd75). For whole
   files, `git commit -- <paths>` skips the index; for hunks of a file two sessions edit, give each session its own worktree.
-- Dates, collaborator names and personal details left in a repo going public ("remove the date... don't name collaborating institutions"): audit before the flip (§5).
+- Dates, collaborator names and personal details left in a repo going public (ex. a date and a partner institution's
+  name): audit before the flip (§5).
 - PDFs, renders and images committed "just this once": keep binaries out of history and share them from local storage (§3).
 - A push to a branch whose PR was merged in the meantime opens nothing and runs no CI, so it looks like waiting: check `gh pr view <n> --json state` before pushing to a PR's branch, and open a new PR when it says MERGED (claude-code-learns, 2026-11-06) (§2).
 - `git add -A` in a checkout other sessions share sweeps their edits into your commit: check `git status --short`, stage paths by name (§2).

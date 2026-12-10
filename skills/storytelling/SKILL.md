@@ -14,7 +14,7 @@ skills apply them.
 
 - Sections in the order they were written rather than the order a reader reasons ("I still don't understand how this connects"): reorder by cause and consequence (§2).
 - An ending that summarizes: close on a callback or the next step (§5).
-- The writer's journey up front ("less focus on me/my"): open on the reader's problem (§3).
+- The writer's journey up front: open on the reader's problem (§3).
 
 ## 1. Find the one sentence
 
