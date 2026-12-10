@@ -224,7 +224,7 @@ so the argument stays settled ([`judgement-calls`](skills/judgement-calls/SKILL.
 Two skills run the loop: [`capture-lesson`](skills/capture-lesson/SKILL.md) writes lessons down, and
 [`prompt-practice`](skills/prompt-practice/SKILL.md) turns a mumbled request into a clear brief. The other 35 are
 examples, each a month or so of real corrections boiled down to principles with their reasons. Take the ones you
-like. [`coding-skills.md`](coding-skills.md) describes all 37 in a line each.
+like. [`coding-skills.md`](coding-skills.md) describes all 38 in a line each.
 
 | group | skills |
 |---|---|
@@ -234,7 +234,7 @@ like. [`coding-skills.md`](coding-skills.md) describes all 37 in a line each.
 | **figures** | [figure-design](skills/figure-design/SKILL.md), [science-figures](skills/science-figures/SKILL.md), [tufte-principles](skills/tufte-principles/SKILL.md), [interactive-figures](skills/interactive-figures/SKILL.md) |
 | **measuring** | [page-legibility-check](skills/page-legibility-check/SKILL.md), [verify-animated-page](skills/verify-animated-page/SKILL.md) |
 | **writing and science** | [storytelling](skills/storytelling/SKILL.md), [prose-voice](skills/prose-voice/SKILL.md), [humanize-science-writing](skills/humanize-science-writing/SKILL.md), [field-vocabulary](skills/field-vocabulary/SKILL.md), [citations](skills/citations/SKILL.md), [controlled-comparisons](skills/controlled-comparisons/SKILL.md), [moa-explainer](skills/moa-explainer/SKILL.md), [viral-tweet](skills/viral-tweet/SKILL.md) |
-| **audio** | [beat-align-audio](skills/beat-align-audio/SKILL.md) |
+| **audio** | [beat-align-audio](skills/beat-align-audio/SKILL.md), [deslop-music](skills/deslop-music/SKILL.md) |
 
 ## Two small guards
 

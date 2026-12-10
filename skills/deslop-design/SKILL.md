@@ -11,7 +11,8 @@ the pre-publish pass; the mechanics behind each fix live in the skills named bes
 
 Slop is what is left when nobody checked and nobody chose. The standing check sits in CLAUDE.md and covers all work:
 is it true, does it say one thing, was it chosen. This skill serves the third question for what the eye sees and
-reads; truth is the citations skill, the thread is storytelling.
+reads; truth is the citations skill, the thread is storytelling. The principle under all three is stated in full in
+deslop-music, which does this job for sound.
 
 ## Gotchas
 
