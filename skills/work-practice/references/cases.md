@@ -78,7 +78,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   strengthen an argument or check uncertain logic, always estimating certainty; a second agent only where it earns its
   place; a protocol-style trace that shows the assumptions; and a worked case for every advice question. The first
   draft gated the devil line and the checker on the model's own confidence (90%, 70%); review by three, 3 of 3, held
-  that against workflow-design §4's "no confidence thresholds", so the triggers became things a reader can see (every
+  that against workflow-design §4, which gates on the lane alone, so the triggers became things a reader can see (every
   rule, advice and derived number; money, publishing, the irreversible, a medical decision; a devil line that ties) and
   confidence stayed in the reply as a report.
 

@@ -69,7 +69,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **The chosen colours** (Colour). A pitch deck, 04c, 2026-10-26, ex. a red ring outside the colour guide; the flagged
   batches' rings went to the guide's pink.
 
-## P3. Nothing leaves the reader asking "of what?"
+## P3. Everything shown answers "of what?"
 
 - **Every table says what it is** (Text). An essay, 2026-11-19, ex. a table with no header and long column titles. The
   title became "Who has tried to tabulate biology, and how each attempt holds up"; headers "counts", "misses",
