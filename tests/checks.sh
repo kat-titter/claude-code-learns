@@ -29,7 +29,8 @@ one() {
             # tool definitions and a quoted mention do not count as a load; review by three's tally, twin and status
             # rules, its merge gate (through a fake gh) and its hook's command parser and head rule pass their
             # self-tests, and so do the model ladder and the prompt nudge, whose piped JSON gets both notes on a
-            # terse advice prompt and nothing on harness text
+            # terse advice prompt and nothing on harness text; the drift reporter passes its own fixture (it needs no
+            # installed library)
     python3 -m py_compile skills/*/scripts/*.py
     python3 skills/code-practice/scripts/review3_test.py >/dev/null
     python3 skills/code-practice/scripts/review3-hook.py --test >/dev/null
@@ -45,6 +46,7 @@ one() {
     python3 skills/github-practice/scripts/secret-scan.py --test >/dev/null
     python3 skills/code-practice/scripts/slop_check.py skills tests assets >/dev/null
     for f in skills/*/scripts/*.sh; do bash -n "$f"; done
+    python3 tests/drift.py --test
     A=skills/code-practice/scripts/code_audit.py
     r=$(mktemp -d); git init -q "$r"
     printf '# seeded\nSee [the guide](docs/missing.md).\n' > "$r/README.md"
