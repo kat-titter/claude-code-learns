@@ -199,8 +199,18 @@ Work lands once (P8) is owned here; other skills link to this section.
 - **As needed, not by habit; most requests continue here** (P4): suggest one when the next piece stands on its own
   (an unrelated request, a phase after a milestone, another repo, parallel work) or when this session is long enough
   that a brief reads faster than its summary.
-- **Write the handoff first** (P8): the goal, what is done (files, branches, commits, links), decisions with their
-  reasons, what is open, what done looks like, in the brief or the progress file, so the new session resumes.
+- **Write the handoff first, from the record rather than from memory** (P8): read `git log`, `git diff` and the last
+  check's output, and write what they show, then add what only this session knows. The outgoing session is the one
+  whose context has gone stale, so its account of itself is a claim, and a summary of a summary drifts a little each
+  generation. Fields: the goal, what is done (files, branches, commits, links), decisions with their reasons, what was
+  tried and failed and why, what is open, what done looks like, in the brief or the progress file.
+- **Keep the failures** (P8): compression drops negative knowledge first, and a fresh session then re-suggests the
+  approach already rejected. One line each: what was tried, what happened, why it was dropped.
+- **Update the progress file in place, in git** (P8): `git diff` on it then shows what each generation changed; a line
+  that vanished without being done is drift, and goes back in.
+- **The new session checks before it builds** (P8): read the progress file, then `git log` and a run of the checks;
+  where the note and the record disagree, the record wins and the note is corrected (Anthropic's long-running agent
+  harness opens each session with its progress file and git history, 2025-11-26).
 - **Say it in one line with the reason** (P2), and offer to start it where the tool can (a session card, a command, a
   prompt to paste); the person decides, and this session finishes the step in hand.
 - **A session started for a task finishes that task and reports** (P4): follow-ups go in its report as proposals; it
@@ -222,4 +232,13 @@ the complete-step lines); renamed from incremental-work the same day, since that
 Later that day: "skill: suggest starting new session" (section 7). 2026-10-27: "skills: add truth, autonomy, err on
 side of making more, comprehnsive changes" (the autonomy and making-more lines in section 1, truthful reports in
 section 4). 2026-11-21: restructured principle-first, eight principles with every rule tagged to one, long cases and
-quotes moved to references/cases.md ("the skills seem a little bit too literal").
+quotes moved to references/cases.md ("the skills seem a little bit too literal"). 2026-12-09: "handoff.md: compress
+context, pass along to new persistent agent"; section 7 now writes the handoff from git and the checks, keeps what
+failed, diffs the progress file, and has the new session verify it first. Sources, each read on that date: the
+initializer writes a progress log and a first commit, and every later session orients from that file plus git history
+(Anthropic, "Effective harnesses for long-running agents", 2025-11-26,
+https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents); reliability falls as input grows,
+across 18 models (Chroma, "Context Rot", 2025-07-14, https://trychroma.com/research/context-rot); length alone costs
+13.9–85% even with perfect retrieval (Du et al., 2025, https://arxiv.org/abs/2510.05381); Claude Code's compaction
+reloads CLAUDE.md and memory from disk but condenses the conversation, carrying forward the agent's own account
+(https://www.geeky-gadgets.com/claude-code-auto-compact-threshold/, a secondary source).
