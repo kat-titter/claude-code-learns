@@ -284,7 +284,7 @@ def between_markers(html, name, content):
     return html[:a + len(start)] + content + html[b:]
 
 
-HOOKS = [('feedback-nudge.py', 1), ('skill-router.py', 1), ('prompt-nudge.py', 1), ('model-guard.py', 1),
+HOOKS = [('feedback-nudge.py', 1), ('skill-, touch-router.py', 1), ('prompt-nudge.py', 1), ('model-guard.py', 1),
          ('scan-corrections.py', 1), ('skill-usage-log.py', 1),
          ('add a line or log, never block', 0)]   # the first four add a line, the last two log
 

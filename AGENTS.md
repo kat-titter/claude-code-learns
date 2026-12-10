@@ -17,7 +17,7 @@ The same graph as the README figure. Every arrow names the value it carries.
 ```mermaid
 flowchart TB
   you(("you"))
-  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>prompt-nudge.py, model-guard.py,<br/>scan-corrections.py, skill-usage-log.py"]
+  hooks["hooks<br/>feedback-nudge.py, skill-router.py,<br/>touch-router.py, prompt-nudge.py,<br/>model-guard.py, scan-corrections.py,<br/>skill-usage-log.py"]
   claude["Claude, in your session"]
   logs[/"lessons-inbox.md<br/>skill-usage.log"/]
   lib["your library<br/>skills, your style skill, project memory"]
@@ -73,7 +73,7 @@ beside it, pasted into a daily one.
 install.sh                    set up or undo; merges hooks after a backup
 skills/capture-lesson/        how a lesson is generalized, routed, written
   SKILL.md                    one line, an example, the date
-  scripts/                    the five hooks, the weekly and daily scripts,
+  scripts/                    its five hooks, the weekly and daily scripts,
                               the audit, the library page; lessonlib shared
   weekly-watch.md             the weekly agent's prompt: steps, lanes, scope
   daily-nudge.md              the daily agent's prompt: one pick, 8 loose ends

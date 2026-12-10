@@ -25,6 +25,8 @@
     "PreToolUse": [
       { "matcher": "Agent|Task", "hooks": [ { "type": "command", "timeout": 10,
         "command": "python3 \"$HOME/.claude/skills/prompt-practice/scripts/model-guard.py\"" } ] },
+      { "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash", "hooks": [ { "type": "command", "timeout": 10,
+        "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/touch-router.py\"" } ] },
       { "matcher": "Skill", "hooks": [ { "type": "command", "timeout": 10, "async": true,
         "command": "python3 \"$HOME/.claude/skills/capture-lesson/scripts/skill-usage-log.py\"" } ] }
     ],

@@ -49,9 +49,10 @@ want = [('UserPromptSubmit', None, 'capture-lesson', 'feedback-nudge.py'),
         ('PostModelSwitch', None, 'prompt-practice', 'model-guard.py'),
         ('PreToolUse', 'Agent|Task', 'prompt-practice', 'model-guard.py'),
         ('Stop', None, 'capture-lesson', 'scan-corrections.py'),
+        ('PreToolUse', 'Edit|Write|MultiEdit|NotebookEdit|Bash', 'capture-lesson', 'touch-router.py'),
         ('PreToolUse', 'Skill', 'capture-lesson', 'skill-usage-log.py'),
         ('UserPromptExpansion', None, 'capture-lesson', 'skill-usage-log.py')]
-SPEAKS = ('feedback-nudge.py', 'skill-router.py', 'prompt-nudge.py', 'model-guard.py')   # these talk back: run sync
+SPEAKS = ('feedback-nudge.py', 'skill-router.py', 'touch-router.py', 'prompt-nudge.py', 'model-guard.py')   # these talk back: run sync
 ours = lambda entry: any(f'{sk}/scripts/{sc}' in json.dumps(entry) for _, _, sk, sc in want)
 changed = []
 if mode == 'remove':

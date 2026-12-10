@@ -108,7 +108,9 @@ and scheduled tasks.</p>
 <p>Hooks are tiny scripts Claude Code runs at set moments. When your message reads like feedback, one adds a line of
 context: <em>does this apply beyond the task? if so, route it.</em> Skills often sit unused even when they fit, so a
 second hook reads each request for rare words that match a skill's description and names that skill. When nothing
-matches and no skill has loaded yet, it asks Claude to pick from the list itself. After each reply, a third
+matches and no skill has loaded yet, it asks Claude to pick from the list itself. Words are fuzzy, so another hook
+routes by what the work touches: writing an <code>.svg</code> names the figure skill, a <code>git push</code> the
+GitHub one. After each reply, a third
 jots any feedback into a lessons inbox, a quick notebook. The agent also counts its own surprise ("17 s a frame seems
 like a lot") and its own debugging as signals. Most messages pass through quietly.</p>
 
@@ -283,7 +285,7 @@ also proposed for intelligent agents<sup class="ref"><a href="#r2">2</a></sup>.<
 cd claude-code-learns && ./install.sh --name yourname --dry-run
 ./install.sh --name yourname</code></pre>
 <p>It adds <code>capture-lesson</code>, <code>prompt-practice</code>, a <code>yourname-style</code> skill, a
-<code>CLAUDE.md</code> that routes feedback, an inbox and an index, and merges six small hooks into
+<code>CLAUDE.md</code> that routes feedback, an inbox and an index, and merges seven small hooks into
 <code>settings.json</code> after a backup. Re-running is
 safe, and <code>./install.sh --uninstall</code> undoes it. For the weekly watch, paste <code>weekly-watch.md</code>
 into a weekly scheduled task. Add <code>--examples</code> for the 35 example skills: how work runs, code, pages and
