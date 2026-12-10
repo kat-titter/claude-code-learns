@@ -40,8 +40,8 @@ and scale bars (controlled-comparisons), every number's source (citations), the 
 - **A hue spent on each instance when the reader needs the category** (P5), four compounds in four colours: a hue codes
   a class (§3).
 - **A caption that passes a verdict** (P8): state what the thing does, in one sentence a specialist would accept (§4).
-- **A micrograph panel with a bare "Masks" column, a scale bar with no unit, or bold outside the panel letters** (P9):
-  the published layout answers all three (§5).
+- **A micrograph panel laid out by hand** (P9), ex. a bare "Masks" column or a scale bar with no unit: follow the
+  published layout, which settles each of these (§5).
 - **A detail card drawn over the glyph just clicked** (P4) hides the anchor it belongs to: open it clear of the glyph
   and its link (a peptide explainer, 2026-11-05).
 

@@ -104,6 +104,27 @@ def literal_note(r):
                 'lead with 5-9 (capture-lesson 2)')
 
 
+GOTCHA_WORDS = 60   # a gotcha is a trigger and its fix; past this it has become a case, which lives in its section
+
+
+def gotcha_note(lines):
+    """The advisory note for gotchas that have grown into cases, or None."""
+    items, inside = [], False
+    for line in lines:
+        if re.match(r'##\s+Gotchas\b', line):
+            inside = True
+        elif inside and line.startswith('## '):
+            break
+        elif inside and line.startswith('- '):
+            items.append(line[2:])
+        elif inside and items and line.startswith('  ') and line.strip():
+            items[-1] += ' ' + line.strip()
+    grown = [g for g in items if len(g.split()) > GOTCHA_WORDS]
+    if grown:
+        return (f'{len(grown)} of {len(items)} gotchas over {GOTCHA_WORDS} words, ex. "{grown[0][:60]}": keep the trigger '
+                'and its fix, move the case to its section (capture-lesson 6b)')
+
+
 def print_literalness(lit, shown):
     """The literalness table: skills with TABLE_MIN_BULLETS or more bullets, wordiest first."""
     rows = sorted(((n, r) for n, r in lit.items() if r.bullets >= TABLE_MIN_BULLETS and shown(n)),
@@ -218,7 +239,7 @@ def main():
         personal_layer = name == personal or name.startswith(prefix)    # a taste file, not a how-to: no Gotchas needed
         if not personal_layer and not any(re.match(r'##\s+Gotchas\b', l) for l in lines[:40]): notes.append('no "## Gotchas" in the first 40 lines of the body')
         lit[name] = literalness(len(lines), prov)
-        advice = [x for x in [literal_note(lit[name])] if x]      # advisory: --strict and the refactor gate skip it
+        advice = [x for x in [literal_note(lit[name]), gotcha_note(lines)] if x]      # advisory: --strict and the refactor gate skip it
         if shown(name):
             print(f'{name}: ' + ('ok' if not notes + advice else ''))
             for n in notes: print(f'  - {n}')

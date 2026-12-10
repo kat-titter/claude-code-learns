@@ -100,6 +100,10 @@ week can compare. For each candidate, propose deleting it or rewriting it as the
 lane, with the eval that would show the loss (`trigger-evals.py`, or two past sessions it would have changed). A rule
 that enforces a boundary (money, publishing, deletion, privacy) stays, whatever its age.
 
+The same run lists gotchas that have grown past a trigger and its fix (its "gotchas over 60 words" advice). For each,
+propose the short line (the miss as it looks, then the wanted behaviour; one problem, at the level of what was wrong)
+and the section its case moves to. A fix comes from the skill's own text, never from a guess at what was meant.
+
 ## Step 5c: trials
 python3 ~/.claude/skills/capture-lesson/scripts/harness-trials.py
 Each skill change in the last six weeks is on trial: corrections per prompt in the sessions that used the skill, two

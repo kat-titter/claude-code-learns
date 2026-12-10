@@ -94,6 +94,12 @@ one() {
   audit)    # the skill library passes its own audit with no flag at all; a big seeded skill with no principles
             # gets advice, and the refactor gate, which reads --json, never counts it as a flag
     python3 "$S/audit-skills.py" --strict skills
+    # a gotcha grown past 60 words draws advice; a short trigger-and-fix line draws none
+    python3 -c 'import importlib.util as u, sys
+s = u.spec_from_file_location("a", sys.argv[1] + "/audit-skills.py"); a = u.module_from_spec(s); s.loader.exec_module(a)
+grown = ["## Gotchas", "- " + "word " * 61, "- A miss as it looks: the fix (§1).", "## 1. Next"]
+assert "1 of 2 gotchas" in a.gotcha_note(grown), a.gotcha_note(grown)
+assert a.gotcha_note(grown[:1] + grown[2:]) is None' "$S"
     r=$(mktemp -d); seed_big_skill "$r"
     python3 -c 'import importlib.util as u, json, subprocess, sys
 s = u.spec_from_file_location("g", sys.argv[1] + "/refactor-gate.py"); g = u.module_from_spec(s); s.loader.exec_module(g)
