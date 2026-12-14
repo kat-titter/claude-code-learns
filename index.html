@@ -246,14 +246,14 @@ exit code and repaired alone up to three times, and every repair that passes com
 </picture></figure>
 
 <h2><span>09</span>it stays light</h2>
-<p>What a session carries against what waits until it is needed. The skill figures are this repo's own 37 skills,
+<p>What a session carries against what waits until it is needed. The skill figures are this repo's own 38 skills,
 so you can reproduce them from a clone; the memory figures come from a working library on 2026-10-26:</p>
 <div class="key"><span><i class="on"></i>carried every session</span><span><i></i>loaded when a task needs it</span></div>
-<div class="bars" role="img" aria-label="Skill descriptions 20.1 KB carried; skill bodies and references 553 KB on demand; memory index 11.0 KB carried; memory notes 226 KB on demand">
-  <span>skill descriptions</span><i class="on" style="width:3.6%"></i><span class="v">20.1 KB</span>
-  <span>skill bodies</span><i style="width:100%"></i><span class="v">553 KB</span>
-  <span>memory index</span><i class="on" style="width:2.0%"></i><span class="v">11.0 KB</span>
-  <span>memory notes</span><i style="width:40.9%"></i><span class="v">226 KB</span>
+<div class="bars" role="img" aria-label="Skill descriptions 20.8 KB carried; skill bodies and references 577 KB on demand; memory index 11.0 KB carried; memory notes 226 KB on demand">
+  <span>skill descriptions</span><i class="on" style="width:3.6%"></i><span class="v">20.8 KB</span>
+  <span>skill bodies</span><i style="width:100%"></i><span class="v">577 KB</span>
+  <span>memory index</span><i class="on" style="width:1.9%"></i><span class="v">11.0 KB</span>
+  <span>memory notes</span><i style="width:39.2%"></i><span class="v">226 KB</span>
 </div>
 <p>Memory keeps one fact per note and one line per note in its index. Scripts read every file; the agent reads their
 short reports and only the files they name.</p>
@@ -288,10 +288,11 @@ cd claude-code-learns && ./install.sh --name yourname --dry-run
 ./install.sh --name yourname</code></pre>
 <p>It adds <code>capture-lesson</code>, <code>prompt-practice</code>, a <code>yourname-style</code> skill, a
 <code>CLAUDE.md</code> that routes feedback, reads every prompt for its gist and holds each output to three questions
-(is it true, does it say one thing, was it chosen), an inbox and an index, and merges seven small hooks into
+(is it true, does it say one thing, was it chosen; together, a departure from the default for a true reason that its
+audience can decode), an inbox and an index, and merges seven small hooks into
 <code>settings.json</code> after a backup. Re-running is
 safe, and <code>./install.sh --uninstall</code> undoes it. For the weekly watch, paste <code>weekly-watch.md</code>
-into a weekly scheduled task, and <code>nightly-inbox.md</code> into a nightly one for the lessons pass. Add <code>--examples</code> for the 35 example skills: how work runs, code, pages and
+into a weekly scheduled task, and <code>nightly-inbox.md</code> into a nightly one for the lessons pass. Add <code>--examples</code> for the 36 example skills: how work runs, code, pages and
 figures, writing and science, audio.</p>
 
 <p>The scripts behind every number on this page ship with the repo, so you can measure your own.</p>

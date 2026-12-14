@@ -1,8 +1,8 @@
 # An example library
 
 One line per skill, to show the shape a library takes after a few months: one skill per question, a personal style
-layer beside the general ones, and a checker bundled wherever a claim can be measured. All 37 ship in this repo: `install.sh` installs
-the two that run the loop, and `--examples` copies the other 35. The style layer is the exception, since it holds one taste.
+layer beside the general ones, and a checker bundled wherever a claim can be measured. All 38 ship in this repo: `install.sh` installs
+the two that run the loop, and `--examples` copies the other 36. The style layer is the exception, since it holds one taste.
 
 ## Library upkeep
 
@@ -65,6 +65,7 @@ the two that run the loop, and `--examples` copies the other 35. The style layer
 | skill | purpose |
 |---|---|
 | [`beat-align-audio`](skills/beat-align-audio/SKILL.md) | Beat-aligns two pieces of music before they overlap, so kicks land together with no flam (`check_beat_alignment.py`). |
+| [`deslop-music`](skills/deslop-music/SKILL.md) | Strip the defaults that make a track, a lyric or a set sound generated (the soprano lift, the choir on the drop, stock lyric words, the loud intro); the shared de-slop principle (a deviation from the default, for a true reason, that this audience can decode), when a tell is fine, and a pre-publish listening pass. |
 | [`macos-long-render`](skills/macos-long-render/SKILL.md) | Long Mac jobs that neither sleep nor run out of memory: `caffeinate`, a worker count from measured memory with Claude sessions counted (`mem-watch.py budget`), a watcher that pauses the newest worker under pressure and resumes it when calm (`mem-watch.py watch`), units that survive a kill, and diagnosis of sleep, memory, thermal or CPU (`mem-watch.py summary`, the kernel log). |
 
 To add a lesson, follow `capture-lesson`: find the section that owns it, write the gist, update this index.
