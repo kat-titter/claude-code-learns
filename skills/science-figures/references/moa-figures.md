@@ -18,6 +18,24 @@ Five things, in this order, one step per arrow:
 4. **The signalling chain**, each member drawn as itself, down to the cellular output.
 5. **The effect in the body**, at the tissue or whole-organism level, named as the endpoint a trial measures.
 
+## Read the drawing without its caption
+
+1. **Locate each actor.** Label compartments and orient each membrane. Put a reaction on the side that holds
+   the active site. A molecule crossing a boundary needs a route, such as a channel, transporter or fusion pore.
+   Keep magnified insets clear of boundaries and connect them with a leader without an arrowhead.
+2. **Read each arrow as a sentence.** Name the source, verb and destination. Distinguish movement from activation,
+   inhibition and chemical conversion. Show the intermediate when omitting it changes the meaning. Draw parallel
+   findings separately. If one signal amplifies another, point to the step it changes.
+3. **Check the evidence for that sentence.** An increase in receptor abundance after treatment does not establish
+   direct binding. Never connect results from separate experiments into a causal chain without evidence. Label a
+   condition beside its route and reserve dashed arrows for inferred links. Match the key, caption and alt text.
+4. **Check the rendered figure.** At phone and desktop widths, follow each arrowhead to its intended endpoint.
+   Check for accidental contacts with unrelated proteins, labels or membranes, including in animated states.
+
+For example, a membrane adenylyl cyclase converts ATP to cAMP on its cytosolic side. Draw free cAMP there and
+branch from it to PKA and EPAC2. Placing the product on the neighbouring G protein implies a binding site.
+Show where the branches affect calcium signalling or granule release so the reader can see what changes.
+
 ## By target class
 
 - **GPCR**: seven-helix bundle in the bilayer, orthosteric pocket inside the bundle (allosteric site on the outer face

@@ -131,6 +131,10 @@ and scale bars (controlled-comparisons), every number's source (citations), the 
 
 ## 4. Mechanisms
 
+- **Position makes a biological claim.** For each actor, show what it is, where it acts, what it does and what
+  changes as a result. Test this with the caption hidden. Trace every arrow from its source to its target and
+  say the verb aloud. Use the spatial and causal checks in `references/moa-figures.md` before publishing.
+
 - **A figure's one-line claim states the mechanism, not a verdict on it** (P8): the current understanding of what the
   thing does, in one sentence a specialist would accept ("Aticaprant antagonises the kappa-opioid receptor on dopamine
   terminals, removing dynorphin's Gi/o-mediated inhibition of dopamine release"). The surprise belongs in the prose;
