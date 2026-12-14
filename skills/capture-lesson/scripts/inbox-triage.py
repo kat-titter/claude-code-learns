@@ -5,6 +5,7 @@
   inbox-triage.py --mark ID STATUS    set that line's status (ex. "proposed: lessons-2026-01-05", "stays: one task",
                                       "covered: figure-design 3")
   inbox-triage.py --test
+A mark also covers that line's near-repeats still marked review, so a folded repeat does not come back.
 
 Reads and writes only the inbox (<config>/lessons-inbox.md, or --inbox PATH). A line it handles reads
 `- DATE · candidate · "words" → STATUS`; every other line is left as it is.
@@ -21,6 +22,11 @@ def line_id(line):
     return hashlib.sha1(line.encode('utf-8')).hexdigest()[:8]
 
 
+def key_of(words):
+    """Near-repeats share a key: the first 40 characters, letters and digits only."""
+    return re.sub(r'[^a-z0-9]+', ' ', words.lower()).strip()[:40]
+
+
 def pending(lines, limit):
     """[(id, date, words, repeats)] for lines marked review: newest first, near-repeats folded into the newest."""
     seen, out = {}, []
@@ -28,7 +34,7 @@ def pending(lines, limit):
         m = LINE.match(line)
         if not m or m.group(3).strip() != 'review':
             continue
-        key = re.sub(r'[^a-z0-9]+', ' ', m.group(2).lower()).strip()[:40]
+        key = key_of(m.group(2))
         if key in seen:
             out[seen[key]][3] += 1
             continue
@@ -38,15 +44,19 @@ def pending(lines, limit):
 
 
 def mark(lines, ident, status):
-    """The lines with the one whose id is ident given a new status, and whether it was found."""
+    """The lines with the one whose id is ident given a new status, its near-repeats still marked review with it,
+    and whether the id was found."""
     status = re.sub(r'\s+', ' ', status).strip()
-    out, found = [], False
+    target = next((LINE.match(l) for l in lines if LINE.match(l) and line_id(l) == ident), None)
+    if not target:
+        return lines, False
+    key, out = key_of(target.group(2)), []
     for line in lines:
         m = LINE.match(line)
-        if m and line_id(line) == ident and not found:
-            line, found = f'- {m.group(1)} · candidate · "{m.group(2)}" → {status}', True
+        if m and (line_id(line) == ident or (m.group(3).strip() == 'review' and key_of(m.group(2)) == key)):
+            line = f'- {m.group(1)} · candidate · "{m.group(2)}" → {status}'
         out.append(line)
-    return out, found
+    return out, True
 
 
 def self_test():
@@ -56,9 +66,10 @@ def self_test():
     rows = pending(lines, 15)
     assert len(rows) == 1 and rows[0][1] == '2026-01-02' and rows[0][3] == 2, rows
     marked, found = mark(lines, rows[0][0], 'stays:  one task')
-    assert found and marked[2].endswith('→ stays: one task') and marked[1] == lines[1] and marked[4] == lines[4], marked
-    assert not mark(lines, 'nope', 'x')[1] and not pending(marked[:1] + marked[2:], 15) == rows
-    print('self-test ok: repeats fold, newest first, one line marked, other lines untouched')
+    assert found and marked[2].endswith('→ stays: one task') and marked[1].endswith('→ stays: one task'), marked
+    assert marked[3] == lines[3] and marked[4] == lines[4] and not pending(marked, 15), marked
+    assert not mark(lines, 'nope', 'x')[1]
+    print('self-test ok: repeats fold, newest first, a mark covers its repeats, other lines untouched')
 
 
 def main():
