@@ -3,14 +3,17 @@
 
 Router: PR 83's changed lines route to correctness only; PR 38's tests/privacy.py, a hook path, an added subprocess
 call and a secret-shaped line route to safety; 160 added lines in a new file stay correctness only; a changed
-signature and a CLI flag ride in correctness's reason as a hint (no finder of their own); a dependency file routes to
-safety; every reason names its trigger. Checks: a syntax error on the head only blocks, a
+signature and a CLI flag ride in correctness's reason as a hint (no finder of their own); a dependency file or a
+lockfile routes to safety; every reason names its trigger. Checks: a syntax error on the head only blocks, a
 test failing on head and base does not, a new file's failing test blocks, a passing --test flag is run and passes. Gate: important + reproduced blocks; not reproduced, exit 127
 or no repro is a claim, a safety one flagged for the person; a record for another repro under a reused id is not
 run; nits from two vantages 2 lines apart are one row; a torn found.json exits 1; no correctness read (Claude dead, no
 gpt.json) is incomplete, never success; a blocker off the diff gets no inline comment. Checks: a new failing test
 beside a source the base has blocks. Safety: a printed key or token is scrubbed; a sandboxed command cannot read the
-home folder; without sandbox-exec nothing runs and the review is incomplete. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
+home folder; without sandbox-exec nothing runs and the review is incomplete, even with nothing selected to run; the sandbox is
+deny-default (LaunchServices and Apple events answer nothing, python3, node, git and bash run); a JWT is scrubbed.
+Gate: a claim keeps the finder's why; once posted it refuses; a verify crash or a finding without a record is
+incomplete. Selector: every argv form of a self-test flag the repo uses is found. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
 its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers, and a fix verified in another folder never passes the head. GPT (a fake `codex`, pr_review_gpt_test.py's): a
 good answer keeps its repros, one without exits 5, no login 3, a private repo 6.
 """
@@ -99,6 +102,9 @@ def router_cases():
             patch("b.py", *["+x = 1"] * 160, new=True))) == ["correctness"]),
         ("a dependency file: safety", routes_to(patch("requirements.txt", "+requests==2.0"), "safety",
                                                 "a dependency file")),
+        ("a lockfile-only update: safety, naming the file", all(routes_to(patch(
+            f, '-  "version": "1.0.0",', '+  "version": "1.1.0",'), "safety", f"{f}: a dependency file")
+            for f in ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Pipfile.lock"))),
         ("a URL in an HTML meta tag and a new PNG: correctness only", list(routed(
             patch("index.html", '+<meta property="og:image" content="https://x.io/card.png">')
             + patch("share/icon.png", "+Binary", new=True))) == ["correctness"]),
@@ -169,12 +175,16 @@ def gate_cases():
     md = ev.render(rows, True)
     return [
         ("important + reproduced blocks", ids(rows["blocking"]) == ["c1"]),
-        ("important + not reproduced is a claim", claim["c2"]["why"] == "ran; expect not in its output"
+        ("important + not reproduced is a claim", claim["c2"].get("claim_why") == "ran; expect not in its output"
          and not claim["c2"]["for_person"]),
-        ("a safety repro that exits 127 is a claim for the person", claim["s1"]["why"] == "could not run: exit 127"
-         and claim["s1"]["for_person"]),
-        ("important with no repro is a claim", claim["i1"]["why"] == "no repro" and not claim["i1"]["for_person"]),
-        ("a record for another repro under the same id is not this finding's run", claim["c9"]["why"] == "not run"),
+        ("a claim keeps the finder's own why beside the gate's reason", claim["c2"]["why"] == "w"
+         and "| t c2 | ran; expect not in its output |" in md),
+        ("a safety repro that exits 127 is a claim for the person",
+         claim["s1"].get("claim_why") == "could not run: exit 127" and claim["s1"]["for_person"]),
+        ("important with no repro is a claim", claim["i1"].get("claim_why") == "no repro"
+         and not claim["i1"]["for_person"]),
+        ("a record for another repro under the same id is not this finding's run",
+         claim["c9"].get("claim_why") == "not run"),
         ("two nits from two vantages 2 lines apart are one row", nits.get("g1") == ["interface"] and "i2" not in nits),
         ("one vantage's own nits never merge", nits.get("g2") == [] and nits.get("g3") == []),
         ("the audit is listed as it stands", rows["audit"] == ["a.py:1 focus"]),
@@ -287,6 +297,7 @@ def correctness_read_cases():
         run = make_run(tmp, [])
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
         write_found(run, [], missing=["correctness"])
+        verified(run)
         dead = cli("gate", run).returncode, passes(run)
         (run / "evidence" / "gpt.json").write_text(json.dumps({"findings": [], "count": 0, "line_sum": 0}))
         gpt_read = cli("gate", run).returncode, passes(run)
@@ -327,8 +338,13 @@ def secret_cases():
     pem = "OPENSSH " + "PRIVATE KEY-----"  # in two parts, so the repo's own secret scan does not flag this file
     key = f"-----BEGIN {pem}\nAAAAleaked\n-----END {pem}"
     token = "ghp_" + "a1" * 18
+    jwt = "ey" + "JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ." + "A" * 43  # in parts, as pem above
+    spaced = "ew" + "ogICJhbGciOiAiSFMyNTYiCn0.eyJzdWIiOiAiZGVtbyJ9." + "B" * 43  # header '{\n  "alg"...'
+    empty = "ey" + "JhbGciOiJIUzI1NiJ9.e30." + "C" * 43  # claims {} encode as e30
+    hook = "https://hooks.slack" + ".com/services/T000/B000/" + "x" * 24
     with tempfile.TemporaryDirectory() as tmp:
-        run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' BUG", line=1)],
+        run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' 'session={jwt}' '{hook}' BUG",
+                                     line=1)],
                        {"x_test.py": f"print({key!r}); print('CHECK_MARKER'); raise SystemExit(1)\n"})
         (run / "diff.patch").write_text(patch("a.py", "+x = 1"))
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
@@ -343,6 +359,12 @@ def secret_cases():
         kept = posted + "".join(r["output_tail"] for r in tails)  # the repro's own command stays as written, locally
         return [("a printed private key and a GitHub token are redacted from what is posted and from kept output",
                  "AAAAleaked" not in kept and token not in kept and "[redacted: key or token shape]" in posted),
+                ("a JWT and a Slack webhook URL are redacted too", jwt not in kept and hook not in kept
+                 and "session=[redacted" in kept),
+                ("a JWT whose header JSON starts with whitespace is redacted, in an inline comment too",
+                 spaced not in ev.scrub(ev.comment({"blocking": False, "claim_why": "no repro", "vantage": "safety",
+                                                    "title": "t", "why": "session=" + spaced, "fix": "f"}))),
+                ("a signed JWT with empty claims (e30) is redacted", empty not in ev.scrub("session=" + empty)),
                 ("a failing check's output (the PR's own code) stays local: not in review.md",
                  "CHECK_MARKER" not in posted and "Output kept local" in posted
                  and "CHECK_MARKER" in (run / "evidence" / "checks.json").read_text())]
@@ -381,6 +403,7 @@ def torn_case():
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [])
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        verified(run)
         first = cli("gate", run).returncode
         write_found(run, [finding("c1")], count=2)
         p = cli("gate", run)
@@ -445,8 +468,8 @@ def cap_and_flag_cases():
     unrun = [r["command"] for r in rows if ev.check_kind(r) == "unrun"]
     comment = 'x = 1  # a hook reads sys.argv[1:] == ["--test"]\n'
     return [("a --test flag read from sys.argv is a check", "python3 'h.py' --test" in [r["command"] for r in rows]),
-            ("a comment naming a --test flag is not one", not ev.SELF_TEST_FLAG.search(comment)
-             and not ev.SELF_TEST_FLAG.search((HERE / "pr_review_checks.py").read_text())),
+            ("a comment naming a --test flag is not one", ev.self_test_flag(comment) is None
+             and ev.self_test_flag((HERE / "pr_review_checks.py").read_text()) is None),
             ("tests past the cap are rows marked not run, never silently dropped", unrun == ["python3 'h.py' --test"]),
             ("a dropped test makes the review incomplete", code == 1 and any("test(s) not run: past the" in w for w in why))]
 
@@ -539,13 +562,168 @@ def handoff_case():
                  pr_review.next_steps(run, "o/r", 1) or "pr_review_checks.py route" in pr_review.next_steps(run, "o/r", 1))]
 
 
+def posted_case():
+    """Once posted, gate refuses: the verdict, review and comments post and ready read stay the ones GitHub shows."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc", "repo": "o/r", "number": 7, "files": []}))
+        (run / "posted.json").write_text(json.dumps({"url": "https://x/review/1", "id": 1, "head_sha": "abc"}))
+        kept = {"verdict.json": json.dumps({"head_sha": "abc", "rows": [], "blocking": 1, "claims": 0, "nits": 0,
+                                            "incomplete": []}), "review.md": "posted\n", "comments.json": "[]"}
+        for name, text in kept.items():
+            (run / name).write_text(text)
+        verified(run)
+        p = cli("gate", run)
+        return [("gate after post exits 2 and names the posted review", p.returncode == 2
+                 and "https://x/review/1" in p.stderr),
+                ("gate after post leaves the posted verdict, review and comments as they were",
+                 all((run / n).read_text() == t for n, t in kept.items()))]
+
+
+def verify_crash_cases():
+    """A verify that crashes, or leaves a runnable finding without a record, makes the review incomplete: the gate
+    never reads a missing result as nothing reproduced."""
+    def flaky(cmd, *args):
+        if cmd == "echo BUG":
+            return 0, "BUG"
+        raise OSError("copy failed")
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [finding("c1"), finding("c2", command="echo ok")])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        saved, ev.on_copy = ev.on_copy, flaky
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                ev.verify(run)
+            crashed = False
+        except OSError:
+            crashed = True
+        finally:
+            ev.on_copy = saved
+        crash = cli("gate", run).returncode, passes(run), " ".join(verdict(run)["incomplete"])
+        verified(run)  # a whole run, then one finding added after it: its repro has no record
+        write_found(run, [finding("c2", command="echo ok"), finding("c3", command="echo later")])
+        late = cli("gate", run).returncode, passes(run), " ".join(verdict(run)["incomplete"])
+    return [("a verify crash leaves no verify.json, and the gate calls the review incomplete, not a pass",
+             crashed and crash[:2] == (1, False) and "verify.json" in crash[2]),
+            ("a runnable finding with no verify record makes the review incomplete",
+             late[:2] == (1, False) and "1 repro(s)" in late[2])]
+
+
+def legacy_verify_case():
+    """A verify.json that does not say it ran sandboxed (one written before the key existed) is not a sandboxed run."""
+    rows = ev.gate_rows([], {}, [], [])
+    legacy = {"head": "head", "results": []}
+    return [("a verify.json with no confined key makes the review incomplete",
+             any("no sandbox" in w for w in ev.incomplete(Path("."), rows, [], True, legacy)))]
+
+
+def legacy_only_blocking_case():
+    """--only-blocking keeps the earlier records, so it cannot vouch for a sandbox the earlier run never recorded."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [finding("c1", command="echo ok")])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        (run / "evidence" / "verify.json").write_text(json.dumps({"head": str((run / "head").resolve()), "results": [
+            dict(record("c1", command="echo ok", reproduced=False), tree=str((run / "head").resolve()))]}))
+        (run / "evidence" / "gate.json").write_text(json.dumps({"blocking": []}))
+        verified(run, only_blocking=True)
+        code = cli("gate", run).returncode
+        return [("--only-blocking over a verify.json with no confined key stays incomplete", code == 1
+                 and any("no sandbox" in w for w in verdict(run)["incomplete"]))]
+
+
+def lock_case():
+    """A gate while a post holds the run folder (or the reverse) exits 2 and rewrites nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        verified(run)
+        with ev.holding(run, "post"):
+            p = cli("gate", run)
+        wrote = (run / "verdict.json").exists()
+        after = cli("gate", run).returncode
+        return [("a gate while a post holds the run exits 2 and writes no verdict", p.returncode == 2
+                 and "holds" in p.stderr and not wrote),
+                ("the lock ends with its holder: the next gate runs", after == 0)]
+
+
+def no_sandbox_nothing_to_run_case():
+    """No sandbox makes the review incomplete even when the diff selects no check and the finders found nothing."""
+    with tempfile.TemporaryDirectory() as tmp, no_sandbox():
+        run = make_run(tmp, [], {"checks.yml": "on: push\n"})
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
+                                                 "files": [".github/workflows/checks.yml"]}))
+        with contextlib.redirect_stdout(io.StringIO()):
+            rows = ev.run_checks(run)
+        verified(run)
+        code = cli("gate", run).returncode
+        return [("no sandbox, no check selected, no finding: incomplete, never a pass",
+                 rows == [] and code == 1 and not passes(run) and bool(verdict(run)["incomplete"]))]
+
+
+SELF_TEST_FORMS = {  # each form a script in this repo reads its flag with -> the flag the selector must find
+    "if sys.argv[1:2] == ['--test']:\n    pass": "--test", "if '--test' in sys.argv[1:]:\n    pass": "--test",
+    "if '--test' in argv:\n    pass": "--test", 'if "--self-test" in sys.argv:\n    pass': "--self-test",
+    'if sys.argv[1] == "--test":\n    pass': "--test", "ap.add_argument('--self-test', action='store_true')": "--self-test",
+}
+# a docstring that names an old flag in argv's words, above the flag the code reads (round 1's x3)
+SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
+
+
+def picked(tmp, name, data):
+    """One file's bytes at the head -> the commands own_tests picks for it (None if it raised)."""
+    Path(tmp, name).write_bytes(data)
+    try:
+        return [c for _, c in ev.own_tests(name, Path(tmp))]
+    except ValueError:
+        return None
+
+
+def self_test_form_cases():
+    flag_src = b"import sys\nif '--test' in sys.argv:\n    pass\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        shadowed = picked(tmp, "demo.py", SHADOWED.encode())
+        bom = picked(tmp, "bom.py", b"\xef\xbb\xbf" + flag_src)
+        nul = picked(tmp, "nul.py", b"x = 1\0\n")
+    return [("every flag form the repo's self-tests use is found", all(
+                ev.self_test_flag(src) == flag for src, flag in SELF_TEST_FORMS.items())),
+            ("a flag string that never meets argv, or one in a comment, is not a self-test",
+             ev.self_test_flag('usage = "--test"\n# if "--test" in argv\n') is None),
+            ("a docstring naming an old flag never shadows the flag the code reads: own_tests runs --self-test",
+             shadowed == ["python3 'demo.py' --self-test"]),
+            ("a file that opens with a UTF-8 byte-order mark keeps its self-test", bom == ["python3 'bom.py' --test"]),
+            ("a NUL byte in a changed .py neither crashes the selector nor picks a test", nul == []),
+            ("add_argument called through a bare name is still a self-test flag", ev.self_test_flag(
+                "add_argument = ap.add_argument\nadd_argument('--self-test', action='store_true')\n") == "--self-test")]
+
+
+def sandbox_wall_case():
+    """The sandbox is deny-default: LaunchServices and Apple events (which open apps outside it) answer nothing,
+    while python3, node, git and bash still run. The probe is shown able to fail by running it outside first."""
+    if not shutil.which("sandbox-exec") or os.environ.get(ev.INSIDE) or not shutil.which("lsappinfo"):
+        return []
+    probe = "lsappinfo info -only bundleid Finder"
+    outside = subprocess.run(probe.split(), capture_output=True, text=True, check=False).stdout
+    node = "node -e 'console.log(\"node\" + 6*7)'" if shutil.which("node") else "echo node42"
+    _, out = ev.on_copy(f"{probe}; osascript -e 'tell application \"Finder\" to get version' && echo AE_SENT; "
+                        f"python3 -c 'print(\"py\" + str(6*7))'; {node}; git --version; bash -c 'echo bash42'; "
+                        "python3 -c 'from concurrent.futures import ProcessPoolExecutor as P; "
+                        "print(\"pool\", *P(2).map(abs, [-42]))'",
+                        HERE, [], 30)
+    return [("sandboxed: LaunchServices and Apple events answer nothing (outside, the same probe does)",
+             "com.apple.finder" in outside and "com.apple.finder" not in out and "AE_SENT" not in out),
+            ("sandboxed: python3, node, git, bash and a process pool (POSIX semaphores) still run",
+             all(w in out for w in ("py42", "node42", "git version", "bash42", "pool 42")))]
+
+
 def main():
     with fixed_commands_unconfined():
         results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
-                   + cap_and_flag_cases())
+                   + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
+                   + sandbox_wall_case() + legacy_verify_case() + lock_case()
+                   + legacy_only_blocking_case())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
-    results += no_sandbox_cases()
+    results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:
         print(("ok   " if ok else "FAIL ") + name)
     print(f"pr_review_checks.py: {sum(ok for _, ok in results)} of {len(results)} cases hold")

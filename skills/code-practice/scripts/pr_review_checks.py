@@ -18,7 +18,8 @@ path. The rules every reader follows are in REVIEW.md at the repo root.
                                      a fix) -> evidence/verify.json; --only-blocking reruns only gate.json's blockers.
                                      Repros run on DIR make the verdict incomplete: a local check, not one on the head
   gate   RUN                         found + gpt + verify + audit -> evidence/gate.json and review.md; exit 0 at 0
-                                     blocking on a complete review, 1 otherwise, 2 on a torn input (nothing to post)
+                                     blocking on a complete review, 1 otherwise, 2 on a torn input or once posted
+                                     (nothing new to post)
   try    RUN --repro FILE            one finder's repro, {command, expect}, on a sandboxed copy of head/ as verify
                                      runs it; exit 0 when it reproduces. Finders test their repros only this way
 
@@ -26,10 +27,12 @@ Rules: blocking = important AND reproduced, or a cheap check that fails on the h
 important finding whose repro was not run, could not run, did not show the bug or is missing is a claim, listed and
 never blocking; a safety claim that could not be run goes to the person. Nits are listed once (rows in one file
 within NEAR lines from different readers merge). Maintainability is never an agent: audit_new.txt is listed as it
-stands. A review is incomplete, and never passes, when no correctness read finished, when its repros ran on a
-folder other than the reviewed head, or when checks and repros were refused for want of a sandbox. A verify record
-counts only for the finding whose command and expect it ran. Inline comments sit only on the diff's new-side lines.
-Nothing is decided by vote or by an agent's opinion. One round.
+stands. A review is incomplete, and never passes, when no correctness read finished, when verify left no record (it
+crashed, or a finding came after it), when its repros ran on a folder other than the reviewed head, or when this
+machine has no sandbox, whether or not anything was selected to run. A verify record counts only for the finding
+whose command and expect it ran. Inline comments sit only on the diff's new-side lines. Once posted.json exists, gate
+refuses: the verdict GitHub shows is the one post, ready and prep read. Nothing is decided by vote or by an agent's
+opinion. One round.
 
 Readers: correctness always runs twice, apart: GPT (its own read) and a Claude finder that walks failure paths and
 callers. Safety runs only when the diff touches what can leak or run. No role finders beyond that: role-prompted
@@ -38,11 +41,15 @@ the Claude finder's brief and simplicity is left to the audit. GPT alone for cor
 fails and is reported as success; the Claude finder's failure-path brief is there for that.
 
 Repros: REPRO_CONTRACT below is what every finder is told. Each runs with bash from a fresh tempfile copy of head/
-(never inside RUN, the head or the real repo), REPRO_TIMEOUT_S, HOME = the copy, and under macOS sandbox-exec no
-network, no writes outside its folder and no reads of the user's files (READ_DENY); key and token shapes are scrubbed
-from every output tail. Without sandbox-exec nothing runs: checks and repros are recorded as not run. pr_review_checks_test.py pins all of this on fixed cases (exit 1 on drift).
+(never inside RUN, the head or the real repo), REPRO_TIMEOUT_S, HOME = the copy, under a deny-default macOS
+sandbox-exec profile: it may read the system (SYSTEM_READ), its folder and the PATH's toolchains, write only its
+folder, and reach no network and no service (LaunchServices and Apple events open apps outside the sandbox;
+preferences and the keychain hand out the user's data); key and token shapes are scrubbed from every output tail. Without sandbox-exec nothing runs: checks and repros are recorded as not run. pr_review_checks_test.py pins all of this on fixed cases (exit 1 on drift).
 """
 import argparse
+import ast
+import contextlib
+import fcntl
 import importlib.util
 import json
 import os
@@ -110,7 +117,9 @@ SAFETY_PATHS = [
     (re.compile(r"(^|/)settings[^/]*\.json$", re.IGNORECASE), "settings"),
     (re.compile(r"(^|/)[^/]*(publish|deploy)[^/]*$", re.IGNORECASE), "a publish or deploy script"),
     (re.compile(r"privacy|scrub|secret", re.IGNORECASE), "a privacy, scrub or secret check"),
-    (re.compile(r"(^|/)(requirements[^/]*\.txt|package\.json|pyproject\.toml)$"), "a dependency file"),
+    (re.compile(r"(^|/)(requirements[^/]*\.txt|package(-lock)?\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml"
+                r"|bun\.lockb?|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile(\.lock)?|setup\.(py|cfg)|Gemfile(\.lock)?"
+                r"|Cargo\.(toml|lock)|go\.(mod|sum))$"), "a dependency file"),  # lockfiles too: they pin what installs
 ]
 # read only in code files: a URL or the word "spawn" in markup or prose runs nothing (a meta tag's og:image URL
 # routed overdose-watch#9 to safety until 2026-12-14)
@@ -205,10 +214,40 @@ def route_vantages(patch, files, readers=None):
 
 # ---- checks: what a program can say before any agent reads, run on scratch copies of head/ and base/ ----
 
-# a self-test flag through argparse, or compared with sys.argv as pr-review-hook.py does; on a code line only, so a
-# comment that names one never turns a script into a check
-SELF_TEST_FLAG = re.compile(
-    r"""^[^#\n]*(?:add_argument\(\s*|sys\.argv\[1:\]\s*==\s*\[\s*)["'](--self-test|--selftest|--test)["']""", re.MULTILINE)
+SELF_TEST_FLAGS = ("--self-test", "--selftest", "--test")
+
+
+def self_test_flag(source):
+    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> the self-test flag
+    its code reads, or None. Read from the AST, so a flag named in a
+    comment or a docstring never counts: argparse's add_argument("--test"), or a comparison with argv in any form this
+    repo uses (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv)."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
+        return None  # the syntax check reports it
+    return next(filter(None, map(flag_in, ast.walk(tree))), None)
+
+
+def flag_in(node):
+    called = getattr(node, "func", None)
+    if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
+            and node.args:
+        return constant_flag(node.args[0])
+    if isinstance(node, ast.Compare) and any(map(reads_argv, [node.left, *node.comparators])):
+        return next(filter(None, map(constant_flag, [node.left, *node.comparators])), None)
+    return None
+
+
+def constant_flag(node):
+    """A string constant that is a self-test flag, alone or as a one-item list or tuple -> the flag, else None."""
+    if isinstance(node, (ast.List, ast.Tuple)) and len(node.elts) == 1:
+        node = node.elts[0]
+    return node.value if isinstance(node, ast.Constant) and node.value in SELF_TEST_FLAGS else None
+
+
+def reads_argv(node):
+    return any(getattr(n, "id", None) == "argv" or getattr(n, "attr", None) == "argv" for n in ast.walk(node))
 
 
 def check_commands(paths, head):
@@ -254,9 +293,9 @@ def own_tests(p, head):
     names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
     found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
-        m = SELF_TEST_FLAG.search((head / p).read_text(errors="replace"))
-        if m:
-            found.append((p, f"python3 {sh(p)} {m.group(1)}"))
+        flag = self_test_flag((head / p).read_bytes())
+        if flag:
+            found.append((p, f"python3 {sh(p)} {flag}"))
     return found
 
 
@@ -453,19 +492,17 @@ def inside(path, root):
 INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
 NO_SANDBOX = "not run: no sandbox-exec on this machine, and PR code never runs unconfined"
 OVER_CAP = f"not run: past the {MAX_TESTS} tests one route runs"
-# where a user's own files live: a check or repro reads none of them, so a key or token cannot reach its output
-READ_DENY = ("/Users", "/Volumes", "/private/tmp", "/private/var/folders")
-# shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind READ_DENY)
+# what a check or repro may read besides its own folder and the PATH's toolchains: the system and its developer
+# tools, never /Users, /Volumes or another process's temp folder, so a key or token cannot reach its output
+SYSTEM_READ = ("/usr", "/bin", "/sbin", "/System", "/Library/Developer", "/Library/Frameworks", "/private/etc", "/opt",
+               "/dev", "/private/var/db/timezone")
+# shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind the deny-default sandbox)
 SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
-    r"|xox[abposr]-[\w-]{10,})|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)
+    r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{2,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
+    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
 
-
-# the services that hand out a user's data without a file read: preferences (cfprefsd), the clipboard, the keychain
-MACH_DENY = ('(global-name-prefix "com.apple.cfprefsd") (global-name-prefix "com.apple.pasteboard") '
-             '(global-name "com.apple.securityd") (global-name "com.apple.SecurityServer") '
-             '(global-name-prefix "com.apple.security")')
 
 
 def scrub(text):
@@ -486,36 +523,38 @@ def sbpl(path):
     return '"' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def toolchains(roots):
-    """PATH folders under a READ_DENY root (node under ~/.nvm, ~/.local/bin) -> each one and its lib and libexec
-    siblings, so a check still finds its interpreter; never the home folder itself."""
-    home, out = os.path.realpath(Path.home()), []
+def toolchains():
+    """PATH folders outside SYSTEM_READ (node under ~/.nvm, ~/.local/bin) -> each one and its lib and libexec
+    siblings, so a check still finds its interpreter; never the home folder or a folder that holds it."""
+    home, out = Path(os.path.realpath(Path.home())), []
     for entry in filter(None, os.environ.get("PATH", "").split(os.pathsep)):
         real = Path(os.path.realpath(entry))
-        if not any(inside(real, Path(r)) for r in roots):
-            continue
+        if inside(home, real) or any(inside(real, Path(r)) for r in SYSTEM_READ):
+            continue  # "." in PATH can resolve to home; a system folder is read already
         out.append(real)
-        if real.name == "bin" and str(real.parent) != home:
+        if real.name == "bin" and real.parent != home:
             out += [real.parent / "lib", real.parent / "libexec"]
     return out
 
 
 def sandbox(cmd, folder):
-    """bash -c cmd under macOS sandbox-exec: no network, writes only inside folder, no reads in READ_DENY beyond
-    folder and the PATH's toolchains. A command already inside this review's sandbox (a test of this file, run as a
+    """bash -c cmd under a deny-default macOS sandbox-exec profile: reads of SYSTEM_READ, folder and the PATH's
+    toolchains, writes only inside folder, no network and no service lookups. A command already inside this review's sandbox (a test of this file, run as a
     cheap check) runs as plain bash, since sandbox-exec exits 71 when nested and the outer sandbox still holds: its
     folder contains this one. Without sandbox-exec it refuses: PR code and repros never run unconfined."""
     if os.environ.get(INSIDE):
         return ["bash", "-c", cmd]
     if not shutil.which("sandbox-exec"):
         raise SystemExit(NO_SANDBOX)
-    roots = sorted({*READ_DENY, os.path.realpath(Path.home())})
-    readable = " ".join(f"(subpath {sbpl(p)})" for p in [folder, *toolchains(roots)])
-    profile = ("(version 1)(allow default)(deny network*)(deny file-write*)"
-               f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))'
-               f"(deny file-read* {' '.join(f'(subpath {sbpl(r)})' for r in roots)})(allow file-read-metadata)"
-               f'(allow file-read* {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
-               f"(deny mach-lookup {MACH_DENY})")
+    readable = " ".join(f"(subpath {sbpl(p)})" for p in [*SYSTEM_READ, folder, *toolchains()])
+    # deny default: no mach-lookup is allowed, so LaunchServices, Apple events, cfprefsd, the pasteboard and the
+    # keychain answer nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and
+    # a process pool run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
+    profile = ("(version 1)(deny default)(allow process-fork)(allow process-exec)(allow signal (target same-sandbox))"
+               "(allow ipc-posix-sem)"
+               "(allow sysctl-read)(allow file-read-metadata)(allow file-ioctl (regex #\"^/dev/\"))"
+               f'(allow file-read* (literal "/") {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
+               f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
     return ["sandbox-exec", "-p", profile, "bash", "-c", cmd]
 
 
@@ -577,10 +616,12 @@ def runnable(findings):
 
 
 def blockers_only(run, todo):
-    """Round 2 after a fix -> (gate.json's blockers among todo, round 1's records to keep for the rest)."""
+    """Round 2 after a fix -> (gate.json's blockers among todo, round 1's records to keep for the rest, whether
+    round 1 recorded a sandbox: the kept records speak for it, so the new file cannot claim more)."""
     blocking = {r["id"] for r in json.loads((run / EVID / "gate.json").read_text())["blocking"]}
-    prior = {r["id"]: r for r in json.loads((run / EVID / "verify.json").read_text())["results"]}
-    return [f for f in todo if f["id"] in blocking], prior
+    before = json.loads((run / EVID / "verify.json").read_text())
+    prior = {r["id"]: r for r in before["results"]}
+    return [f for f in todo if f["id"] in blocking], prior, before.get("confined") is True
 
 
 def off_limits(run, head):
@@ -592,17 +633,17 @@ def off_limits(run, head):
 def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
     run = Path(run).resolve()
     head = Path(head).resolve() if head else run / "head"
-    todo, prior = runnable(load_findings(run)[0]), {}
+    todo, prior, prior_confined = runnable(load_findings(run)[0]), {}, True
     if only_blocking:
-        todo, prior = blockers_only(run, todo)
+        todo, prior, prior_confined = blockers_only(run, todo)
     else:
         (run / EVID / "verify.json").unlink(missing_ok=True)  # a crash below must not leave the last round standing
     forbidden = off_limits(run, head)
     with ThreadPoolExecutor(REPRO_WORKERS) as pool:
         done = list(pool.map(lambda f: reproduce(f, head, forbidden, timeout_s), todo))
     results = {**prior, **{r["id"]: r for r in done}}
-    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "results": list(results.values())},
-                                                       indent=1))
+    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "confined": confined() and prior_confined,
+                                                        "results": list(results.values())}, indent=1))
     for r in done:
         print(f"{r['id']}: exit {r['exit_code']}, ran {r['ran']}, reproduced {r['reproduced']}")
     print(f"verify: {len(done)} repro(s) run on {head}, {sum(r['reproduced'] for r in done)} reproduced")
@@ -657,8 +698,8 @@ def check_row(r):
 
 def claim_row(f, r, why):
     """An important finding that did not reproduce -> its row with the reason and whether it goes to the person."""
-    return dict(f, result=r, why=CLAIM_WHY[why].format(code=r["exit_code"] if r else None),
-                for_person=f["vantage"] == "safety" and why in FOR_PERSON)
+    return dict(f, result=r, claim_why=CLAIM_WHY[why].format(code=r["exit_code"] if r else None),
+                for_person=f["vantage"] == "safety" and why in FOR_PERSON)  # the finder's own why stays as written
 
 
 def missing_rows(missing):
@@ -736,7 +777,7 @@ def render(rows, gpt_present):
                 ""] + shown_output(f)
     out += ["", "## Claims (important, not reproduced)", "", "| id | vantage | where | finding | why |",
             "|---|---|---|---|---|"]
-    out += [f"| {f['id']} | {f['vantage']} | {where(f)} | {cell(f['title'])} | {f['why']}"
+    out += [f"| {f['id']} | {f['vantage']} | {where(f)} | {cell(f['title'])} | {f['claim_why']}"
             f"{'; **for the person**' if f['for_person'] else ''} |" for f in rows["claims"]]
     out += ["", "## Nits", "", "| id | vantage | where | finding | also raised by |", "|---|---|---|---|---|"]
     out += [f"| {f['id']} | {f['vantage']} | {where(f)} | {cell(f['title'])} | {', '.join(f['also'])} |"
@@ -764,28 +805,44 @@ def handoff(run, rows):
 
 def comment(r):
     """One inline comment: what blocks or is claimed, why, the fix, and for a blocker the repro that showed it."""
-    head = "🔴 **Blocks merge: reproduced**" if r["blocking"] else f"🟡 **Claim, not blocking**: {r['why']}"
-    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\nFix: {r['fix']}"
+    head = "🔴 **Blocks merge: reproduced**" if r["blocking"] else f"🟡 **Claim, not blocking**: {r['claim_why']}"
+    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\n{r['why']}\n\nFix: {r['fix']}"
     if r["blocking"] and r.get("result"):
         out += f"\n\n```bash\n{r['result']['command']}\n```\n\n```text\n{r['result']['output_tail'].strip()[-400:]}\n```"
     return out
 
 
-def incomplete(run, rows, missing, gpt_present, results):
-    """Why this review cannot pass, whatever it found: no correctness read finished, repros ran on a folder other
-    than the reviewed head (a local check after a fix, not a verdict on the head), or checks and repros refused."""
+def incomplete(run, rows, missing, gpt_present, verified):
+    """Why this review cannot pass, whatever it found: no correctness read finished, verify left no record for a
+    repro it should have run, repros ran on a folder other than the reviewed head (a local check after a fix, not a
+    verdict on the head), no sandbox, or tests past the cap."""
     why = []
     if "correctness" in missing and not gpt_present:
         why.append("no correctness read finished (the Claude finder died and GPT left no evidence/gpt.json)")
-    off = off_head(run, results)
-    if off:  # a record kept from a run on another folder speaks for that folder, never for the reviewed head
-        why.append(f"repros ran on {', '.join(off)}, not on the reviewed head: review the pushed fix instead")
+    why += verify_gaps(run, rows, verified)
     refused = refused_count(rows)
-    if refused:
-        why.append(f"{refused} check(s) and repro(s) {NO_SANDBOX}")
+    if refused or (verified is not None and verified.get("confined") is not True):  # even with nothing to run; a
+        # verify.json from before the key existed does not say it was sandboxed
+        why.append(f"no sandbox: {refused} check(s) and repro(s) {NO_SANDBOX}")
     dropped = sum(bool(r.get("dropped")) for r in rows["checks"])
     if dropped:
         why.append(f"{dropped} test(s) {OVER_CAP}: split the PR or run them by hand")
+    return why
+
+
+def verify_gaps(run, rows, verified):
+    """verify.json missing (verify crashed or never ran), a runnable claim with no record for its command, or records
+    from another folder -> the reasons; a missing result is never read as nothing reproduced."""
+    if verified is None:
+        return ["verify left no evidence/verify.json (it crashed or never ran), so no repro result is known"]
+    why = []
+    unrun = sum(r["result"] is None and bool(r["repro"]["command"].strip()) for r in rows["claims"])
+    if unrun:
+        why.append(f"{unrun} repro(s) have no verify record for their command: verify did not finish, or found.json "
+                   "changed after it ran")
+    off = off_head(run, {r["id"]: r for r in verified["results"]})
+    if off:  # a record kept from a run on another folder speaks for that folder, never for the reviewed head
+        why.append(f"repros ran on {', '.join(off)}, not on the reviewed head: review the pushed fix instead")
     return why
 
 
@@ -812,19 +869,42 @@ def mark_in_diff(rows, patch):
 HANDOFF = ("verdict.json", "review.md", "comments.json")  # what pr_review.py post reads
 
 
+@contextlib.contextmanager
+def holding(run, who):
+    """One gate or post at a time on RUN (pr_review.py post takes it too): a second exits 2 rather than read or
+    rewrite the verdict while the other is mid-way."""
+    with open(Path(run) / ".handoff.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"{who}: another gate or post holds {run}; run it again when that one ends", file=sys.stderr)
+            sys.exit(2)
+        yield
+
+
+def read_json(path, default):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
 def gate(run):
+    with holding(run, "gate"):
+        return gate_held(run)
+
+
+def gate_held(run):
+    posted = read_json(run / "posted.json", None)
+    if posted:  # post, ready and prep read the handoff: it must stay the verdict GitHub shows
+        print(f"already posted: {posted.get('url')}; gate leaves that verdict as it is. "
+              "A new round is a new prep on the pushed head", file=sys.stderr)
+        return 2
     for name in HANDOFF:  # a gate that stops below must leave no earlier verdict for post to publish
         (run / name).unlink(missing_ok=True)
     findings, missing, gpt_present = load_findings(run)
-    vpath = run / EVID / "verify.json"
-    verified = json.loads(vpath.read_text()) if vpath.exists() else {"results": []}
-    results = {r["id"]: r for r in verified["results"]}
-    cpath = run / EVID / "checks.json"
-    checks = json.loads(cpath.read_text()) if cpath.exists() else []
-    rows = gate_rows(findings, results, audit_lines(run), missing, checks)
-    rows["incomplete"] = incomplete(run, rows, missing, gpt_present, results)
-    dpath = run / "diff.patch"
-    mark_in_diff(rows, dpath.read_text() if dpath.exists() else "")
+    verified = read_json(run / EVID / "verify.json", None)  # None: verify crashed or never ran
+    results = {r["id"]: r for r in (verified or {}).get("results", [])}
+    rows = gate_rows(findings, results, audit_lines(run), missing, read_json(run / EVID / "checks.json", []))
+    rows["incomplete"] = incomplete(run, rows, missing, gpt_present, verified)
+    mark_in_diff(rows, (run / "diff.patch").read_text() if (run / "diff.patch").exists() else "")
     (run / EVID / "gate.json").write_text(json.dumps(rows, indent=1))
     body = scrub(render(rows, gpt_present))
     (run / "review.md").write_text(body)

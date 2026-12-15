@@ -10,15 +10,18 @@ hosted reviewer that reads this file, such as Claude Code Review. A finding is a
    on both sides is older than this change and is listed, not blocking.
 2. **An important finding whose repro reproduces.** The repro is one shell command run from the root of a fresh copy
    of the head, with its inputs inline, and an `expect` string that appears in its output only when the bug is there.
-   It runs sandboxed: no network, no writes outside its folder, no reads of the user's files (home, mounted
-   volumes, temp folders, and preferences, clipboard or keychain through system services), HOME set to the copy;
+   It runs in a deny-default sandbox: it reads only the system, its folder and the toolchains on PATH, writes only its
+   folder, and reaches no network and no system service (so no app is opened outside it, and preferences, clipboard
+   and keychain answer nothing), HOME set to the copy;
    key and token shapes are scrubbed from any output posted, and a check's output (the PR's own code) is never
    posted. Where no sandbox exists, nothing runs: each check and repro is listed as not run. Readers try their
    repros only through `pr_review_checks.py try`, the same sandbox.
 
 Nothing else blocks. No vote, no count of reviewers, no model's confidence. A review that could not finish (no
-correctness read completed, repros run on another folder than the reviewed head, tests past the cap, or no sandbox) is
-incomplete: it never passes, whatever it found.
+correctness read completed, verify left no record for a repro it should have run, repros run on another folder than
+the reviewed head, tests past the cap, or no sandbox on the machine, even with nothing selected to run) is incomplete:
+it never passes, whatever it found. Once a review is posted its verdict stands: the gate refuses to run again on that
+folder, and a new round reviews the pushed head.
 
 ## What never blocks
 
