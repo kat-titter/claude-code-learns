@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""PostToolUse hook on Bash: when a command opens, readies or pushes to a pull request, ask for a review by three.
+"""PostToolUse hook on Bash: when a command opens, readies or pushes to a pull request, ask for its review.
 
 It prints one line of context, and only for an open, non-draft PR in a repo the gh user owns whose head has no
-review-3 status yet; on every other command it prints nothing (about 45 ms). GitHub keeps the record, never local
-git or push output: the head's review-3 status, and the PR branch's own commit, since GitHub moves the PR to a pushed
+pr-review status yet; on every other command it prints nothing (about 45 ms). GitHub keeps the record, never local
+git or push output: the head's pr-review status, and the PR branch's own commit, since GitHub moves the PR to a pushed
 commit a moment after the push. A push that changed nothing, was refused or printed nothing (-q) leaves both as they
 were, so it stays quiet on a reviewed head. It never blocks and always exits 0. Keep a PR in draft while pushing
-fixes and it stays quiet; `gh pr ready` starts the review. The review itself is review3.py and the review-3 workflow.
+fixes and it stays quiet; `gh pr ready` starts the review. The review itself is pr_review.py prep,
+pr_review_checks.py and the pr-review workflow.
 
   settings.json: "PostToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "timeout": 15,
-                  "command": "python3 \"$HOME/.claude/skills/code-practice/scripts/review3-hook.py\""}]}]
-  python3 review3-hook.py --test     the command parser and the PR-head rule on fixed cases; exit 1 if they drift
+                  "command": "python3 \"$HOME/.claude/skills/code-practice/scripts/pr-review-hook.py\""}]}]
+  python3 pr-review-hook.py --test     the command parser and the PR-head rule on fixed cases; exit 1 if they drift
 """
 import json
 import os
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REVIEW3 = HERE / "review3.py"
+PR_REVIEW = HERE / "pr_review.py"
 sys.path.insert(0, str(HERE))
 PR_URL = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/pull/\d+")
 # a command starts a line or follows ; & | or (, so a push on the last line of a multi-line command counts
@@ -55,10 +56,10 @@ def target(command, output):
 
 
 def needs_review(pr, account, branch_sha=None):
-    """True for an open, non-draft PR in a repo the gh user owns whose head has no review-3 status: not reviewed,
+    """True for an open, non-draft PR in a repo the gh user owns whose head has no pr-review status: not reviewed,
     and no review running (prep sets pending first). branch_sha is the PR branch's commit on GitHub: while the PR
     still reports an older head (it catches up a moment after a push), that newer commit is the unreviewed one."""
-    from review3 import STATUS  # here, not at the top: most Bash calls never get this far
+    from pr_review import STATUS  # here, not at the top: most Bash calls never get this far
     contexts = {c.get("context") for c in pr.get("statusCheckRollup") or []}
     lagging = branch_sha not in (None, pr["headRefOid"])
     return (pr["state"] == "OPEN" and not pr["isDraft"] and pr["url"].split("/")[3] == account
@@ -91,8 +92,8 @@ def nudge(d):
     if not needs_review(pr, account, branch_sha):
         return None
     head, top = branch_sha or pr["headRefOid"], run("git", "rev-parse", "--show-toplevel").stdout.strip() or where
-    return (f"review-3: {pr['url']} head {head[:7]} has no review-3 status (code-practice, Review by "
-            f"three). Run `python3 {shlex.quote(str(REVIEW3))} prep {repo} {pr['number']} --repo-dir "
+    return (f"pr-review: {pr['url']} head {head[:7]} has no pr-review status (code-practice, PR review). "
+            f"Run `python3 {shlex.quote(str(PR_REVIEW))} prep {repo} {pr['number']} --repo-dir "
             f"{shlex.quote(top)}` and do what it prints. Pushing again soon? `gh pr ready {pr['number']} --undo` keeps "
             f"this quiet, and `gh pr ready {pr['number']}` after the last push starts the review.")
 
@@ -124,13 +125,13 @@ def selftest():
     prs = [
         (pr(), True),
         (pr([check]), True),
-        (pr([check, ctx("review-3", "PENDING")]), False),
-        (pr([ctx("review-3", "SUCCESS")]), False),
+        (pr([check, ctx("pr-review", "PENDING")]), False),
+        (pr([ctx("pr-review", "SUCCESS")]), False),
         (pr(draft=True), False),
         (pr(state="MERGED"), False),
         (pr(account="someone-else"), False),
     ]
-    reviewed = pr([ctx("review-3", "SUCCESS")])  # head "a" reviewed; the branch on GitHub is at "b" or still "a"
+    reviewed = pr([ctx("pr-review", "SUCCESS")])  # head "a" reviewed; the branch on GitHub is at "b" or still "a"
     pushes = [(reviewed, "b", True), (reviewed, "a", False), (pr(draft=True), "b", False)]
     bad += [f"needs_review({p}): got {needs_review(p, 'o')}, want {w}" for p, w in prs if needs_review(p, "o") != w]
     bad += [f"needs_review(branch at {s!r}): got {needs_review(p, 'o', s)}, want {w}" for p, s, w in pushes

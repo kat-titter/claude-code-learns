@@ -1,0 +1,10 @@
+{
+ "about": "Known bugs in past review runs, each shown real by running it. pr_review_bench.py scores where each review landed it. Copy this file to pr_review_bench.json and replace the example with your own; add a bug only after its repro ran, and a bug any review dismissed still counts.",
+ "bugs": [
+  {"run": "ACCOUNT-REPO-12-abc1234", "id": "stale-output",
+   "file": "tools/render.py",
+   "words": ["stale", "exits 0", "not written", "previous", "without writing"],
+   "bug": "the renderer exiting 0 without writing leaves the old image, which the script reports as freshly drawn",
+   "shown": "stub the renderer to exit 0 without writing: the old file's size is printed and the script exits 0"}
+ ]
+}
