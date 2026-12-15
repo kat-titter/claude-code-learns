@@ -264,10 +264,12 @@ def only_blocking_cases():
         second, said = verified(run, head=fixed, only_blocking=True)
         gated = cli("gate", run).returncode
         cleared = not json.loads((run / "evidence" / "gate.json").read_text())["blocking"]
+        verified(run, only_blocking=True)  # back on the reviewed head: no blockers left to rerun
+        back = cli("gate", run).returncode
         return [("--only-blocking reruns only the blockers", "verify: 1 repro(s)" in said
                  and second["c2"] == first["c2"] and first["c1"]["reproduced"] and not second["c1"]["reproduced"]),
                 ("a fix verified in another folder clears the blocker but never passes the reviewed head",
-                 gated == 1 and cleared and not passes(run)
+                 gated == 1 and cleared and back == 1 and not passes(run)
                  and str(fixed.resolve()) in " ".join(verdict(run)["incomplete"]))]
 
 
@@ -327,7 +329,7 @@ def secret_cases():
     token = "ghp_" + "a1" * 18
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' BUG", line=1)],
-                       {"x_test.py": f"print({key!r}); raise SystemExit(1)\n"})
+                       {"x_test.py": f"print({key!r}); print('CHECK_MARKER'); raise SystemExit(1)\n"})
         (run / "diff.patch").write_text(patch("a.py", "+x = 1"))
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
                                                  "files": ["x_test.py"]}))
@@ -340,7 +342,10 @@ def secret_cases():
             (run / "evidence" / "verify.json").read_text())["results"]
         kept = posted + "".join(r["output_tail"] for r in tails)  # the repro's own command stays as written, locally
         return [("a printed private key and a GitHub token are redacted from what is posted and from kept output",
-                 "AAAAleaked" not in kept and token not in kept and "[redacted: key or token shape]" in posted)]
+                 "AAAAleaked" not in kept and token not in kept and "[redacted: key or token shape]" in posted),
+                ("a failing check's output (the PR's own code) stays local: not in review.md",
+                 "CHECK_MARKER" not in posted and "Output kept local" in posted
+                 and "CHECK_MARKER" in (run / "evidence" / "checks.json").read_text())]
 
 
 def sandbox_read_case():
@@ -351,8 +356,10 @@ def sandbox_read_case():
     try:
         (secret_dir / "id_test").write_text("SECRET_IN_HOME\n")
         _, out = ev.on_copy(f"cat '{secret_dir / 'id_test'}'; python3 -c 'print(6*7)'", HERE, [], 30)
+        _, prefs = ev.on_copy("defaults read -g AppleLocale && echo PREFS_SERVED", HERE, [], 30)
         return [("sandboxed: a file in the home folder cannot be read, and python3 still runs",
-                 "SECRET_IN_HOME" not in out and "42" in out)]
+                 "SECRET_IN_HOME" not in out and "42" in out),
+                ("sandboxed: preferences are not served through cfprefsd either", "PREFS_SERVED" not in prefs)]
     finally:
         shutil.rmtree(secret_dir)
 
@@ -370,11 +377,16 @@ def contract_case():
 
 
 def torn_case():
+    """A torn found.json exits 2 (not the 1 that means blockers) and leaves no earlier verdict for post to publish."""
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        first = cli("gate", run).returncode
         write_found(run, [finding("c1")], count=2)
         p = cli("gate", run)
-        return [("a torn found.json exits 1", p.returncode == 1 and "torn" in p.stderr)]
+        return [("a torn found.json exits 2", p.returncode == 2 and "torn" in p.stderr),
+                ("a torn retry after a passing gate leaves no verdict, review or comments to post", first == 0
+                 and not any((run / name).exists() for name in ev.HANDOFF))]
 
 
 def gpt_run(answer, pr=None, **env):
@@ -414,6 +426,39 @@ def gpt_cases():
 def new_test_case(row):
     return ("a new failing test beside a source the base has blocks (base presence by the test's own path)",
             ev.check_kind(row) == "blocking" and not row["base_present"])
+
+
+def cap_and_flag_cases():
+    """Tests past MAX_TESTS are rows marked not run and make the review incomplete; a --test flag read from sys.argv
+    is found like an argparse one."""
+    head_files = {"a.py": "x = 1\n", "a_test.py": "pass\n", "h.py": 'import sys\nif sys.argv[1:] == ["--test"]:\n    pass\n'}
+    with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+        run = make_run(tmp, [], head_files)
+        (run / "pr.json").write_text(json.dumps({"files": ["a.py", "h.py"], "repo": "o/r", "number": 1}))
+        saved, ev.MAX_TESTS = ev.MAX_TESTS, 1
+        try:
+            rows = ev.run_checks(run)
+        finally:
+            ev.MAX_TESTS = saved
+        code = cli("gate", run).returncode
+        why = json.loads((run / "evidence" / "gate.json").read_text())["incomplete"]
+    unrun = [r["command"] for r in rows if ev.check_kind(r) == "unrun"]
+    return [("a --test flag read from sys.argv is a check", "python3 'h.py' --test" in [r["command"] for r in rows]),
+            ("tests past the cap are rows marked not run, never silently dropped", unrun == ["python3 'h.py' --test"]),
+            ("a dropped test makes the review incomplete", code == 1 and any("test(s) not run: past the" in w for w in why))]
+
+
+def try_cases():
+    """`try` runs a finder's repro the way verify does and says whether it reproduced."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [], {"state.txt": "BUG\n"})
+        good, bad = Path(tmp, "good.json"), Path(tmp, "bad.json")
+        good.write_text(json.dumps({"command": "cat state.txt", "expect": "BUG"}))
+        bad.write_text(json.dumps({"command": "cat state.txt", "expect": "FIXED"}))
+        yes, no = cli("try", run, "--repro", good), cli("try", run, "--repro", bad)
+        return [("try: a repro that shows the bug exits 0 and says so", yes.returncode == 0
+                 and "reproduced True" in yes.stdout),
+                ("try: one that does not exits 1", no.returncode == 1 and "reproduced False" in no.stdout)]
 
 
 def check_cases():
@@ -494,7 +539,9 @@ def handoff_case():
 def main():
     with fixed_commands_unconfined():
         results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
-                   + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case())
+                   + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
+                   + cap_and_flag_cases())
+    results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases()
     for name, ok in results:
         print(("ok   " if ok else "FAIL ") + name)

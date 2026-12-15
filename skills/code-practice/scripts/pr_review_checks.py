@@ -18,7 +18,9 @@ path. The rules every reader follows are in REVIEW.md at the repo root.
                                      a fix) -> evidence/verify.json; --only-blocking reruns only gate.json's blockers.
                                      Repros run on DIR make the verdict incomplete: a local check, not one on the head
   gate   RUN                         found + gpt + verify + audit -> evidence/gate.json and review.md; exit 0 at 0
-                                     blocking on a complete review, 1 otherwise
+                                     blocking on a complete review, 1 otherwise, 2 on a torn input (nothing to post)
+  try    RUN --repro FILE            one finder's repro, {command, expect}, on a sandboxed copy of head/ as verify
+                                     runs it; exit 0 when it reproduces. Finders test their repros only this way
 
 Rules: blocking = important AND reproduced, or a cheap check that fails on the head and not on the base. An
 important finding whose repro was not run, could not run, did not show the bug or is missing is a claim, listed and
@@ -71,7 +73,8 @@ NEAR = 3  # lines: as pr_review.py, two rows this close in one file are one prob
 REPRO_TIMEOUT_S = 120  # one repro; a bug shown on inline input takes seconds
 REPRO_WORKERS = 8  # 15 repros at most (3 finders x 5) in two rounds of 120 s stay under the Bash tool's 600 s
 CHECK_TIMEOUT_S = 120  # one cheap check; a test file that takes longer is not cheap and is reported as timed out
-MAX_CHECKS = 16  # two rounds of 8 per tree, head and base in parallel: the route step stays under the Bash tool's 600 s
+MAX_TESTS = 16  # test commands: two rounds of 8 per tree, head and base in parallel, keep route under the Bash tool's
+# 600 s; syntax checks take a fraction of a second each and are never cut. A test past the cap is a row marked not run
 OUTPUT_TAIL_CHARS = 800  # what the report shows of a repro's output; `expect` is matched on all of it
 GPT_TIMEOUT_S = 540  # under the Bash tool's 600 s, so a slow run ends as exit 4
 GPT_LETTER = "x"  # GPT's ids: x1, x2 (the Claude finders use their vantage's letter)
@@ -202,14 +205,16 @@ def route_vantages(patch, files, readers=None):
 
 # ---- checks: what a program can say before any agent reads, run on scratch copies of head/ and base/ ----
 
-SELF_TEST_FLAG = re.compile(r"""add_argument\(\s*["'](--self-test|--selftest|--test)["']""")
+SELF_TEST_FLAG = re.compile(  # through argparse, or read from sys.argv (pr-review-hook.py's `sys.argv[1:] == ["--test"]`)
+    r"""(?:add_argument\(\s*|sys\.argv\[1:\]\s*==\s*\[\s*)["'](--self-test|--selftest|--test)["']""")
 
 
 def check_commands(paths, head):
     """Changed paths and the head folder -> [(file, command)]: syntax for each changed code file, then the tests a
     changed file names as its own (itself if it is a test, <stem>_test.py, test_<stem>.py, <stem>.test.mjs beside
     it) and its --self-test or --test flag. file is the one the command runs, so the base comparison asks about the
-    test's own path, never the source that found it. At most MAX_CHECKS, syntax first since it is the cheapest."""
+    test's own path, never the source that found it. Every syntax check, then at most MAX_TESTS tests; the tests
+    past the cap come back as the second list, so the review can say they did not run."""
     syntax, tests = [], []
     for p in paths:
         if not (head / p).is_file():
@@ -226,7 +231,8 @@ def check_commands(paths, head):
         if cmd not in seen:
             seen.add(cmd)
             out.append((file, cmd))
-    return out[:MAX_CHECKS]
+    keep = len(syntax) + MAX_TESTS  # syntax commands are unique per path, so they lead out unchanged
+    return out[:keep], out[keep:]
 
 
 def sh(path):
@@ -261,7 +267,7 @@ def run_checks(run, forbidden=None, timeout_s=CHECK_TIMEOUT_S):
     """Each check on a fresh copy of head/, and of base/ when the file is there -> evidence/checks.json rows."""
     run = Path(run).resolve()
     head, base = run / "head", run / "base"
-    cmds = check_commands(changed_paths(run), head)
+    cmds, over = check_commands(changed_paths(run), head)
     forbidden = forbidden if forbidden is not None else off_limits(run, head)
     has_base = [base.is_dir() and (base / f).is_file() for f, _ in cmds]
     if confined():
@@ -271,6 +277,8 @@ def run_checks(run, forbidden=None, timeout_s=CHECK_TIMEOUT_S):
         rows = check_rows(cmds, ran, has_base)
     else:
         rows = refused_rows(cmds, has_base)
+    rows += [{"id": f"k{len(rows) + i + 1}", "file": f, "command": c, "exit_code": None, "base_exit": None,
+              "base_present": False, "output_tail": "", "dropped": True} for i, (f, c) in enumerate(over)]
     (run / EVID).mkdir(exist_ok=True)
     (run / EVID / "checks.json").write_text(json.dumps(rows, indent=1))
     for r in rows:
@@ -281,6 +289,8 @@ def run_checks(run, forbidden=None, timeout_s=CHECK_TIMEOUT_S):
 def check_said(r):
     if r.get("refused"):
         return NO_SANDBOX
+    if r.get("dropped"):
+        return OVER_CAP
     return f"head exit {r['exit_code']}, base {r['base_exit'] if r['base_present'] else 'absent'}"
 
 
@@ -301,7 +311,7 @@ def check_rows(cmds, ran, has_base):
 def check_kind(r):
     """A check row -> 'unrun' (refused: no sandbox), 'blocking' (fails on the head, passes on the base or the base
     has no such file), 'both' (fails on both: older than this PR, or the sandbox), 'pass'."""
-    if r.get("refused"):
+    if r.get("refused") or r.get("dropped"):
         return "unrun"
     if r["exit_code"] == 0:
         return "pass"
@@ -404,13 +414,19 @@ def read_copy(path):
     try:
         data = json.loads(path.read_text())
     except json.JSONDecodeError as e:
-        sys.exit(f"{path.name} is a torn copy (not JSON: {e}): write it again")
+        torn(f"{path.name} is a torn copy (not JSON: {e}): write it again")
     rows = data.get("findings", [])
     whole = (len(rows) == data.get("count") and sum(r.get("line", 0) for r in rows) == data.get("line_sum")
              and all(ROW_KEYS <= set(r) for r in rows))
     if not whole:
-        sys.exit(f"{path.name} is a torn copy: its count, line_sum or keys do not match its findings: write it again")
+        torn(f"{path.name} is a torn copy: its count, line_sum or keys do not match its findings: write it again")
     return data
+
+
+def torn(message):
+    """Exit 2: the input is broken, which is not a review result (exit 1 means blockers were found)."""
+    print(message, file=sys.stderr)
+    sys.exit(2)
 
 
 def load_findings(run):
@@ -434,6 +450,7 @@ def inside(path, root):
 
 INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
 NO_SANDBOX = "not run: no sandbox-exec on this machine, and PR code never runs unconfined"
+OVER_CAP = f"not run: past the {MAX_TESTS} tests one route runs"
 # where a user's own files live: a check or repro reads none of them, so a key or token cannot reach its output
 READ_DENY = ("/Users", "/Volumes", "/private/tmp", "/private/var/folders")
 # shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind READ_DENY)
@@ -441,6 +458,12 @@ SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
     r"|xox[abposr]-[\w-]{10,})|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)
+
+
+# the services that hand out a user's data without a file read: preferences (cfprefsd), the clipboard, the keychain
+MACH_DENY = ('(global-name-prefix "com.apple.cfprefsd") (global-name-prefix "com.apple.pasteboard") '
+             '(global-name "com.apple.securityd") (global-name "com.apple.SecurityServer") '
+             '(global-name-prefix "com.apple.security")')
 
 
 def scrub(text):
@@ -489,7 +512,8 @@ def sandbox(cmd, folder):
     profile = ("(version 1)(allow default)(deny network*)(deny file-write*)"
                f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))'
                f"(deny file-read* {' '.join(f'(subpath {sbpl(r)})' for r in roots)})(allow file-read-metadata)"
-               f'(allow file-read* {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))')
+               f'(allow file-read* {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
+               f"(deny mach-lookup {MACH_DENY})")
     return ["sandbox-exec", "-p", profile, "bash", "-c", cmd]
 
 
@@ -526,13 +550,23 @@ def on_copy(cmd, tree, forbidden, timeout_s):
 def reproduce(f, head, forbidden, timeout_s):
     """One finding's repro on a fresh copy of head -> its verify record, bound to the command and expect it ran."""
     command, expect = f["repro"]["command"], f["repro"]["expect"]
-    record = {"id": f["id"], "command": command, "expect": expect}
+    record = {"id": f["id"], "command": command, "expect": expect, "tree": str(head)}
     if not confined():
         return dict(record, exit_code=None, output_tail="", ran=False, reproduced=False, refused=True)
     code, out = on_copy(command, head, forbidden, timeout_s)
     ran = code is not None and code not in (126, 127)  # 126/127: bash could not find or start the command
     return dict(record, exit_code=code, output_tail=tail(out), ran=ran,
                 reproduced=ran and bool(expect) and expect in out)
+
+
+def try_repro(run, repro_file):
+    """A finder's one repro ({command, expect} in a JSON file) on a fresh sandboxed copy of RUN/head, as verify runs it."""
+    repro = json.loads(Path(repro_file).read_text())
+    r = reproduce({"id": "try", "repro": repro}, run / "head", off_limits(run, run / "head"), REPRO_TIMEOUT_S)
+    print(r["output_tail"])
+    print(f"try: exit {r['exit_code']}, ran {r['ran']}, reproduced {r['reproduced']}"
+          + (f" ({NO_SANDBOX})" if r.get("refused") else ""))
+    return 0 if r["reproduced"] else 1
 
 
 def runnable(findings):
@@ -662,7 +696,7 @@ def where(f):
 
 def render_checks(checks):
     def head(r):
-        return "not run (no sandbox)" if r["kind"] == "unrun" else f"exit {r['exit_code']}"
+        return check_said(r) if r["kind"] == "unrun" else f"exit {r['exit_code']}"
 
     def base(r):
         said = f"exit {r['base_exit']}" if r["base_present"] and r["kind"] != "unrun" else (
@@ -670,6 +704,14 @@ def render_checks(checks):
         return said + ("; fails on both, not blocking" if r["kind"] == "both" else "")
     return (["", "## Checks (run before any agent)", "", "| id | command | head | base |", "|---|---|---|---|"]
             + [f"| {r['id']} | `{cell(r['command'])}` | {head(r)} | {base(r)} |" for r in checks])
+
+
+def shown_output(f):
+    """A blocker's output for the report. A check runs the PR's own code, so its output stays in evidence/checks.json
+    on this machine: a fork's test could print what it found there."""
+    if f["vantage"] == "checks":
+        return ["Output kept local (evidence/checks.json): a check runs the PR's own code."]
+    return ["````text", f["result"]["output_tail"].rstrip(), "````"]
 
 
 def render_incomplete(why):
@@ -689,7 +731,7 @@ def render(rows, gpt_present):
     for f in rows["blocking"]:
         r = f["result"]
         out += ["", f"**{f['id']}** {cell(f['title'])}: exit {r['exit_code']}", "", "````bash", r["command"], "````",
-                "", "````text", r["output_tail"].rstrip(), "````"]
+                ""] + shown_output(f)
     out += ["", "## Claims (important, not reproduced)", "", "| id | vantage | where | finding | why |",
             "|---|---|---|---|---|"]
     out += [f"| {f['id']} | {f['vantage']} | {where(f)} | {cell(f['title'])} | {f['why']}"
@@ -727,22 +769,33 @@ def comment(r):
     return out
 
 
-def incomplete(run, rows, missing, gpt_present, verified_on):
+def incomplete(run, rows, missing, gpt_present, results):
     """Why this review cannot pass, whatever it found: no correctness read finished, repros ran on a folder other
     than the reviewed head (a local check after a fix, not a verdict on the head), or checks and repros refused."""
     why = []
     if "correctness" in missing and not gpt_present:
         why.append("no correctness read finished (the Claude finder died and GPT left no evidence/gpt.json)")
-    if verified_on and Path(verified_on).resolve() != (run / "head").resolve():
-        why.append(f"repros ran on {verified_on}, not on the reviewed head: review the pushed fix instead")
+    off = off_head(run, results)
+    if off:  # a record kept from a run on another folder speaks for that folder, never for the reviewed head
+        why.append(f"repros ran on {', '.join(off)}, not on the reviewed head: review the pushed fix instead")
     refused = refused_count(rows)
     if refused:
         why.append(f"{refused} check(s) and repro(s) {NO_SANDBOX}")
+    dropped = sum(bool(r.get("dropped")) for r in rows["checks"])
+    if dropped:
+        why.append(f"{dropped} test(s) {OVER_CAP}: split the PR or run them by hand")
     return why
 
 
+def off_head(run, results):
+    """The folders verify records ran on other than the reviewed head (a record with no folder counts as one)."""
+    head = (run / "head").resolve()
+    return sorted({r.get("tree") or "an unknown folder" for r in results.values()
+                   if not r.get("tree") or Path(r["tree"]).resolve() != head})
+
+
 def refused_count(rows):
-    checks = sum(r["kind"] == "unrun" for r in rows["checks"])
+    checks = sum(bool(r.get("refused")) for r in rows["checks"])
     return checks + sum(bool((r.get("result") or {}).get("refused")) for r in rows["claims"])
 
 
@@ -754,7 +807,12 @@ def mark_in_diff(rows, patch):
             r["in_diff"] = (r["file"], r["line"]) in lines
 
 
+HANDOFF = ("verdict.json", "review.md", "comments.json")  # what pr_review.py post reads
+
+
 def gate(run):
+    for name in HANDOFF:  # a gate that stops below must leave no earlier verdict for post to publish
+        (run / name).unlink(missing_ok=True)
     findings, missing, gpt_present = load_findings(run)
     vpath = run / EVID / "verify.json"
     verified = json.loads(vpath.read_text()) if vpath.exists() else {"results": []}
@@ -762,7 +820,7 @@ def gate(run):
     cpath = run / EVID / "checks.json"
     checks = json.loads(cpath.read_text()) if cpath.exists() else []
     rows = gate_rows(findings, results, audit_lines(run), missing, checks)
-    rows["incomplete"] = incomplete(run, rows, missing, gpt_present, verified.get("head"))
+    rows["incomplete"] = incomplete(run, rows, missing, gpt_present, results)
     dpath = run / "diff.patch"
     mark_in_diff(rows, dpath.read_text() if dpath.exists() else "")
     (run / EVID / "gate.json").write_text(json.dumps(rows, indent=1))
@@ -778,9 +836,10 @@ def gate(run):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("route", "gpt", "verify", "gate"):
+    for name in ("route", "gpt", "verify", "gate", "try"):
         p = sub.add_parser(name)
         p.add_argument("run", help="a run folder made by pr_review.py prep")
+    sub.choices["try"].add_argument("--repro", required=True, help='a JSON file: {"command": ..., "expect": ...}')
     sub.choices["gpt"].add_argument("--timeout", type=int, default=GPT_TIMEOUT_S, help="seconds")
     sub.choices["verify"].add_argument("--head", help="a folder to run the repros on instead of RUN/head")
     sub.choices["verify"].add_argument("--only-blocking", action="store_true", help="rerun gate.json's blockers")
@@ -792,6 +851,8 @@ def main():
         sys.exit(find_gpt(run, a.timeout))
     if a.cmd == "verify":
         sys.exit(verify(run, a.head, a.only_blocking))
+    if a.cmd == "try":
+        sys.exit(try_repro(run, a.repro))
     sys.exit(gate(run))
 
 

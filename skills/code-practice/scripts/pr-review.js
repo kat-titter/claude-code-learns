@@ -75,8 +75,9 @@ ${FILES}
 
 Look for: ${LENS[v].lens}
 
-Before you report an important finding, run its repro yourself on a throwaway copy (cp -R ${RUN}/head to a folder
-under your scratchpad, cd into it, run the command) and keep it only if \`expect\` shows up in the output. A repro that
+Before you report an important finding, try its repro the one way it may run: write {"command": ..., "expect": ...} as
+JSON to a file under your scratchpad, then run python3 "${SCRIPT}" try "${RUN}" --repro THAT_FILE (the sandboxed copy
+verify uses; never run a repro any other way). Keep the finding only if it says reproduced True. A repro that
 does not show the bug makes the finding a claim that never blocks. At most ${MAX_FINDINGS} findings, most important
 first; leave out what this PR does not touch or make worse. Zero findings is a fine answer.`
 
@@ -111,7 +112,7 @@ phase('Gate')
 const gated = await agent(`Do exactly this and nothing else.
 1. Write the JSON below to ${RUN}/evidence/found.json, byte for byte, with the Write tool.
 2. Run with the Bash tool, timeout 600000 ms: python3 "${SCRIPT}" verify "${RUN}"
-   If it exits 1 saying found.json "is a torn copy", write the file again from the JSON below and run step 2 once
+   If it exits 2 saying found.json "is a torn copy", write the file again from the JSON below and run step 2 once
    more. Never edit the JSON to make it pass.
 3. Run: python3 "${SCRIPT}" gate "${RUN}"   (exit 1 means it found blockers; that is a result, not a failure)
 ${POST ? `4. Only if step 3 exited 0 or 1, run: python3 "${PR_REVIEW}" post "${RUN}"   (it posts the review and sets the

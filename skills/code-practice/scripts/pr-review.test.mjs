@@ -40,6 +40,11 @@ async function review(args = ARGS, { gpt = 0, finds = {}, dead = [] } = {}) {
 // the found.json the gate agent was told to write, as JSON
 const handed = r => JSON.parse(r.prompts.gate.slice(r.prompts.gate.lastIndexOf('\n\n') + 2))
 
+// the fixture's own fixed repros run on a machine without sandbox-exec (the Ubuntu CI runner) as if already inside
+// the review's sandbox; the review itself refuses to run anything there (pr_review_checks_test.py, no_sandbox_cases)
+const HAS_SANDBOX = spawnSync('sh', ['-c', 'command -v sandbox-exec']).status === 0
+const FIXTURE_ENV = HAS_SANDBOX ? process.env : { ...process.env, PR_REVIEW_SANDBOXED: '1' }
+
 // that found.json through the real verify and gate on a scratch RUN -> {gate exit, gate.json}
 function gated(found, headFiles = {}) {
   const dir = mkdtempSync(`${tmpdir()}/pr-review-`)
@@ -48,7 +53,7 @@ function gated(found, headFiles = {}) {
     mkdirSync(`${dir}/evidence`)
     for (const [name, text] of Object.entries(headFiles)) writeFileSync(`${dir}/head/${name}`, text)
     writeFileSync(`${dir}/evidence/found.json`, JSON.stringify(found))
-    const verify = spawnSync('python3', [SCRIPT, 'verify', dir])
+    const verify = spawnSync('python3', [SCRIPT, 'verify', dir], { env: FIXTURE_ENV })
     assert.equal(verify.status, 0, String(verify.stderr))
     const gate = spawnSync('python3', [SCRIPT, 'gate', dir])
     return { exit: gate.status, rows: JSON.parse(readFileSync(`${dir}/evidence/gate.json`, 'utf8')) }
@@ -98,6 +103,12 @@ const cases = [
     assert.match(good.prompts['find:safety'], /routed to you because: because safety/)
     assert.match(good.prompts['find:safety'], /Load the systems-practice skill/)
     assert.match(good.prompts['find:safety'], /\/runs\/o-r-7\/evidence\/contract\.md/)
+  }],
+  ['finders try a repro only through the sandboxed `try` step, never on a copy of their own', () => {
+    for (const v of ['find:correctness', 'find:safety']) {
+      assert.match(good.prompts[v], /python3 "\/skills dir\/pr_review_checks\.py" try "\/runs\/o-r-7" --repro /)
+      assert.ok(!/cp -R/.test(good.prompts[v]), v)
+    }
   }],
   ['a dead finder is a missing vantage, named in found.json', () => {
     assert.deepEqual(handed(safetyDead).missing, ['safety'])
