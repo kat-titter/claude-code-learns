@@ -218,18 +218,21 @@ SELF_TEST_FLAGS = ("--self-test", "--selftest", "--test")
 
 
 def self_test_flag(source):
-    """A script's source -> the self-test flag its code reads, or None. Read from the AST, so a flag named in a
+    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> the self-test flag
+    its code reads, or None. Read from the AST, so a flag named in a
     comment or a docstring never counts: argparse's add_argument("--test"), or a comparison with argv in any form this
     repo uses (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv)."""
     try:
         tree = ast.parse(source)
-    except SyntaxError:
+    except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
         return None  # the syntax check reports it
     return next(filter(None, map(flag_in, ast.walk(tree))), None)
 
 
 def flag_in(node):
-    if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add_argument" and node.args:
+    called = getattr(node, "func", None)
+    if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
+            and node.args:
         return constant_flag(node.args[0])
     if isinstance(node, ast.Compare) and any(map(reads_argv, [node.left, *node.comparators])):
         return next(filter(None, map(constant_flag, [node.left, *node.comparators])), None)
@@ -290,7 +293,7 @@ def own_tests(p, head):
     names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
     found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
-        flag = self_test_flag((head / p).read_text(errors="replace"))
+        flag = self_test_flag((head / p).read_bytes())
         if flag:
             found.append((p, f"python3 {sh(p)} {flag}"))
     return found
@@ -497,8 +500,8 @@ SYSTEM_READ = ("/usr", "/bin", "/sbin", "/System", "/Library/Developer", "/Libra
 SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
-    r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
-    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew)
+    r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{2,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
+    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
 
 
 
@@ -613,10 +616,12 @@ def runnable(findings):
 
 
 def blockers_only(run, todo):
-    """Round 2 after a fix -> (gate.json's blockers among todo, round 1's records to keep for the rest)."""
+    """Round 2 after a fix -> (gate.json's blockers among todo, round 1's records to keep for the rest, whether
+    round 1 recorded a sandbox: the kept records speak for it, so the new file cannot claim more)."""
     blocking = {r["id"] for r in json.loads((run / EVID / "gate.json").read_text())["blocking"]}
-    prior = {r["id"]: r for r in json.loads((run / EVID / "verify.json").read_text())["results"]}
-    return [f for f in todo if f["id"] in blocking], prior
+    before = json.loads((run / EVID / "verify.json").read_text())
+    prior = {r["id"]: r for r in before["results"]}
+    return [f for f in todo if f["id"] in blocking], prior, before.get("confined") is True
 
 
 def off_limits(run, head):
@@ -628,16 +633,16 @@ def off_limits(run, head):
 def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
     run = Path(run).resolve()
     head = Path(head).resolve() if head else run / "head"
-    todo, prior = runnable(load_findings(run)[0]), {}
+    todo, prior, prior_confined = runnable(load_findings(run)[0]), {}, True
     if only_blocking:
-        todo, prior = blockers_only(run, todo)
+        todo, prior, prior_confined = blockers_only(run, todo)
     else:
         (run / EVID / "verify.json").unlink(missing_ok=True)  # a crash below must not leave the last round standing
     forbidden = off_limits(run, head)
     with ThreadPoolExecutor(REPRO_WORKERS) as pool:
         done = list(pool.map(lambda f: reproduce(f, head, forbidden, timeout_s), todo))
     results = {**prior, **{r["id"]: r for r in done}}
-    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "confined": confined(),
+    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "confined": confined() and prior_confined,
                                                         "results": list(results.values())}, indent=1))
     for r in done:
         print(f"{r['id']}: exit {r['exit_code']}, ran {r['ran']}, reproduced {r['reproduced']}")

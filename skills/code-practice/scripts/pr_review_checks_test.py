@@ -339,7 +339,8 @@ def secret_cases():
     key = f"-----BEGIN {pem}\nAAAAleaked\n-----END {pem}"
     token = "ghp_" + "a1" * 18
     jwt = "ey" + "JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ." + "A" * 43  # in parts, as pem above
-    spaced = "ew" + "ogICJhbGciOiAiSFMyNTYiCn0.eyJzdWIiOiAiZGVtbyJ9." + "B" * 43  # header '{\n  "alg"...' 
+    spaced = "ew" + "ogICJhbGciOiAiSFMyNTYiCn0.eyJzdWIiOiAiZGVtbyJ9." + "B" * 43  # header '{\n  "alg"...'
+    empty = "ey" + "JhbGciOiJIUzI1NiJ9.e30." + "C" * 43  # claims {} encode as e30
     hook = "https://hooks.slack" + ".com/services/T000/B000/" + "x" * 24
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' 'session={jwt}' '{hook}' BUG",
@@ -363,6 +364,7 @@ def secret_cases():
                 ("a JWT whose header JSON starts with whitespace is redacted, in an inline comment too",
                  spaced not in ev.scrub(ev.comment({"blocking": False, "claim_why": "no repro", "vantage": "safety",
                                                     "title": "t", "why": "session=" + spaced, "fix": "f"}))),
+                ("a signed JWT with empty claims (e30) is redacted", empty not in ev.scrub("session=" + empty)),
                 ("a failing check's output (the PR's own code) stays local: not in review.md",
                  "CHECK_MARKER" not in posted and "Output kept local" in posted
                  and "CHECK_MARKER" in (run / "evidence" / "checks.json").read_text())]
@@ -615,6 +617,20 @@ def legacy_verify_case():
              any("no sandbox" in w for w in ev.incomplete(Path("."), rows, [], True, legacy)))]
 
 
+def legacy_only_blocking_case():
+    """--only-blocking keeps the earlier records, so it cannot vouch for a sandbox the earlier run never recorded."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [finding("c1", command="echo ok")])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        (run / "evidence" / "verify.json").write_text(json.dumps({"head": str((run / "head").resolve()), "results": [
+            dict(record("c1", command="echo ok", reproduced=False), tree=str((run / "head").resolve()))]}))
+        (run / "evidence" / "gate.json").write_text(json.dumps({"blocking": []}))
+        verified(run, only_blocking=True)
+        code = cli("gate", run).returncode
+        return [("--only-blocking over a verify.json with no confined key stays incomplete", code == 1
+                 and any("no sandbox" in w for w in verdict(run)["incomplete"]))]
+
+
 def lock_case():
     """A gate while a post holds the run folder (or the reverse) exits 2 and rewrites nothing."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -653,16 +669,31 @@ SELF_TEST_FORMS = {  # each form a script in this repo reads its flag with -> th
 SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
 
 
+def picked(tmp, name, data):
+    """One file's bytes at the head -> the commands own_tests picks for it (None if it raised)."""
+    Path(tmp, name).write_bytes(data)
+    try:
+        return [c for _, c in ev.own_tests(name, Path(tmp))]
+    except ValueError:
+        return None
+
+
 def self_test_form_cases():
+    flag_src = b"import sys\nif '--test' in sys.argv:\n    pass\n"
     with tempfile.TemporaryDirectory() as tmp:
-        Path(tmp, "demo.py").write_text(SHADOWED)
-        picked = [c for _, c in ev.own_tests("demo.py", Path(tmp))]
+        shadowed = picked(tmp, "demo.py", SHADOWED.encode())
+        bom = picked(tmp, "bom.py", b"\xef\xbb\xbf" + flag_src)
+        nul = picked(tmp, "nul.py", b"x = 1\0\n")
     return [("every flag form the repo's self-tests use is found", all(
                 ev.self_test_flag(src) == flag for src, flag in SELF_TEST_FORMS.items())),
             ("a flag string that never meets argv, or one in a comment, is not a self-test",
              ev.self_test_flag('usage = "--test"\n# if "--test" in argv\n') is None),
             ("a docstring naming an old flag never shadows the flag the code reads: own_tests runs --self-test",
-             picked == ["python3 'demo.py' --self-test"])]
+             shadowed == ["python3 'demo.py' --self-test"]),
+            ("a file that opens with a UTF-8 byte-order mark keeps its self-test", bom == ["python3 'bom.py' --test"]),
+            ("a NUL byte in a changed .py neither crashes the selector nor picks a test", nul == []),
+            ("add_argument called through a bare name is still a self-test flag", ev.self_test_flag(
+                "add_argument = ap.add_argument\nadd_argument('--self-test', action='store_true')\n") == "--self-test")]
 
 
 def sandbox_wall_case():
@@ -689,7 +720,8 @@ def main():
         results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
                    + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
-                   + sandbox_wall_case() + legacy_verify_case() + lock_case())
+                   + sandbox_wall_case() + legacy_verify_case() + lock_case()
+                   + legacy_only_blocking_case())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:
