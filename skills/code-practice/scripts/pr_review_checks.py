@@ -390,9 +390,14 @@ def inside(path, root):
     return root is not None and (path == root or root in path.parents)
 
 
+INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
+
+
 def sandbox(cmd, folder):
-    """bash -c cmd, wrapped by macOS sandbox-exec where it exists: no network, writes only inside folder."""
-    if not shutil.which("sandbox-exec"):
+    """bash -c cmd, wrapped by macOS sandbox-exec where it exists: no network, writes only inside folder. A command
+    already inside this review's sandbox (a test of this file, run as a cheap check) runs as plain bash, since
+    sandbox-exec exits 71 when nested and the outer sandbox still holds: its folder contains this one."""
+    if not shutil.which("sandbox-exec") or os.environ.get(INSIDE):
         return ["bash", "-c", cmd]
     profile = ("(version 1)(allow default)(deny network*)(deny file-write*)"
                f'(allow file-write* (subpath "{folder}") (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
@@ -402,7 +407,7 @@ def sandbox(cmd, folder):
 def run_repro(cmd, folder, copy, timeout_s):
     """Run one repro with cwd = copy -> (exit code, or None on a timeout, the combined output)."""
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": os.environ.get("LANG", "en_US.UTF-8"),
-           "HOME": str(copy), "TMPDIR": str(folder / "tmp")}
+           "HOME": str(copy), "TMPDIR": str(folder / "tmp"), INSIDE: "1"}
     p = subprocess.Popen(sandbox(cmd, folder), cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, start_new_session=True)
     try:

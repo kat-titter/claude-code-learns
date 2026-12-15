@@ -8,7 +8,7 @@ safety; every reason names its trigger. Checks: a syntax error on the head only 
 test failing on head and base does not, a new file's failing test blocks, a passing --test flag is run and passes. Gate: important + reproduced blocks; not reproduced, exit 127
 or no repro is a claim, a safety one flagged for the person; nits from two vantages 2 lines apart are one row; a torn
 found.json exits 1. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
-its timeout did not run, --only-blocking reruns only the blockers. GPT (a fake `codex`, pr_review_gpt_test.py's): a
+its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers. GPT (a fake `codex`, pr_review_gpt_test.py's): a
 good answer keeps its repros, one without exits 5, no login 3, a private repo 6.
 """
 import contextlib
@@ -203,11 +203,16 @@ def verify_cases():
             ("gate on this RUN exits 1 and blocks c1 only", cli("gate", run).returncode == 1 and ids(json.loads(
                 (run / "evidence" / "gate.json").read_text())["blocking"]) == ["c1"]),
         ]
-        if shutil.which("sandbox-exec"):
-            escape = run / "head" / "escaped.txt"
+        if shutil.which("sandbox-exec") and not os.environ.get(ev.INSIDE):  # inside a check, the test's RUN sits
+            escape = run / "head" / "escaped.txt"                             # in the outer sandbox's own folder
             write_found(run, [finding("c5", command=f"echo x > '{escape}'; echo wrote", expect="wrote")])
             got, _ = verified(run)
             cases.append(("sandboxed: a write by absolute path into RUN is refused", not escape.exists()))
+        if shutil.which("sandbox-exec"):
+            nested = ev.on_copy(f"python3 -c 'import pr_review_checks as e; print(e.sandbox(\"true\", \"/x\")[0])'",
+                                HERE, [], 30)
+            cases.append(("inside the sandbox, a repro's own repros skip the nested sandbox-exec (it exits 71)",
+                          nested[0] == 0 and nested[1].strip() == "bash"))
     return cases + only_blocking_cases()
 
 
