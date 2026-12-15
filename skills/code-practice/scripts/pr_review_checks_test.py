@@ -339,6 +339,7 @@ def secret_cases():
     key = f"-----BEGIN {pem}\nAAAAleaked\n-----END {pem}"
     token = "ghp_" + "a1" * 18
     jwt = "ey" + "JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ." + "A" * 43  # in parts, as pem above
+    spaced = "ew" + "ogICJhbGciOiAiSFMyNTYiCn0.eyJzdWIiOiAiZGVtbyJ9." + "B" * 43  # header '{\n  "alg"...' 
     hook = "https://hooks.slack" + ".com/services/T000/B000/" + "x" * 24
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' 'session={jwt}' '{hook}' BUG",
@@ -359,6 +360,9 @@ def secret_cases():
                  "AAAAleaked" not in kept and token not in kept and "[redacted: key or token shape]" in posted),
                 ("a JWT and a Slack webhook URL are redacted too", jwt not in kept and hook not in kept
                  and "session=[redacted" in kept),
+                ("a JWT whose header JSON starts with whitespace is redacted, in an inline comment too",
+                 spaced not in ev.scrub(ev.comment({"blocking": False, "claim_why": "no repro", "vantage": "safety",
+                                                    "title": "t", "why": "session=" + spaced, "fix": "f"}))),
                 ("a failing check's output (the PR's own code) stays local: not in review.md",
                  "CHECK_MARKER" not in posted and "Output kept local" in posted
                  and "CHECK_MARKER" in (run / "evidence" / "checks.json").read_text())]
@@ -462,8 +466,8 @@ def cap_and_flag_cases():
     unrun = [r["command"] for r in rows if ev.check_kind(r) == "unrun"]
     comment = 'x = 1  # a hook reads sys.argv[1:] == ["--test"]\n'
     return [("a --test flag read from sys.argv is a check", "python3 'h.py' --test" in [r["command"] for r in rows]),
-            ("a comment naming a --test flag is not one", not ev.SELF_TEST_FLAG.search(comment)
-             and not ev.SELF_TEST_FLAG.search((HERE / "pr_review_checks.py").read_text())),
+            ("a comment naming a --test flag is not one", ev.self_test_flag(comment) is None
+             and ev.self_test_flag((HERE / "pr_review_checks.py").read_text()) is None),
             ("tests past the cap are rows marked not run, never silently dropped", unrun == ["python3 'h.py' --test"]),
             ("a dropped test makes the review incomplete", code == 1 and any("test(s) not run: past the" in w for w in why))]
 
@@ -603,6 +607,29 @@ def verify_crash_cases():
              late[:2] == (1, False) and "1 repro(s)" in late[2])]
 
 
+def legacy_verify_case():
+    """A verify.json that does not say it ran sandboxed (one written before the key existed) is not a sandboxed run."""
+    rows = ev.gate_rows([], {}, [], [])
+    legacy = {"head": "head", "results": []}
+    return [("a verify.json with no confined key makes the review incomplete",
+             any("no sandbox" in w for w in ev.incomplete(Path("."), rows, [], True, legacy)))]
+
+
+def lock_case():
+    """A gate while a post holds the run folder (or the reverse) exits 2 and rewrites nothing."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        verified(run)
+        with ev.holding(run, "post"):
+            p = cli("gate", run)
+        wrote = (run / "verdict.json").exists()
+        after = cli("gate", run).returncode
+        return [("a gate while a post holds the run exits 2 and writes no verdict", p.returncode == 2
+                 and "holds" in p.stderr and not wrote),
+                ("the lock ends with its holder: the next gate runs", after == 0)]
+
+
 def no_sandbox_nothing_to_run_case():
     """No sandbox makes the review incomplete even when the diff selects no check and the finders found nothing."""
     with tempfile.TemporaryDirectory() as tmp, no_sandbox():
@@ -618,18 +645,24 @@ def no_sandbox_nothing_to_run_case():
 
 
 SELF_TEST_FORMS = {  # each form a script in this repo reads its flag with -> the flag the selector must find
-    "if sys.argv[1:2] == ['--test']:": "--test", "if '--test' in sys.argv[1:]:": "--test",
-    "    if '--test' in argv:": "--test", 'if "--self-test" in sys.argv:': "--self-test",
-    'if sys.argv[1] == "--test":': "--test", "ap.add_argument('--self-test', action='store_true')": "--self-test",
+    "if sys.argv[1:2] == ['--test']:\n    pass": "--test", "if '--test' in sys.argv[1:]:\n    pass": "--test",
+    "if '--test' in argv:\n    pass": "--test", 'if "--self-test" in sys.argv:\n    pass': "--self-test",
+    'if sys.argv[1] == "--test":\n    pass': "--test", "ap.add_argument('--self-test', action='store_true')": "--self-test",
 }
+# a docstring that names an old flag in argv's words, above the flag the code reads (round 1's x3)
+SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
 
 
 def self_test_form_cases():
-    found = {src: ev.SELF_TEST_FLAG.search(src) for src in SELF_TEST_FORMS}
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(tmp, "demo.py").write_text(SHADOWED)
+        picked = [c for _, c in ev.own_tests("demo.py", Path(tmp))]
     return [("every flag form the repo's self-tests use is found", all(
-                m and next(g for g in m.groups() if g) == SELF_TEST_FORMS[src] for src, m in found.items())),
+                ev.self_test_flag(src) == flag for src, flag in SELF_TEST_FORMS.items())),
             ("a flag string that never meets argv, or one in a comment, is not a self-test",
-             not ev.SELF_TEST_FLAG.search('usage = "--test"\n# if "--test" in argv\n'))]
+             ev.self_test_flag('usage = "--test"\n# if "--test" in argv\n') is None),
+            ("a docstring naming an old flag never shadows the flag the code reads: own_tests runs --self-test",
+             picked == ["python3 'demo.py' --self-test"])]
 
 
 def sandbox_wall_case():
@@ -641,12 +674,14 @@ def sandbox_wall_case():
     outside = subprocess.run(probe.split(), capture_output=True, text=True, check=False).stdout
     node = "node -e 'console.log(\"node\" + 6*7)'" if shutil.which("node") else "echo node42"
     _, out = ev.on_copy(f"{probe}; osascript -e 'tell application \"Finder\" to get version' && echo AE_SENT; "
-                        f"python3 -c 'print(\"py\" + str(6*7))'; {node}; git --version; bash -c 'echo bash42'",
+                        f"python3 -c 'print(\"py\" + str(6*7))'; {node}; git --version; bash -c 'echo bash42'; "
+                        "python3 -c 'from concurrent.futures import ProcessPoolExecutor as P; "
+                        "print(\"pool\", *P(2).map(abs, [-42]))'",
                         HERE, [], 30)
     return [("sandboxed: LaunchServices and Apple events answer nothing (outside, the same probe does)",
              "com.apple.finder" in outside and "com.apple.finder" not in out and "AE_SENT" not in out),
-            ("sandboxed: python3, node, git and bash still run",
-             all(w in out for w in ("py42", "node42", "git version", "bash42")))]
+            ("sandboxed: python3, node, git, bash and a process pool (POSIX semaphores) still run",
+             all(w in out for w in ("py42", "node42", "git version", "bash42", "pool 42")))]
 
 
 def main():
@@ -654,7 +689,7 @@ def main():
         results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
                    + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
-                   + sandbox_wall_case())
+                   + sandbox_wall_case() + legacy_verify_case() + lock_case())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:

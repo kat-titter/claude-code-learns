@@ -216,6 +216,14 @@ def short_paths(run, text):
 
 
 def post(run, again=False):
+    spec = importlib.util.spec_from_file_location("pr_review_checks", Path(__file__).with_name("pr_review_checks.py"))
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    with checks.holding(run, "post"):  # a gate run while the review is in flight would save a verdict it never posted
+        post_held(run, again)
+
+
+def post_held(run, again):
     pr, t = load(run, "pr.json"), load(run, "verdict.json")
     if (Path(run) / "posted.json").exists() and not again:
         raise SystemExit(f"already posted: {load(run, 'posted.json')['url']} (pass --again to post another)")

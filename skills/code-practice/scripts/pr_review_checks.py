@@ -47,6 +47,9 @@ folder, and reach no network and no service (LaunchServices and Apple events ope
 preferences and the keychain hand out the user's data); key and token shapes are scrubbed from every output tail. Without sandbox-exec nothing runs: checks and repros are recorded as not run. pr_review_checks_test.py pins all of this on fixed cases (exit 1 on drift).
 """
 import argparse
+import ast
+import contextlib
+import fcntl
 import importlib.util
 import json
 import os
@@ -211,12 +214,37 @@ def route_vantages(patch, files, readers=None):
 
 # ---- checks: what a program can say before any agent reads, run on scratch copies of head/ and base/ ----
 
-# a self-test flag through argparse, compared with argv (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test") or
-# looked up in it ('--test' in sys.argv[1:], "--self-test" in argv), the forms this repo's scripts use; on a code line
-# only, so a comment that names one never turns a script into a check
-SELF_TEST_FLAG = re.compile(
-    r"""^[^#\n]*(?:(?:add_argument\(\s*|argv(?:\[[^\]\n]*\])?\s*==\s*\[?\s*)["'](--self-test|--selftest|--test)["']"""
-    r"""|["'](--self-test|--selftest|--test)["']\s*in\s+(?:sys\.)?argv\b)""", re.MULTILINE)
+SELF_TEST_FLAGS = ("--self-test", "--selftest", "--test")
+
+
+def self_test_flag(source):
+    """A script's source -> the self-test flag its code reads, or None. Read from the AST, so a flag named in a
+    comment or a docstring never counts: argparse's add_argument("--test"), or a comparison with argv in any form this
+    repo uses (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv)."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return None  # the syntax check reports it
+    return next(filter(None, map(flag_in, ast.walk(tree))), None)
+
+
+def flag_in(node):
+    if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "add_argument" and node.args:
+        return constant_flag(node.args[0])
+    if isinstance(node, ast.Compare) and any(map(reads_argv, [node.left, *node.comparators])):
+        return next(filter(None, map(constant_flag, [node.left, *node.comparators])), None)
+    return None
+
+
+def constant_flag(node):
+    """A string constant that is a self-test flag, alone or as a one-item list or tuple -> the flag, else None."""
+    if isinstance(node, (ast.List, ast.Tuple)) and len(node.elts) == 1:
+        node = node.elts[0]
+    return node.value if isinstance(node, ast.Constant) and node.value in SELF_TEST_FLAGS else None
+
+
+def reads_argv(node):
+    return any(getattr(n, "id", None) == "argv" or getattr(n, "attr", None) == "argv" for n in ast.walk(node))
 
 
 def check_commands(paths, head):
@@ -262,9 +290,9 @@ def own_tests(p, head):
     names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
     found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
-        m = SELF_TEST_FLAG.search((head / p).read_text(errors="replace"))
-        if m:
-            found.append((p, f"python3 {sh(p)} {m.group(1) or m.group(2)}"))
+        flag = self_test_flag((head / p).read_text(errors="replace"))
+        if flag:
+            found.append((p, f"python3 {sh(p)} {flag}"))
     return found
 
 
@@ -469,8 +497,8 @@ SYSTEM_READ = ("/usr", "/bin", "/sbin", "/System", "/Library/Developer", "/Libra
 SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
-    r"|xox[abposr]-[\w-]{10,}|eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
-    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT and webhook as github-practice's secret-scan
+    r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{8,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
+    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew)
 
 
 
@@ -517,8 +545,10 @@ def sandbox(cmd, folder):
         raise SystemExit(NO_SANDBOX)
     readable = " ".join(f"(subpath {sbpl(p)})" for p in [*SYSTEM_READ, folder, *toolchains()])
     # deny default: no mach-lookup is allowed, so LaunchServices, Apple events, cfprefsd, the pasteboard and the
-    # keychain answer nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash run
+    # keychain answer nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and
+    # a process pool run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
     profile = ("(version 1)(deny default)(allow process-fork)(allow process-exec)(allow signal (target same-sandbox))"
+               "(allow ipc-posix-sem)"
                "(allow sysctl-read)(allow file-read-metadata)(allow file-ioctl (regex #\"^/dev/\"))"
                f'(allow file-read* (literal "/") {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
                f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
@@ -786,7 +816,8 @@ def incomplete(run, rows, missing, gpt_present, verified):
         why.append("no correctness read finished (the Claude finder died and GPT left no evidence/gpt.json)")
     why += verify_gaps(run, rows, verified)
     refused = refused_count(rows)
-    if refused or (verified or {}).get("confined") is False:  # nothing selected to run still needs the sandbox
+    if refused or (verified is not None and verified.get("confined") is not True):  # even with nothing to run; a
+        # verify.json from before the key existed does not say it was sandboxed
         why.append(f"no sandbox: {refused} check(s) and repro(s) {NO_SANDBOX}")
     dropped = sum(bool(r.get("dropped")) for r in rows["checks"])
     if dropped:
@@ -833,11 +864,29 @@ def mark_in_diff(rows, patch):
 HANDOFF = ("verdict.json", "review.md", "comments.json")  # what pr_review.py post reads
 
 
+@contextlib.contextmanager
+def holding(run, who):
+    """One gate or post at a time on RUN (pr_review.py post takes it too): a second exits 2 rather than read or
+    rewrite the verdict while the other is mid-way."""
+    with open(Path(run) / ".handoff.lock", "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print(f"{who}: another gate or post holds {run}; run it again when that one ends", file=sys.stderr)
+            sys.exit(2)
+        yield
+
+
 def read_json(path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
 
 def gate(run):
+    with holding(run, "gate"):
+        return gate_held(run)
+
+
+def gate_held(run):
     posted = read_json(run / "posted.json", None)
     if posted:  # post, ready and prep read the handoff: it must stay the verdict GitHub shows
         print(f"already posted: {posted.get('url')}; gate leaves that verdict as it is. "
