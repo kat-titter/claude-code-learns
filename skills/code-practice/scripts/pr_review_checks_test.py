@@ -12,16 +12,20 @@ gpt.json) is incomplete, never success; a blocker off the diff gets no inline co
 beside a source the base has blocks. Safety: a printed key or token is scrubbed; a sandboxed command cannot read the
 home folder; without sandbox-exec nothing runs and the review is incomplete, even with nothing selected to run; the sandbox is
 deny-default (LaunchServices and Apple events answer nothing, python3, node, git and bash run); a JWT is scrubbed.
-Gate: a claim keeps the finder's why; once posted it refuses; a verify crash or a finding without a record is
-incomplete. Selector: every argv form of a self-test flag the repo uses is found. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
+Gate: a claim keeps the finder's why (in gate.json; inline comments leave it out); once posted it refuses; a verify crash or a finding without a record is
+incomplete. Selector: every argv form of a self-test flag the repo uses is found; a --test behind a subcommand never shadows a
+real --self-test, and two flags both run. Round 3: a JWT after Bearer%20 is scrubbed, a sandbox that never started
+(exit 71) is no run, the host and login names are scrubbed, and git and getpwuid work in the sandbox. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
 its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers, and a fix verified in another folder never passes the head. GPT (a fake `codex`, pr_review_gpt_test.py's): a
 good answer keeps its repros, one without exits 5, no login 3, a private repo 6.
 """
 import contextlib
+import getpass
 import io
 import json
 import os
 import shutil
+import socket
 import stat
 import subprocess
 import sys
@@ -468,8 +472,8 @@ def cap_and_flag_cases():
     unrun = [r["command"] for r in rows if ev.check_kind(r) == "unrun"]
     comment = 'x = 1  # a hook reads sys.argv[1:] == ["--test"]\n'
     return [("a --test flag read from sys.argv is a check", "python3 'h.py' --test" in [r["command"] for r in rows]),
-            ("a comment naming a --test flag is not one", ev.self_test_flag(comment) is None
-             and ev.self_test_flag((HERE / "pr_review_checks.py").read_text()) is None),
+            ("a comment naming a --test flag is not one", ev.self_test_flags(comment) == []
+             and ev.self_test_flags((HERE / "pr_review_checks.py").read_text()) == []),
             ("tests past the cap are rows marked not run, never silently dropped", unrun == ["python3 'h.py' --test"]),
             ("a dropped test makes the review incomplete", code == 1 and any("test(s) not run: past the" in w for w in why))]
 
@@ -666,7 +670,78 @@ SELF_TEST_FORMS = {  # each form a script in this repo reads its flag with -> th
     'if sys.argv[1] == "--test":\n    pass': "--test", "ap.add_argument('--self-test', action='store_true')": "--self-test",
 }
 # a docstring that names an old flag in argv's words, above the flag the code reads (round 1's x3)
+# a --test option read behind a subcommand, above the real self-test (round 3's x2)
+SUBCOMMAND = ('import sys\nif "--test" in sys.argv[2:]:\n    pass\nif sys.argv[1:] == ["--self-test"]:\n'
+              '    raise SystemExit(1)\n')
+TWO_FLAGS = "import sys\nap.add_argument('--test')\nif sys.argv[1] == '--self-test':\n    pass\n"
 SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
+
+
+def round3_cases():
+    """Round 3's four blockers on PR 85, and the inline comment that carried a hostname."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sub = picked(tmp, "cli.py", SUBCOMMAND.encode())
+        two = picked(tmp, "two.py", TWO_FLAGS.encode())
+    return [("a --test read behind a subcommand never shadows a real --self-test", sub == ["python3 'cli.py' --self-test"]),
+            ("a script that reads two self-test flags gets both run", two == ["python3 'two.py' --test",
+                                                                             "python3 'two.py' --self-test"]),
+            *encoded_secret_cases(), *launch_failed_cases(), *machine_name_cases(), *identity_case()]
+
+
+def encoded_secret_cases():
+    from urllib.parse import quote
+    jwt = "ey" + "JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ." + "A" * 43  # in parts, as secret_cases does
+    token, opaque = "ghp_" + "b2" * 18, "opaque" + "Z" * 30
+    return [("a JWT right after Bearer%20 (a URL-encoded header) is redacted",
+             jwt not in ev.scrub(quote("Authorization: Bearer " + jwt))),
+            ("a GitHub token after %20 and an opaque token in an encoded Authorization header are redacted",
+             token not in ev.scrub("?h=Bearer%20" + token) and opaque not in ev.scrub(
+                 "Authorization%3A%20Bearer%20" + opaque))]
+
+
+def launch_failed_cases():
+    """sandbox-exec failing to start (exit 71, before bash runs) is no run: verify and the checks both say refused."""
+    def refuse(*args):
+        return 71, "sandbox-exec: sandbox_apply: Operation not permitted\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [finding("c1")], {"a.py": "x = 1\n"})
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
+                                                 "files": ["a.py"]}))
+        saved, ev.on_copy = ev.on_copy, refuse
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rows = ev.run_checks(run)
+                ev.verify(run)
+        finally:
+            ev.on_copy = saved
+        code, why = cli("gate", run).returncode, " ".join(verdict(run)["incomplete"])
+        record, passed = json.loads((run / "evidence" / "verify.json").read_text())["results"][0], passes(run)
+    return [("a repro whose sandbox never started did not run, and the review is incomplete, never a pass",
+             not record["ran"] and record.get("refused") and code == 1 and not passed and "no sandbox" in why),
+            ("a check whose sandbox never started is refused, not a failing check",
+             rows and all(r.get("refused") and ev.check_kind(r) == "unrun" for r in rows))]
+
+
+def machine_name_cases():
+    """This Mac's host and login names never leave in a repro's output, and the finder's free-prose why stays local."""
+    host, login = socket.gethostname(), getpass.getuser()
+    said = ev.scrub(f"fatal: unable to auto-detect email address (got '{login}@{host}')\nuser {login}\n")
+    body = ev.comment({"blocking": False, "claim_why": "no repro", "vantage": "correctness", "title": "t",
+                       "why": "WHY_PROSE", "fix": "f"})
+    return [("a repro's output keeps neither this machine's hostname nor its login name",
+             host.split(".")[0].lower() not in said.lower() and login not in said and "[this machine]" in said),
+            ("an inline comment carries the title and fix, not the finder's why", "WHY_PROSE" not in body
+             and "Fix: f" in body)]
+
+
+def identity_case():
+    """The deny-default sandbox still answers the directory service: getpwuid works and git finds an identity."""
+    if not shutil.which("sandbox-exec") or os.environ.get(ev.INSIDE):
+        return []
+    _, out = ev.on_copy("git init -q t && git -C t commit -q --allow-empty -m m && echo COMMITTED; "
+                        "python3 -c 'import getpass; print(\"user=\" + getpass.getuser())'", HERE, [], 30)
+    return [("sandboxed: a git commit with no configured identity and getpass.getuser() both work",
+             "COMMITTED" in out and f"user={getpass.getuser()}" in out)]
 
 
 def picked(tmp, name, data):
@@ -685,15 +760,15 @@ def self_test_form_cases():
         bom = picked(tmp, "bom.py", b"\xef\xbb\xbf" + flag_src)
         nul = picked(tmp, "nul.py", b"x = 1\0\n")
     return [("every flag form the repo's self-tests use is found", all(
-                ev.self_test_flag(src) == flag for src, flag in SELF_TEST_FORMS.items())),
+                ev.self_test_flags(src) == [flag] for src, flag in SELF_TEST_FORMS.items())),
             ("a flag string that never meets argv, or one in a comment, is not a self-test",
-             ev.self_test_flag('usage = "--test"\n# if "--test" in argv\n') is None),
+             ev.self_test_flags('usage = "--test"\n# if "--test" in argv\n') == []),
             ("a docstring naming an old flag never shadows the flag the code reads: own_tests runs --self-test",
              shadowed == ["python3 'demo.py' --self-test"]),
             ("a file that opens with a UTF-8 byte-order mark keeps its self-test", bom == ["python3 'bom.py' --test"]),
             ("a NUL byte in a changed .py neither crashes the selector nor picks a test", nul == []),
-            ("add_argument called through a bare name is still a self-test flag", ev.self_test_flag(
-                "add_argument = ap.add_argument\nadd_argument('--self-test', action='store_true')\n") == "--self-test")]
+            ("add_argument called through a bare name is still a self-test flag", ev.self_test_flags(
+                "add_argument = ap.add_argument\nadd_argument('--self-test', action='store_true')\n") == ["--self-test"])]
 
 
 def sandbox_wall_case():
@@ -721,7 +796,7 @@ def main():
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
                    + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
                    + sandbox_wall_case() + legacy_verify_case() + lock_case()
-                   + legacy_only_blocking_case())
+                   + legacy_only_blocking_case() + round3_cases())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:

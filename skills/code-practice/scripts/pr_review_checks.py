@@ -50,12 +50,14 @@ import argparse
 import ast
 import contextlib
 import fcntl
+import getpass
 import importlib.util
 import json
 import os
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -217,16 +219,17 @@ def route_vantages(patch, files, readers=None):
 SELF_TEST_FLAGS = ("--self-test", "--selftest", "--test")
 
 
-def self_test_flag(source):
-    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> the self-test flag
-    its code reads, or None. Read from the AST, so a flag named in a
-    comment or a docstring never counts: argparse's add_argument("--test"), or a comparison with argv in any form this
-    repo uses (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv)."""
+def self_test_flags(source):
+    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> each distinct
+    self-test flag its code reads, in order. Read from the AST, so a flag named in a comment or a docstring never
+    counts: argparse's add_argument("--test"), or a comparison with argv in any form this repo uses
+    (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv). Every
+    one, since a script can read two (an option behind a subcommand and a real self-test): the first is not the one."""
     try:
         tree = ast.parse(source)
     except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
-        return None  # the syntax check reports it
-    return next(filter(None, map(flag_in, ast.walk(tree))), None)
+        return []  # the syntax check reports it
+    return list(dict.fromkeys(filter(None, map(flag_in, ast.walk(tree)))))
 
 
 def flag_in(node):
@@ -234,8 +237,11 @@ def flag_in(node):
     if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
             and node.args:
         return constant_flag(node.args[0])
-    if isinstance(node, ast.Compare) and any(map(reads_argv, [node.left, *node.comparators])):
-        return next(filter(None, map(constant_flag, [node.left, *node.comparators])), None)
+    if not isinstance(node, ast.Compare):
+        return None
+    sides = [node.left, *node.comparators]
+    if any(map(reads_argv, sides)) and not any(map(past_first_arg, sides)):
+        return next(filter(None, map(constant_flag, sides)), None)
     return None
 
 
@@ -248,6 +254,17 @@ def constant_flag(node):
 
 def reads_argv(node):
     return any(getattr(n, "id", None) == "argv" or getattr(n, "attr", None) == "argv" for n in ast.walk(node))
+
+
+def past_first_arg(node):
+    """Whether node reads sys.argv from position 2 on (sys.argv[2], sys.argv[2:]): `script FLAG` never fills it, so a
+    flag compared there is an option behind a subcommand, not a self-test."""
+    for n in ast.walk(node):
+        if isinstance(n, ast.Subscript) and getattr(n.value, "attr", None) == "argv":
+            start = n.slice.lower if isinstance(n.slice, ast.Slice) else n.slice
+            if isinstance(start, ast.Constant) and isinstance(start.value, int) and start.value >= 2:
+                return True
+    return False
 
 
 def check_commands(paths, head):
@@ -293,9 +310,7 @@ def own_tests(p, head):
     names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
     found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
-        flag = self_test_flag((head / p).read_bytes())
-        if flag:
-            found.append((p, f"python3 {sh(p)} {flag}"))
+        found += [(p, f"python3 {sh(p)} {flag}") for flag in self_test_flags((head / p).read_bytes())]
     return found
 
 
@@ -342,11 +357,16 @@ def refused_rows(cmds, has_base):
 
 
 def check_rows(cmds, ran, has_base):
-    """[(file, cmd)], the head runs followed by the base runs, and which had a base -> checks.json rows."""
-    base_codes = iter(code for code, _ in ran[len(cmds):])
-    return [{"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code,
-             "base_exit": next(base_codes) if b else None, "base_present": b, "output_tail": tail(out)}
-            for i, ((file, cmd), (code, out), b) in enumerate(zip(cmds, ran, has_base))]
+    """[(file, cmd)], the head runs followed by the base runs, and which had a base -> checks.json rows. A run whose
+    sandbox never started is refused: its exit code is sandbox-exec's, not the check's."""
+    base_runs = iter(ran[len(cmds):])
+    rows = []
+    for i, ((file, cmd), (code, out), b) in enumerate(zip(cmds, ran, has_base)):
+        base_code, base_out = next(base_runs) if b else (None, "")
+        row = {"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code, "base_exit": base_code,
+               "base_present": b, "output_tail": tail(out)}
+        rows.append(dict(row, refused=True) if launch_failed(code, out) or launch_failed(base_code, base_out) else row)
+    return rows
 
 
 def check_kind(r):
@@ -490,7 +510,8 @@ def inside(path, root):
 
 
 INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
-NO_SANDBOX = "not run: no sandbox-exec on this machine, and PR code never runs unconfined"
+NO_SANDBOX = ("not run: no working sandbox-exec here (missing, or it could not start its sandbox), and PR code never "
+              "runs unconfined")
 OVER_CAP = f"not run: past the {MAX_TESTS} tests one route runs"
 # what a check or repro may read besides its own folder and the PATH's toolchains: the system and its developer
 # tools, never /Users, /Volumes or another process's temp folder, so a key or token cannot reach its output
@@ -499,19 +520,40 @@ SYSTEM_READ = ("/usr", "/bin", "/sbin", "/System", "/Library/Developer", "/Libra
 # shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind the deny-default sandbox)
 SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
-    r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
+    r"|(?:\b|(?<=%[0-9A-Fa-f]{2}))(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
     r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{2,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
-    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
+    r"|(?i:authorization(?::|%3A)(?:\s|%20)*(?:bearer|token)(?:\s|%20)+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
 
+
+
+def machine_names():
+    """This Mac's host and login names, which a repro's output can print (git's fallback identity, whoami) -> one
+    regex, the host with any domain after it."""
+    try:
+        login = getpass.getuser()
+    except KeyError:  # no USER in the environment and no directory service to ask
+        login = ""
+    names = sorted({socket.gethostname().split(".")[0], login} - {""}, key=len, reverse=True)
+    return re.compile(r"(?<![\w-])(?:" + "|".join(map(re.escape, names)) + r")(?:\.[\w-]+)*(?![\w-])", re.IGNORECASE)
+
+
+MACHINE_NAMES = machine_names()
 
 
 def scrub(text):
-    return SECRET_SHAPES.sub("[redacted: key or token shape]", text)
+    """Text that may leave the machine -> keys, tokens and this machine's host and login names redacted."""
+    return MACHINE_NAMES.sub("[this machine]", SECRET_SHAPES.sub("[redacted: key or token shape]", text))
 
 
 def tail(out):
     """A command's output -> the scrubbed tail the report shows (scrubbed whole first, so a cut never splits a key)."""
     return scrub(out)[-OUTPUT_TAIL_CHARS:]
+
+
+def launch_failed(code, out):
+    """Whether sandbox-exec itself failed before bash started: it prints `sandbox-exec: ...` and exits 65 (a profile
+    it cannot parse) or 71 (a sandbox it cannot apply, as when nested), so the command never ran."""
+    return code in (65, 71) and out.startswith("sandbox-exec:")
 
 
 def confined():
@@ -539,7 +581,7 @@ def toolchains():
 
 def sandbox(cmd, folder):
     """bash -c cmd under a deny-default macOS sandbox-exec profile: reads of SYSTEM_READ, folder and the PATH's
-    toolchains, writes only inside folder, no network and no service lookups. A command already inside this review's sandbox (a test of this file, run as a
+    toolchains, writes only inside folder, no network and no service lookup but the directory service. A command already inside this review's sandbox (a test of this file, run as a
     cheap check) runs as plain bash, since sandbox-exec exits 71 when nested and the outer sandbox still holds: its
     folder contains this one. Without sandbox-exec it refuses: PR code and repros never run unconfined."""
     if os.environ.get(INSIDE):
@@ -547,11 +589,13 @@ def sandbox(cmd, folder):
     if not shutil.which("sandbox-exec"):
         raise SystemExit(NO_SANDBOX)
     readable = " ".join(f"(subpath {sbpl(p)})" for p in [*SYSTEM_READ, folder, *toolchains()])
-    # deny default: no mach-lookup is allowed, so LaunchServices, Apple events, cfprefsd, the pasteboard and the
-    # keychain answer nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and
-    # a process pool run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
+    # deny default: the one mach-lookup allowed is the directory service's libinfo (getpwuid, so git finds an
+    # identity and getpass works), so LaunchServices, Apple events, cfprefsd, the pasteboard and the keychain answer
+    # nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and a process pool
+    # run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
     profile = ("(version 1)(deny default)(allow process-fork)(allow process-exec)(allow signal (target same-sandbox))"
                "(allow ipc-posix-sem)"
+               '(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo"))'
                "(allow sysctl-read)(allow file-read-metadata)(allow file-ioctl (regex #\"^/dev/\"))"
                f'(allow file-read* (literal "/") {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
                f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
@@ -595,6 +639,8 @@ def reproduce(f, head, forbidden, timeout_s):
     if not confined():
         return dict(record, exit_code=None, output_tail="", ran=False, reproduced=False, refused=True)
     code, out = on_copy(command, head, forbidden, timeout_s)
+    if launch_failed(code, out):
+        return dict(record, exit_code=code, output_tail=tail(out), ran=False, reproduced=False, refused=True)
     ran = code is not None and code not in (126, 127)  # 126/127: bash could not find or start the command
     return dict(record, exit_code=code, output_tail=tail(out), ran=ran,
                 reproduced=ran and bool(expect) and expect in out)
@@ -642,7 +688,9 @@ def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
     with ThreadPoolExecutor(REPRO_WORKERS) as pool:
         done = list(pool.map(lambda f: reproduce(f, head, forbidden, timeout_s), todo))
     results = {**prior, **{r["id"]: r for r in done}}
-    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "confined": confined() and prior_confined,
+    started = not any(r.get("refused") for r in done)
+    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head),
+                                                        "confined": confined() and prior_confined and started,
                                                         "results": list(results.values())}, indent=1))
     for r in done:
         print(f"{r['id']}: exit {r['exit_code']}, ran {r['ran']}, reproduced {r['reproduced']}")
@@ -804,9 +852,11 @@ def handoff(run, rows):
 
 
 def comment(r):
-    """One inline comment: what blocks or is claimed, why, the fix, and for a blocker the repro that showed it."""
+    """One inline comment: what blocks or is claimed, the fix, and for a blocker the repro that showed it. The finder's
+    why stays in evidence/gate.json: its free prose is where a local project name or path slips in, and the privacy
+    gate then refuses the whole post."""
     head = "🔴 **Blocks merge: reproduced**" if r["blocking"] else f"🟡 **Claim, not blocking**: {r['claim_why']}"
-    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\n{r['why']}\n\nFix: {r['fix']}"
+    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\nFix: {r['fix']}"
     if r["blocking"] and r.get("result"):
         out += f"\n\n```bash\n{r['result']['command']}\n```\n\n```text\n{r['result']['output_tail'].strip()[-400:]}\n```"
     return out
