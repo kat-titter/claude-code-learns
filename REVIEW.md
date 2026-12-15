@@ -1,0 +1,42 @@
+# Review rules
+
+One rule set for every reviewer of a pull request here: the `pr-review` check (code-practice, "PR review") and any
+hosted reviewer that reads this file, such as Claude Code Review. A finding is a claim until something runs.
+
+## What blocks a merge
+
+1. **A check that fails on the head and passes on the base.** Syntax, each changed file's own tests and its
+   `--test` or `--self-test` flag, run on scratch copies of both sides before any reader starts. A check that fails
+   on both sides is older than this change and is listed, not blocking.
+2. **An important finding whose repro reproduces.** The repro is one shell command run from the root of a fresh copy
+   of the head, with its inputs inline, and an `expect` string that appears in its output only when the bug is there.
+   It runs sandboxed: no network, no writes outside its folder, HOME set to the copy.
+
+Nothing else blocks. No vote, no count of reviewers, no model's confidence.
+
+## What never blocks
+
+- Style, naming, layout and taste. They may be listed once as nits; a formatter or `code_audit.py` owns them.
+- An important finding with no repro, a repro that could not run, or one whose output lacks its `expect`. It is
+  listed as a claim. A safety claim nobody could run goes to a person.
+- Problems the change did not touch or make worse.
+
+## How many
+
+- At most **5 findings per reader**, most important first. Zero is a fine answer.
+- One round per head. A finding the author has fixed is checked by rerunning its repro, not by another full review.
+
+## Who reads
+
+- Correctness, always, twice and apart: GPT through the Codex CLI, and a Claude reader that walks failure paths
+  (what if this call fails, times out, or exits 0 without doing its job?) and the callers a change can break.
+- Safety, only when the diff touches hooks, CI, install, publish, privacy, secrets, dependencies, or a subprocess or
+  network call.
+- No other roles: specialist personas add little over one correctness reader, and agreement among readers is not
+  evidence.
+
+## Where it is written
+
+The review posts once, as a comment review: blockers with their repro and its output, claims, nits, the checks and
+new audit lines. Inline comments go on blockers and claims only. Reviewers never approve or request changes; the
+`pr-review` commit status on the head is the gate.

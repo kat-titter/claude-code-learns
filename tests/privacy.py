@@ -144,7 +144,7 @@ def main():
 
 if __name__ == '__main__':
     # argparse, not a hand-rolled argv scan: `--test BODY.md` and `BODY.md --text` both used to print a clean
-    # line and exit 0 without reading the file (review-3 on #38, 2026-11-22). An unknown argument now exits 2.
+    # line and exit 0 without reading the file (a review of #38, 2026-11-22). An unknown argument now exits 2.
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group()

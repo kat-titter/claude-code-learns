@@ -87,9 +87,11 @@ skills/workflow-design/       loops inside a graph; check-repair.js template
 skills/code-practice/         clean code and repo layout; code_audit.py reads
                               page-design rules as code; py_style.py checks the
                               Python house style and slop_check.py the debug
-                              leftovers (each with a test); review3.py and
-                              review-3.js (each with its test) and
-                              review3-hook.py run review by three
+                              leftovers (each with a test); pr_review.py,
+                              pr_review_checks.py, pr_review_gpt.py,
+                              pr-review.js and pr-review-hook.py run the
+                              pr-review check (each with its test);
+                              pr_review_bench.py scores it on known bugs
 skills/*/                     36 example skills, installed with --examples:
                               how work runs, code, pages and apps, figures,
                               measuring, writing and science, audio
@@ -100,6 +102,7 @@ assets/draw.py                draws the banner and figures: light, dark and
 assets/render_png.py          renders the icon and card PNGs (headless Chrome)
 index.html                    the explainer page (GitHub Pages)
 coding-skills.md              every skill, one line each
+REVIEW.md                     what blocks a merge, for every reviewer
 tests/checks.sh               the eight checks CI runs on every pull request
 tests/privacy.py              emails, home paths and private words stay out
 tests/formatting.py           no column layout wraps on the rendered page
@@ -172,10 +175,11 @@ last and only where a mistake is hard to undo.
 2. **Agent review, scaled to risk** (code-practice, "Review and tests scale with risk"): wording, docs, skill text
    and descriptions merge on CI (and the refactor gate); an isolated script takes a test that fails without it and
    one fresh read; shared scripts, logic over ~100 lines, privacy, security, hooks, install, workflows and publishing
-   take review by three. Before any PR the author answers the three lenses (grug, Ousterhout, maintainability) in a
-   line each. Review by three runs in a local session: three reviewers of different schools
-   review apart, vote blind, and `review3.py` counts 2 of 3 and posts one comment review. It sets the `review-3` commit
-   status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
+   take `pr-review`. Before any PR the author answers the three lenses (grug, Ousterhout, maintainability) in a
+   line each. `pr-review` runs in a local session under the rules in `REVIEW.md`: cheap checks on head and base first,
+   then GPT and a Claude failure-path reader apart (a safety reader when the diff touches what can leak or run); a
+   finding blocks only when its repro reproduces on a sandboxed copy of the head, and `pr_review.py` posts one comment
+   review. It sets the `pr-review` commit status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
    push leaves the new head with no status, so the merge button waits for a fresh review; an admin merge can still override
    on purpose. The code-practice hook starts it after `gh pr create`, `gh pr ready` or a push; without the hook, a
    fresh session, not the one that wrote the change, runs it by hand. `/code-review high --comment <PR#>` is a second

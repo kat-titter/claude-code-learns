@@ -194,70 +194,80 @@ does the job ("Unhobbling agent harnesses", 2026-12-08).
 | wording, docs, skill text, data, a revert | CI | none beyond CI | no |
 | a skill's description or when_to_use | CI, `refactor-gate.py` | none beyond the gate | no |
 | an isolated script | CI, plus a test that fails without the change | one fresh read: a session that did not write it | no |
-| a shared script, logic over ~100 lines, privacy or security | CI, tests for each new branch | review by three | no |
-| hooks, install, workflows, anything that publishes | CI, tests, the rendered result looked at | review by three, or one fresh read for a one-line change | merges by hand |
+| a shared script, logic over ~100 lines, privacy or security | CI, tests for each new branch | `pr-review` | no |
+| hooks, install, workflows, anything that publishes | CI, tests, the rendered result looked at | `pr-review`, or one fresh read for a one-line change | merges by hand |
 
 **Before any pull request, the author runs the three lenses alone**, one line each, so most findings never reach a
 reviewer: grug (is there a simpler version that does the same job; say no to the abstraction), Ousterhout (does a
 decision leak into the callers; is the interface smaller than what it hides), maintainability (will the next reader
 find it, is every new branch tested, does the name say what it does). A fresh read applies the same three questions.
 
-## Review by three
+## PR review (the required check)
 
-Three reviewers with different opinions review each pull request apart, their consensus stands in for a review
-by hand, and only the taste calls are asked about. Agents judge; `scripts/review3.py` holds everything with one right
-answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit status and the merge gate.
+Each pull request of executable code gets one review before merge, gated on evidence that ran, never on a vote. The
+rules every reader follows live in `REVIEW.md` at the repo root, which hosted reviewers such as Claude Code Review
+also read. Three scripts split the work: `scripts/pr_review.py` is the GitHub side (prep, post, the `pr-review` commit
+status, the merge gate), `scripts/pr_review_checks.py` is the review (cheap checks, routing, GPT's read, repros, the
+gate), and `scripts/pr-review.js` is the Workflow that runs the readers apart.
 
-- **When it runs, when it does not**: a run costs about 600k tokens even on a 2-file diff, so it is for code that
-  executes and can fail silently: scripts, hooks, workflows, CI, install and publish paths, privacy and security checks,
-  and logic changes over about 100 lines. Wording, docs, skill text, data, renames the tests cover and reverts merge on
-  green CI with `gh pr merge N --squash --admin`; the required `review-3` check stays for the rest.
-- **Run it**: `review3.py prep ACCOUNT/REPO N --repo-dir CLONE`, then do what it prints: the exact `Workflow` call,
-  which names the `review-3.js` beside review3.py by its path and hands it review3.py's own path as `script` (one
-  install path, `CLAUDE_CONFIG_DIR` included, no link to keep), then `review3.py ready RUN`. If the head was
-  already reviewed, prep prints only the ready command. A link in `$CLAUDE_CONFIG_DIR/workflows/` only adds
-  the name `review-3`.
-- **Three schools, separate contexts**: grug (no to abstraction, the 80/20, integration tests), Ousterhout (deep
-  modules, leakage, design it twice) and maintainability (the table above, starting from the audit delta). They
-  disagree on purpose, on function length most of all. Each finds alone, at most 8 findings, then votes blind on the
-  other two schools' findings without knowing who raised them.
-- **Consensus is counted in code** (`review3_test.py` pins it, and runs the gate through a fake `gh`;
-  `review-3.test.mjs` runs the workflow on stub agents): 2 of 3 agreeing is a finding to act on; 2 of 3 calling it
-  important blocks; 1 of 3 is a taste call, listed and never blocking. Consensus rows from different reviewers in one
-  file within 3 lines of each other, the same line included, merge into one row that names the others under "Also
-  raised as" (one run cited one bug at `:82` and `:84`); one reviewer's own rows never merge, and a taste call stays
-  its own row.
-  A finding outside the diff, such as a doc the PR left stale, goes in the review body, not inline.
-- **Built pages are judged at their script**: prep lists the pages `code_audit.py` traces to a builder in
-  `generated.txt` and drops them from the diff the reviewers read. On a first run a 5k-line built page was most of
-  the 814k tokens.
-- **One review on the PR, event COMMENT**: verdict, a consensus table, a "Taste calls" table (reviewer, position, why,
-  the other two), inline comments on consensus lines only, the audit delta folded. Reviewers never approve or block.
-- **The gate lives on GitHub**: prep sets the `review-3` commit status to pending on the head; post sets success at 0
-  blocking or failure otherwise, linked to the review. Require `review-3` on the default branch (strict off, admins
-  not enforced) and the merge button waits for a review of the current head, while an admin merge can still override on
-  purpose. Where the branch cannot require it (no protection, or a private repo on the free plan, which GitHub Pro
-  would lift), prep makes the PR a draft and post readies it only at 0 blocking on the reviewed head; after the
-  fixes, `gh pr ready` starts the next round. The lesson behind it: a PR was merged from the web page while its second
-  review ran, and that review found 5 blockers; a gate only protects a merge that waits for it.
-- **It starts itself**: `scripts/review3-hook.py` is a PostToolUse hook on Bash. After `gh pr create`, `gh pr ready`
-  or a push, when the PR is open, not a draft, in a repo the gh user owns, and its head has no `review-3` status yet,
-  it adds one line telling the session to review it. It reads GitHub's records, never local git or the push output
-  (`git push -q` prints nothing): the head's status, and the PR branch's commit while the PR lags a moment behind a
-  push. On every other command it prints nothing (about 45 ms). Keep a PR in draft while pushing fixes; `gh pr ready`
+- **When it runs, when it does not**: a run costs about 250-350k tokens, so it is for code that executes and can fail
+  silently: scripts, hooks, workflows, CI, install and publish paths, privacy and security checks, and logic changes
+  over about 100 lines. Wording, docs, skill text, data, renames the tests cover and reverts merge on green CI with
+  `gh pr merge N --squash --admin`; the required `pr-review` check stays for the rest.
+- **Run it**: `pr_review.py prep ACCOUNT/REPO N --repo-dir CLONE`, then do what it prints: `pr_review_checks.py route
+  RUN` (the cheap checks, then the exact `Workflow` call for the `pr-review.js` beside it, with `post: true`), then
+  `pr_review.py ready RUN`. Run folders live in `<config>/pr-review/`. If the head was already reviewed, prep prints
+  only the ready command.
+- **Cheap checks first**: syntax, and each changed file's own tests and `--test`/`--self-test` flag, on scratch copies
+  of the head and the base. A check failing on the head only blocks, whatever the readers say.
+- **Two correctness reads from two model families, apart**: GPT through the Codex CLI (`pr_review_gpt.py`, high
+  reasoning effort) and a Claude reader briefed on failure paths ("what if this call fails, or exits 0 without doing
+  its job?") and on callers, stubbing outside tools in its repros. A safety reader joins only when the diff touches
+  hooks, CI, install, publish, privacy, dependencies or a subprocess, network or secret line. No other roles:
+  specialists added almost nothing over one correctness judge (arXiv 2511.16708); simplicity is left to the audit.
+- **A finding blocks only when its repro reproduces.** Each reader gives at most 5 findings, each with a repro (one
+  shell command and an `expect` string); `verify` runs every important one on its own sandboxed copy of the head (no
+  network, no writes outside its folder). Reproduced is blocking; anything else is a listed claim; nits once. One
+  round. `pr_review_checks_test.py`, `pr_review_gpt_test.py` and `pr-review.test.mjs` pin these rules.
+- **GPT sees the code, so a private repo is its owner's call**: prep records `isPrivate` in `pr.json`, and GPT reads
+  only a public repo's code unless the machine's owner has created `<config>/pr-review/gpt-private-ok`, a file outside
+  the skill so one owner's yes never ships to anyone else. Without the CLI or a login, GPT is skipped and the Claude
+  reader stands alone; the review says so.
+- **One review on the PR, event COMMENT**: blockers with each repro and its output, claims, nits, checks and new audit
+  lines; inline comments on blockers and claims only. Reviewers never approve or block. On this repo the post refuses
+  if a private word appears.
+- **The gate lives on GitHub**: prep sets the `pr-review` commit status to pending on the head; post sets success at 0
+  blocking or failure otherwise, linked to the review. Require `pr-review` on the default branch (strict off, admins
+  not enforced) and the merge button waits for a review of the current head, while an admin merge can still override
+  on purpose:
+  `gh api -X PUT repos/O/R/branches/main/protection --input -` with `{"required_status_checks":{"strict":false,
+  "contexts":["pr-review"]},"enforce_admins":false,"required_pull_request_reviews":null,"restrictions":null}`.
+  Where the branch cannot require it (no protection, or a private repo on the free plan), prep makes the PR a draft
+  and post readies it only at 0 blocking on the reviewed head. The lesson behind it: a PR was merged from the web page
+  while its second review ran, and that review found 5 blockers; a gate only protects a merge that waits for it.
+- **It starts itself**: `scripts/pr-review-hook.py` is a PostToolUse hook on Bash. After `gh pr create`, `gh pr ready`
+  or a push, when the PR is open, not a draft, in a repo the gh user owns, and its head has no `pr-review` status yet,
+  it adds one line telling the session to review it. It reads GitHub's records, never local git or the push output.
+  On every other command it prints nothing (about 45 ms). Keep a PR in draft while pushing fixes; `gh pr ready`
   starts the review. The installer does not add it, because each review costs real tokens:
 
   ```json
   "PostToolUse": [{ "matcher": "Bash", "hooks": [{ "type": "command", "timeout": 15,
-    "command": "python3 \"$HOME/.claude/skills/code-practice/scripts/review3-hook.py\"" }] }]
+    "command": "python3 \"$HOME/.claude/skills/code-practice/scripts/pr-review-hook.py\"" }] }]
   ```
 - **Ready is a gate a program can fail**: open, not a draft, based on the default branch, no conflicts, the review
-  covers the current head, 0 blocking, CI not failing or running. Other open PRs on the same files and uncommitted edits
-  in worktrees print as warnings with a merge order. Then, after a yes,
+  covers the current head, 0 blocking, CI not failing or running. Other open PRs on the same files and uncommitted
+  edits in worktrees print as warnings with a merge order. Then, after a yes,
   `gh pr merge N --squash --match-head-commit SHA`.
-- **Why this shape**: hosted review bots never approve, post inline plus a summary, and verify before posting; the
-  noisiest tools catch the most and get read the least, so findings are capped and 1 of 3 never blocks; correlated
-  judges fail together, so contexts stay separate and votes blind.
+- **Measure a change to the review on known bugs**: `pr_review_bench.py` scores every round in a run folder as
+  blocking, listed or missed against the bugs in `pr_review_bench.json` (start from `pr_review_bench.example.json`;
+  add a bug only after its repro ran). On four known bugs (2026-12-14), a three-school vote blocked 3 and listed 1 at
+  1.47M tokens over two PRs; this review blocked 3 and listed 1 at 0.60M. Four bugs is a small bench: add each bug a
+  review misses.
+- **Why this shape**: hosted review bots never approve, post inline plus a summary, and verify before posting;
+  deterministic checks gate first; the noisiest tools catch the most and get read the least, so findings are capped.
+  A vote is itself a trap: it once set aside a real, reproducible id collision 0 of 3, so the gate became evidence
+  that ran.
 
 ## One home per helper
 
@@ -286,7 +296,9 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
 
 - **Superseded experiments retire to an `archive/` folder** inside the area they came from, with a one-line note of
   what replaced them, so the top level shows only what runs today.
-- **Names say the job** (`upscale.py`, `latent.py`), not the iteration (`v3`, `new`, `final2`); a version belongs in git.
+- **Names say the job** (`upscale.py`, `latent.py`), not the iteration (`v3`, `new`, `final2`) or the method of the
+  day; a version belongs in git. A review named for how many reviewers voted went stale when the method changed; it
+  became `pr-review`, what a newcomer sees it do (2026-12-14).
 - **The README's file table matches the tree**: every file it names exists, and every top-level file has a row.
 - **Generated output, caches and models stay outside git** in ignored folders.
 - **A Pages site's pictures: masters out, web copies in.** The page can serve only what the repo holds, so commit a
@@ -301,9 +313,9 @@ answer: the PR's facts, the 2-of-3 tally, the one GitHub review, the commit stat
 2026-11-19, ex. lessons from visual design carried into code organisation: easy to read, logical flow, minimal
 redundancy, one thing at a time; the design-rules table and `code_audit.py`, and the Pages pictures rule. 2026-10-25,
 on an art project's code folder: an organised repo with no redundant code. 2026-10-26: clean code, refactors and
-organisation; renamed from code-organization the same day; cases from the lessons inbox. 2026-11-21: review by three,
-`review3.py` and the `review-3` workflow; 2026-11-22: the `review-3` commit status, the hook, near-twin merging and
-built pages left out. 2026-12-01: PEP and Python practice; the Python section, from an audit of 97 `.py` files (22k
+organisation; renamed from code-organization the same day; cases from the lessons inbox. 2026-11-21: a review by three
+schools voting 2 of 3; 2026-11-22: its required commit status, the hook and built pages left out. 2026-12-14: the vote
+retired for `pr-review`, gated on checks and reproduced repros, with `REVIEW.md` as the one rule set. 2026-12-01: PEP and Python practice; the Python section, from an audit of 97 `.py` files (22k
 lines): 120 not 79, the density and the hand-formatting kept, black and stock pycodestyle off, and the real smells
 named as what to catch. 2026-12-01, ex. preventing embarrassing code: the Plain code section and `slop_check.py`, debug
 leftovers a gate, the rest a review lens. 2026-12-01: where imports go; the imports rule in the Python section: top and

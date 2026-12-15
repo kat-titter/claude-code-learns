@@ -275,11 +275,12 @@ install.sh               set up, or undo, in one command
 skills/capture-lesson/   the skill that writes skills, with its hooks
 skills/prompt-practice/  briefs from rough requests, and a nudge for advice
 skills/workflow-design/  loops inside a graph, with a working template
-skills/code-practice/    clean code, a tidy repo, review by three
+skills/code-practice/    clean code, a tidy repo, the pr-review check
 skills/judgement-calls/  what to do when two lessons disagree
 skills/*/                36 example skills, installed with --examples
 templates/, *.example*   starting points the installer copies
 coding-skills.md         every skill, one line each
+REVIEW.md                what blocks a merge, for every reviewer
 index.html               the explainer page: the design and the research
 AGENTS.md                the map, invariants, checks and merge lanes
 tests/, .github/         the eight checks every pull request runs
