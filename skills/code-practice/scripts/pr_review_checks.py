@@ -205,8 +205,10 @@ def route_vantages(patch, files, readers=None):
 
 # ---- checks: what a program can say before any agent reads, run on scratch copies of head/ and base/ ----
 
-SELF_TEST_FLAG = re.compile(  # through argparse, or read from sys.argv (pr-review-hook.py's `sys.argv[1:] == ["--test"]`)
-    r"""(?:add_argument\(\s*|sys\.argv\[1:\]\s*==\s*\[\s*)["'](--self-test|--selftest|--test)["']""")
+# a self-test flag through argparse, or compared with sys.argv as pr-review-hook.py does; on a code line only, so a
+# comment that names one never turns a script into a check
+SELF_TEST_FLAG = re.compile(
+    r"""^[^#\n]*(?:add_argument\(\s*|sys\.argv\[1:\]\s*==\s*\[\s*)["'](--self-test|--selftest|--test)["']""", re.MULTILINE)
 
 
 def check_commands(paths, head):

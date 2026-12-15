@@ -443,7 +443,10 @@ def cap_and_flag_cases():
         code = cli("gate", run).returncode
         why = json.loads((run / "evidence" / "gate.json").read_text())["incomplete"]
     unrun = [r["command"] for r in rows if ev.check_kind(r) == "unrun"]
+    comment = 'x = 1  # a hook reads sys.argv[1:] == ["--test"]\n'
     return [("a --test flag read from sys.argv is a check", "python3 'h.py' --test" in [r["command"] for r in rows]),
+            ("a comment naming a --test flag is not one", not ev.SELF_TEST_FLAG.search(comment)
+             and not ev.SELF_TEST_FLAG.search((HERE / "pr_review_checks.py").read_text())),
             ("tests past the cap are rows marked not run, never silently dropped", unrun == ["python3 'h.py' --test"]),
             ("a dropped test makes the review incomplete", code == 1 and any("test(s) not run: past the" in w for w in why))]
 
