@@ -227,17 +227,20 @@ gate), and `scripts/pr-review.js` is the Workflow that runs the readers apart.
   specialists added almost nothing over one correctness judge (arXiv 2511.16708); simplicity is left to the audit.
 - **A finding blocks only when its repro reproduces.** Each reader gives at most 5 findings, each with a repro (one
   shell command and an `expect` string); `verify` runs every important one on its own sandboxed copy of the head (no
-  network, no writes outside its folder). Reproduced is blocking; anything else is a listed claim; nits once. One
+  network, no writes outside its folder, no reads of the user's files; key and token shapes scrubbed from output;
+  without a sandbox nothing runs). Reproduced is blocking; anything else is a listed claim; nits once. One
   round. `pr_review_checks_test.py`, `pr_review_gpt_test.py` and `pr-review.test.mjs` pin these rules.
 - **GPT sees the code, so a private repo is its owner's call**: prep records `isPrivate` in `pr.json`, and GPT reads
   only a public repo's code unless the machine's owner has created `<config>/pr-review/gpt-private-ok`, a file outside
   the skill so one owner's yes never ships to anyone else. Without the CLI or a login, GPT is skipped and the Claude
   reader stands alone; the review says so.
 - **One review on the PR, event COMMENT**: blockers with each repro and its output, claims, nits, checks and new audit
-  lines; inline comments on blockers and claims only. Reviewers never approve or block. On this repo the post refuses
+  lines; inline comments on blockers and claims only, and only on lines the diff shows (GitHub refuses the whole set
+  otherwise; the rest say "outside the diff" in the report). Reviewers never approve or block. On this repo the post refuses
   if a private word appears.
 - **The gate lives on GitHub**: prep sets the `pr-review` commit status to pending on the head; post sets success at 0
-  blocking or failure otherwise, linked to the review. Require `pr-review` on the default branch (strict off, admins
+  blocking on a complete review, error when it could not finish (no correctness read, repros on another folder, no
+  sandbox), failure otherwise, linked to the review. Require `pr-review` on the default branch (strict off, admins
   not enforced) and the merge button waits for a review of the current head, while an admin merge can still override
   on purpose:
   `gh api -X PUT repos/O/R/branches/main/protection --input -` with `{"required_status_checks":{"strict":false,

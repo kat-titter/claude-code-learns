@@ -179,7 +179,7 @@ last and only where a mistake is hard to undo.
    line each. `pr-review` runs in a local session under the rules in `REVIEW.md`: cheap checks on head and base first,
    then GPT and a Claude failure-path reader apart (a safety reader when the diff touches what can leak or run); a
    finding blocks only when its repro reproduces on a sandboxed copy of the head, and `pr_review.py` posts one comment
-   review. It sets the `pr-review` commit status on the head, the check `main` requires: pending while it runs, success at 0 blocking, failure otherwise. A
+   review. It sets the `pr-review` commit status on the head, the check `main` requires: pending while it runs, success at 0 blocking on a complete review, error or failure otherwise. A
    push leaves the new head with no status, so the merge button waits for a fresh review; an admin merge can still override
    on purpose. The code-practice hook starts it after `gh pr create`, `gh pr ready` or a push; without the hook, a
    fresh session, not the one that wrote the change, runs it by hand. `/code-review high --comment <PR#>` is a second

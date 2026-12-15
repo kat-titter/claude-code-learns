@@ -6,9 +6,12 @@ call and a secret-shaped line route to safety; 160 added lines in a new file sta
 signature and a CLI flag ride in correctness's reason as a hint (no finder of their own); a dependency file routes to
 safety; every reason names its trigger. Checks: a syntax error on the head only blocks, a
 test failing on head and base does not, a new file's failing test blocks, a passing --test flag is run and passes. Gate: important + reproduced blocks; not reproduced, exit 127
-or no repro is a claim, a safety one flagged for the person; nits from two vantages 2 lines apart are one row; a torn
-found.json exits 1. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
-its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers. GPT (a fake `codex`, pr_review_gpt_test.py's): a
+or no repro is a claim, a safety one flagged for the person; a record for another repro under a reused id is not
+run; nits from two vantages 2 lines apart are one row; a torn found.json exits 1; no correctness read (Claude dead, no
+gpt.json) is incomplete, never success; a blocker off the diff gets no inline comment. Checks: a new failing test
+beside a source the base has blocks. Safety: a printed key or token is scrubbed; a sandboxed command cannot read the
+home folder; without sandbox-exec nothing runs and the review is incomplete. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
+its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers, and a fix verified in another folder never passes the head. GPT (a fake `codex`, pr_review_gpt_test.py's): a
 good answer keeps its repros, one without exits 5, no login 3, a private repo 6.
 """
 import contextlib
@@ -116,9 +119,37 @@ def finding(id_, vantage="correctness", severity="important", command="echo BUG"
             "why": "w", "fix": "f", "repro": {"command": command, "expect": expect}}
 
 
-def record(id_, exit_code=0, ran=True, reproduced=True):
-    return {"id": id_, "command": "c", "exit_code": exit_code, "output_tail": "BUG", "ran": ran,
+def record(id_, exit_code=0, ran=True, reproduced=True, command="echo BUG", expect="BUG"):
+    return {"id": id_, "command": command, "expect": expect, "exit_code": exit_code, "output_tail": "BUG", "ran": ran,
             "reproduced": reproduced}
+
+
+@contextlib.contextmanager
+def fixed_commands_unconfined():
+    """On a machine with no sandbox-exec (the CI runner), this file's own fixed commands run as plain bash so the
+    runner and gate stay tested there; the review itself never runs PR code that way (no_sandbox_cases pins it)."""
+    if ev.confined():
+        yield
+        return
+    saved = ev.confined, ev.sandbox
+    ev.confined, ev.sandbox = (lambda: True), (lambda cmd, folder: ["bash", "-c", cmd])
+    try:
+        yield
+    finally:
+        ev.confined, ev.sandbox = saved
+
+
+@contextlib.contextmanager
+def no_sandbox():
+    """This process as a machine without sandbox-exec, outside any review sandbox."""
+    saved, inside = ev.shutil.which, os.environ.pop(ev.INSIDE, None)
+    ev.shutil.which = lambda name: None
+    try:
+        yield
+    finally:
+        ev.shutil.which = saved
+        if inside is not None:
+            os.environ[ev.INSIDE] = inside
 
 
 def ids(rows):
@@ -127,10 +158,11 @@ def ids(rows):
 
 def gate_cases():
     findings = [finding("c1"), finding("c2"), finding("s1", "safety"), finding("i1", "interface", command=""),
+                finding("c9", command="echo OK", expect="BUG"),
                 finding("g1", "simplicity", "nit", line=10), finding("i2", "interface", "nit", line=12),
                 finding("g2", "simplicity", "nit", line=40), finding("g3", "simplicity", "nit", line=41)]
     results = {"c1": record("c1"), "c2": record("c2", reproduced=False),
-               "s1": record("s1", 127, ran=False, reproduced=False)}
+               "s1": record("s1", 127, ran=False, reproduced=False), "c9": record("c9")}  # c9's record ran echo BUG
     rows = ev.gate_rows(findings, results, ["a.py:1 focus"], ["interface"])
     claim = {r["id"]: r for r in rows["claims"]}
     nits = {r["id"]: r["also"] for r in rows["nits"]}
@@ -142,13 +174,14 @@ def gate_cases():
         ("a safety repro that exits 127 is a claim for the person", claim["s1"]["why"] == "could not run: exit 127"
          and claim["s1"]["for_person"]),
         ("important with no repro is a claim", claim["i1"]["why"] == "no repro" and not claim["i1"]["for_person"]),
+        ("a record for another repro under the same id is not this finding's run", claim["c9"]["why"] == "not run"),
         ("two nits from two vantages 2 lines apart are one row", nits.get("g1") == ["interface"] and "i2" not in nits),
         ("one vantage's own nits never merge", nits.get("g2") == [] and nits.get("g3") == []),
         ("the audit is listed as it stands", rows["audit"] == ["a.py:1 focus"]),
         ("a missing vantage has its fixed reason", rows["missing"] == [{"vantage": "interface",
                                                                          "why": ev.MISSING_DEFAULT}]),
         ("the report shows the blocker's command, exit and output",
-         "**c1** t c1: exit 0\n\n````bash\nc\n````\n\n````text\nBUG\n````" in md),
+         "**c1** t c1: exit 0\n\n````bash\necho BUG\n````\n\n````text\nBUG\n````" in md),
     ]
 
 
@@ -222,15 +255,106 @@ def only_blocking_cases():
         bug = finding("c1", command="cat state.txt", expect="BUG")
         claim = finding("c2", command="echo round; date +%N", expect="never")
         run = make_run(tmp, [bug, claim], {"state.txt": "BUG\n"})
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "badcafe", "repo": "o/r", "number": 1, "files": []}))
         first, _ = verified(run)
         cli("gate", run)
         fixed = Path(tmp, "fixed")
         fixed.mkdir()
         (fixed / "state.txt").write_text("ok\n")
         second, said = verified(run, head=fixed, only_blocking=True)
+        gated = cli("gate", run).returncode
+        cleared = not json.loads((run / "evidence" / "gate.json").read_text())["blocking"]
         return [("--only-blocking reruns only the blockers", "verify: 1 repro(s)" in said
                  and second["c2"] == first["c2"] and first["c1"]["reproduced"] and not second["c1"]["reproduced"]),
-                ("after the fix the gate exits 0", cli("gate", run).returncode == 0)]
+                ("a fix verified in another folder clears the blocker but never passes the reviewed head",
+                 gated == 1 and cleared and not passes(run)
+                 and str(fixed.resolve()) in " ".join(verdict(run)["incomplete"]))]
+
+
+def verdict(run):
+    return json.loads((run / "verdict.json").read_text())
+
+
+def passes(run):
+    return ev.load(HERE / "pr_review.py").final_status(verdict(run))[0] == "success"
+
+
+def correctness_read_cases():
+    """No success unless a correctness read finished: the Claude finder (found.json, correctness not missing) or GPT."""
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [])
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
+        write_found(run, [], missing=["correctness"])
+        dead = cli("gate", run).returncode, passes(run)
+        (run / "evidence" / "gpt.json").write_text(json.dumps({"findings": [], "count": 0, "line_sum": 0}))
+        gpt_read = cli("gate", run).returncode, passes(run)
+        (run / "evidence" / "gpt.json").unlink()
+        (run / "evidence" / "found.json").unlink()
+        absent = cli("gate", run).returncode, passes(run)
+        return [("both correctness readers dead: gate exits 1 and the status is not success", dead == (1, False)),
+                ("GPT's read alone is a finished correctness read", gpt_read == (0, True)),
+                ("no found.json and no gpt.json: not a pass", absent == (1, False))]
+
+
+def no_sandbox_cases():
+    """Without sandbox-exec, outside a review sandbox: nothing runs, every check and repro is recorded as not run, and
+    the review is incomplete."""
+    with tempfile.TemporaryDirectory() as tmp, no_sandbox():
+        marker = Path(tmp, "ran.txt")
+        run = make_run(tmp, [finding("c1", command=f"touch '{marker}'; echo BUG")], {"a.py": "x = 1\n"})
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
+                                                 "files": ["a.py"]}))
+        try:
+            ev.sandbox("true", Path(tmp))
+            refused = False
+        except SystemExit as e:
+            refused = str(e) == ev.NO_SANDBOX
+        with contextlib.redirect_stdout(io.StringIO()):
+            checks = ev.run_checks(run)
+        got, _ = verified(run)
+        code = cli("gate", run).returncode
+        return [("no sandbox-exec: sandbox() refuses rather than return plain bash", refused),
+                ("no sandbox-exec: checks are recorded as not run", [ev.check_kind(r) for r in checks] == ["unrun"]),
+                ("no sandbox-exec: a repro is not run", got["c1"]["refused"] and not marker.exists()),
+                ("no sandbox-exec: the gate exits 1 and the verdict is incomplete, not a pass",
+                 code == 1 and verdict(run)["incomplete"] and not passes(run))]
+
+
+def secret_cases():
+    """A key or token in a check's or repro's output never reaches review.md, comments.json or the evidence."""
+    pem = "OPENSSH " + "PRIVATE KEY-----"  # in two parts, so the repo's own secret scan does not flag this file
+    key = f"-----BEGIN {pem}\nAAAAleaked\n-----END {pem}"
+    token = "ghp_" + "a1" * 18
+    with tempfile.TemporaryDirectory() as tmp:
+        run = make_run(tmp, [finding("c1", command=f"printf '%s\\n' '{token}' BUG", line=1)],
+                       {"x_test.py": f"print({key!r}); raise SystemExit(1)\n"})
+        (run / "diff.patch").write_text(patch("a.py", "+x = 1"))
+        (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
+                                                 "files": ["x_test.py"]}))
+        with contextlib.redirect_stdout(io.StringIO()):
+            ev.run_checks(run)
+            ev.verify(run)
+        cli("gate", run)
+        posted = (run / "review.md").read_text() + (run / "comments.json").read_text()
+        tails = json.loads((run / "evidence" / "checks.json").read_text()) + json.loads(
+            (run / "evidence" / "verify.json").read_text())["results"]
+        kept = posted + "".join(r["output_tail"] for r in tails)  # the repro's own command stays as written, locally
+        return [("a printed private key and a GitHub token are redacted from what is posted and from kept output",
+                 "AAAAleaked" not in kept and token not in kept and "[redacted: key or token shape]" in posted)]
+
+
+def sandbox_read_case():
+    """Under sandbox-exec a check or repro cannot read the user's files (a key in the home folder)."""
+    if not shutil.which("sandbox-exec") or os.environ.get(ev.INSIDE):
+        return []
+    secret_dir = Path(tempfile.mkdtemp(dir=Path.home(), prefix=".pr-review-test-"))
+    try:
+        (secret_dir / "id_test").write_text("SECRET_IN_HOME\n")
+        _, out = ev.on_copy(f"cat '{secret_dir / 'id_test'}'; python3 -c 'print(6*7)'", HERE, [], 30)
+        return [("sandboxed: a file in the home folder cannot be read, and python3 still runs",
+                 "SECRET_IN_HOME" not in out and "42" in out)]
+    finally:
+        shutil.rmtree(secret_dir)
 
 
 def contract_case():
@@ -287,19 +411,26 @@ def gpt_cases():
     ]
 
 
+def new_test_case(row):
+    return ("a new failing test beside a source the base has blocks (base presence by the test's own path)",
+            ev.check_kind(row) == "blocking" and not row["base_present"])
+
+
 def check_cases():
     """route's cheap checks on a temp RUN with head/ and base/, then the gate over them."""
     head_files = {"a.py": "def f(:\n", "b.py": "x = 1\n", "b_test.py": "raise SystemExit('b broken')\n",
                   "c.py": "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--test')\n",
-                  "d.py": "y = 2\n", "d_test.py": "assert False, 'd broken'\n"}
+                  "d.py": "y = 2\n", "d_test.py": "assert False, 'd broken'\n",
+                  "e.py": "z = 3\n", "e_test.py": "assert False, 'e broken'\n"}
     base_files = {"a.py": "def f():\n    pass\n", "b.py": "x = 1\n", "b_test.py": "raise SystemExit('b broken')\n",
-                  "c.py": head_files["c.py"]}
+                  "c.py": head_files["c.py"], "e.py": "z = 2\n"}
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [], head_files)
         (run / "base").mkdir()
         for name, text in base_files.items():
             (run / "base" / name).write_text(text)
-        (run / "pr.json").write_text(json.dumps({"files": ["a.py", "b.py", "c.py", "d.py"], "repo": "o/r", "number": 1}))
+        (run / "pr.json").write_text(json.dumps({"files": ["a.py", "b.py", "c.py", "d.py", "e.py", "e_test.py"],
+                                                 "repo": "o/r", "number": 1}))
         with contextlib.redirect_stdout(io.StringIO()):
             rows = {r["command"]: r for r in ev.run_checks(run)}
         kind = {c: ev.check_kind(r) for c, r in rows.items()}
@@ -309,23 +440,36 @@ def check_cases():
         return [
             ("checks: syntax first, then each file's own test and --test flag", list(rows) == [
                 "python3 -m py_compile 'a.py'", "python3 -m py_compile 'b.py'", "python3 -m py_compile 'c.py'",
-                "python3 -m py_compile 'd.py'", "python3 'b_test.py'", "python3 'c.py' --test", "python3 'd_test.py'"]),
+                "python3 -m py_compile 'd.py'", "python3 -m py_compile 'e.py'", "python3 -m py_compile 'e_test.py'",
+                "python3 'b_test.py'", "python3 'c.py' --test", "python3 'd_test.py'", "python3 'e_test.py'"]),
             ("a syntax error on the head only blocks", kind["python3 -m py_compile 'a.py'"] == "blocking"),
             ("a test failing on head and base does not block", kind["python3 'b_test.py'"] == "both"),
             ("a passing --test flag passes", kind["python3 'c.py' --test"] == "pass"),
             ("a new file's failing test blocks (no base to compare)", kind["python3 'd_test.py'"] == "blocking"
              and not rows["python3 'd_test.py'"]["base_present"]),
+            new_test_case(rows["python3 'e_test.py'"]),
             ("the gate blocks on failing checks and lists all of them", gate.returncode == 1
-             and sorted(r["vantage"] for r in g["blocking"]) == ["checks", "checks"] and len(g["checks"]) == 7
+             and sorted(r["vantage"] for r in g["blocking"]) == ["checks"] * 3 and len(g["checks"]) == 10
              and "## Checks (run before any agent)" in md and "fails on both, not blocking" in md),
         ]
+
+
+def diff_cases(run, comments):
+    """Inline comments sit only on the diff's new side; the rest are marked in review.md."""
+    return [("a blocker off the diff's new side stays in review.md, marked, and gets no inline comment",
+             "`b.py:40` (outside the diff)" in (run / "review.md").read_text()
+             and all(c["path"] == "a.py" for c in comments)),
+            ("new_side_lines: '+' and context lines from the hunk start, never removed lines",
+             ev.new_side_lines((run / "diff.patch").read_text()) == {("a.py", n) for n in range(3, 11)})]
 
 
 def handoff_case():
     """gate on a RUN with pr.json writes the files pr_review.py post and ready read, and pr_review reads its counts."""
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [finding("c1", line=4), finding("c2", command="echo ok", line=9),
-                             finding("c3", "correctness", "nit", line=20)])
+                             finding("c3", "correctness", "nit", line=20), finding("c4", file="b.py", line=40)])
+        (run / "diff.patch").write_text("diff --git a/a.py b/a.py\n--- a/a.py\n+++ b/a.py\n@@ -3,3 +3,8 @@\n"
+                                        + " x\n+y\n" * 4 + "-gone\n")
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1, "files": []}))
         with contextlib.redirect_stdout(io.StringIO()):
             ev.verify(run)
@@ -334,20 +478,24 @@ def handoff_case():
         comments = json.loads((run / "comments.json").read_text())
         pr_review = ev.load(HERE / "pr_review.py")
         return [("gate hands pr_review.py a verdict: head, rows with blocking flags, counts", t["head_sha"] == "abc1234"
-                 and [(r["id"], r["blocking"]) for r in t["rows"]] == [("c1", True), ("c2", False), ("c3", False)]
-                 and (t["blocking"], t["claims"], t["nits"]) == (1, 1, 1)),
+                 and [(r["id"], r["blocking"]) for r in t["rows"]] == [("c1", True), ("c4", True), ("c2", False),
+                                                                      ("c3", False)]
+                 and (t["blocking"], t["claims"], t["nits"]) == (2, 1, 1)),
                 ("review.md is the report; inline comments for the blocker and the claim, not the nit",
-                 (run / "review.md").read_text().startswith("**pr-review: 1 blocking**")
+                 (run / "review.md").read_text().startswith("**pr-review: 2 blocking**")
                  and [c["line"] for c in comments] == [4, 9] and "echo BUG" in comments[0]["body"]),
-                ("pr_review.final_status reads it: failure, 1 blocking · 1 claims · 1 nits",
-                 pr_review.final_status(t) == ("failure", "1 blocking · 1 claims · 1 nits")),
+                *diff_cases(run, comments),
+                ("pr_review.final_status reads it: failure, 2 blocking · 1 claims · 1 nits",
+                 pr_review.final_status(t) == ("failure", "2 blocking · 1 claims · 1 nits")),
                 ("prep's next step is pr_review_checks.py route", "pr_review_checks.py' route" in
                  pr_review.next_steps(run, "o/r", 1) or "pr_review_checks.py route" in pr_review.next_steps(run, "o/r", 1))]
 
 
 def main():
-    results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
-               + check_cases() + handoff_case())
+    with fixed_commands_unconfined():
+        results = (router_cases() + gate_cases() + verify_cases() + torn_case() + contract_case() + gpt_cases()
+                   + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case())
+    results += no_sandbox_cases()
     for name, ok in results:
         print(("ok   " if ok else "FAIL ") + name)
     print(f"pr_review_checks.py: {sum(ok for _, ok in results)} of {len(results)} cases hold")

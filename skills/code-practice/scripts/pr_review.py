@@ -241,8 +241,11 @@ def post(run, again=False):
 
 
 def final_status(t):
-    """The pr-review state and description a verdict earns: success at 0 blocking, failure otherwise."""
+    """The pr-review state and description a verdict earns: success at 0 blocking on a complete review, error when
+    the review could not finish (no correctness read, repros on another folder, no sandbox), failure otherwise."""
     counts = f"{t['blocking']} blocking · {t['claims']} claims · {t['nits']} nits"
+    if t.get("incomplete"):
+        return "error", "incomplete · " + counts
     return ("failure" if t["blocking"] else "success"), counts
 
 
@@ -262,9 +265,10 @@ def publish_verdict(pr, t, url):
         print(f"left #{n} alone: it was {live['state'].lower()} during the review; dropped its draft mark",
               file=sys.stderr)
         return
-    if t["blocking"] or head != t["head_sha"]:
+    if t["blocking"] or t.get("incomplete") or head != t["head_sha"]:
         sh("gh", "pr", "ready", n, "--repo", repo, "--undo")
-        why = f"{t['blocking']} blocking" if t["blocking"] else f"the head moved to {head[:7]} during the review"
+        why = (f"{t['blocking']} blocking" if t["blocking"] else "the review is incomplete" if t.get("incomplete")
+               else f"the head moved to {head[:7]} during the review")
         print(f"kept #{n} a draft: {why}; after the fixes, `gh pr ready {n}` starts the next review", file=sys.stderr)
     else:
         sh("gh", "pr", "ready", n, "--repo", repo)
@@ -354,6 +358,7 @@ def ready(run):
     now = pr_state(pr["repo"], pr["number"])
     default = gh_json("repo", "view", pr["repo"], "--json", "defaultBranchRef")["defaultBranchRef"]["name"]
     blocks, warns = check_blocks(t, now, default)
+    blocks += [f"review incomplete: {why}" for why in t.get("incomplete", [])]  # never a pass, whatever it found
     if not (Path(run) / "posted.json").exists():  # a verdict nobody can read on GitHub is not a review
         blocks.insert(0, f"the review was never posted: run pr_review.py post {run}")
     warns += collisions(pr, now)

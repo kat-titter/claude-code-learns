@@ -15,15 +15,19 @@ path. The rules every reader follows are in REVIEW.md at the repo root.
                                      6 private repo nobody allowed)
   verify RUN [--head DIR] [--only-blocking]
                                      run each important finding's repro on a scratch copy of head/ (or of DIR after
-                                     a fix) -> evidence/verify.json; --only-blocking reruns only gate.json's blockers
+                                     a fix) -> evidence/verify.json; --only-blocking reruns only gate.json's blockers.
+                                     Repros run on DIR make the verdict incomplete: a local check, not one on the head
   gate   RUN                         found + gpt + verify + audit -> evidence/gate.json and review.md; exit 0 at 0
-                                     blocking, 1 otherwise
+                                     blocking on a complete review, 1 otherwise
 
 Rules: blocking = important AND reproduced, or a cheap check that fails on the head and not on the base. An
 important finding whose repro was not run, could not run, did not show the bug or is missing is a claim, listed and
 never blocking; a safety claim that could not be run goes to the person. Nits are listed once (rows in one file
 within NEAR lines from different readers merge). Maintainability is never an agent: audit_new.txt is listed as it
-stands. Nothing is decided by vote or by an agent's opinion. One round.
+stands. A review is incomplete, and never passes, when no correctness read finished, when its repros ran on a
+folder other than the reviewed head, or when checks and repros were refused for want of a sandbox. A verify record
+counts only for the finding whose command and expect it ran. Inline comments sit only on the diff's new-side lines.
+Nothing is decided by vote or by an agent's opinion. One round.
 
 Readers: correctness always runs twice, apart: GPT (its own read) and a Claude finder that walks failure paths and
 callers. Safety runs only when the diff touches what can leak or run. No role finders beyond that: role-prompted
@@ -33,7 +37,8 @@ fails and is reported as success; the Claude finder's failure-path brief is ther
 
 Repros: REPRO_CONTRACT below is what every finder is told. Each runs with bash from a fresh tempfile copy of head/
 (never inside RUN, the head or the real repo), REPRO_TIMEOUT_S, HOME = the copy, and under macOS sandbox-exec no
-network and no writes outside its folder. pr_review_checks_test.py pins all of this on fixed cases (exit 1 on drift).
+network, no writes outside its folder and no reads of the user's files (READ_DENY); key and token shapes are scrubbed
+from every output tail. Without sandbox-exec nothing runs: checks and repros are recorded as not run. pr_review_checks_test.py pins all of this on fixed cases (exit 1 on drift).
 """
 import argparse
 import importlib.util
@@ -132,6 +137,25 @@ def diff_lines(patch):
     return new, changed
 
 
+HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+
+
+def new_side_lines(patch):
+    """The patch -> {(path, line)} for every line on the new side of a hunk ('+' or context): the only lines GitHub
+    takes an inline RIGHT-side comment on; one comment off them and it refuses the review's whole set."""
+    path, n, out = None, 0, set()
+    for line in patch.splitlines():
+        hunk = HUNK.match(line)
+        if line.startswith("+++ "):
+            path = line[6:] if line.startswith("+++ b/") else None  # +++ /dev/null: a deleted file has no new side
+        elif hunk:
+            n = int(hunk.group(1))
+        elif path and line[:1] in ("+", " "):
+            out.add((path, n))
+            n += 1
+    return out
+
+
 def first(found):
     return next((reason for reason in found if reason), None)
 
@@ -184,7 +208,8 @@ SELF_TEST_FLAG = re.compile(r"""add_argument\(\s*["'](--self-test|--selftest|--t
 def check_commands(paths, head):
     """Changed paths and the head folder -> [(file, command)]: syntax for each changed code file, then the tests a
     changed file names as its own (itself if it is a test, <stem>_test.py, test_<stem>.py, <stem>.test.mjs beside
-    it) and its --self-test or --test flag. At most MAX_CHECKS, syntax first since it is the cheapest."""
+    it) and its --self-test or --test flag. file is the one the command runs, so the base comparison asks about the
+    test's own path, never the source that found it. At most MAX_CHECKS, syntax first since it is the cheapest."""
     syntax, tests = [], []
     for p in paths:
         if not (head / p).is_file():
@@ -195,7 +220,7 @@ def check_commands(paths, head):
             syntax.append((p, f"node --check {sh(p)}"))
         elif p.endswith((".sh", ".bash")):
             syntax.append((p, f"bash -n {sh(p)}"))
-        tests += [(p, cmd) for cmd in own_tests(p, head)]
+        tests += own_tests(p, head)
     seen, out = set(), []
     for file, cmd in syntax + tests:
         if cmd not in seen:
@@ -213,17 +238,17 @@ def runner(test):
 
 
 def own_tests(p, head):
-    """One changed file -> the commands that test it, from the head's files."""
+    """One changed file -> [(the file each command runs, the command)] that test it, from the head's files."""
     path = Path(p)
     if re.search(r"(_test\.py|\.test\.mjs|\.test\.js)$|(^|/)test_[^/]*\.py$", p):
-        return [runner(p)]
+        return [(p, runner(p))]
     stem, folder = path.name.split(".")[0], path.parent
-    names = [f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js"]
-    found = [runner(str(folder / n)) for n in names if (head / folder / n).is_file()]
+    names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
+    found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
         m = SELF_TEST_FLAG.search((head / p).read_text(errors="replace"))
         if m:
-            found.append(f"python3 {sh(p)} {m.group(1)}")
+            found.append((p, f"python3 {sh(p)} {m.group(1)}"))
     return found
 
 
@@ -239,29 +264,45 @@ def run_checks(run, forbidden=None, timeout_s=CHECK_TIMEOUT_S):
     cmds = check_commands(changed_paths(run), head)
     forbidden = forbidden if forbidden is not None else off_limits(run, head)
     has_base = [base.is_dir() and (base / f).is_file() for f, _ in cmds]
-    jobs = [(head, c) for _, c in cmds] + [(base, c) for (_, c), b in zip(cmds, has_base) if b]
-    with ThreadPoolExecutor(REPRO_WORKERS) as pool:
-        ran = list(pool.map(lambda j: on_copy(j[1], j[0], forbidden, timeout_s), jobs))
-    rows = check_rows(cmds, ran, has_base)
+    if confined():
+        jobs = [(head, c) for _, c in cmds] + [(base, c) for (_, c), b in zip(cmds, has_base) if b]
+        with ThreadPoolExecutor(REPRO_WORKERS) as pool:
+            ran = list(pool.map(lambda j: on_copy(j[1], j[0], forbidden, timeout_s), jobs))
+        rows = check_rows(cmds, ran, has_base)
+    else:
+        rows = refused_rows(cmds, has_base)
     (run / EVID).mkdir(exist_ok=True)
     (run / EVID / "checks.json").write_text(json.dumps(rows, indent=1))
     for r in rows:
-        print(f"check {r['id']}: {r['command']}: head exit {r['exit_code']}, base "
-              f"{r['base_exit'] if r['base_present'] else 'absent'}")
+        print(f"check {r['id']}: {r['command']}: {check_said(r)}")
     return rows
+
+
+def check_said(r):
+    if r.get("refused"):
+        return NO_SANDBOX
+    return f"head exit {r['exit_code']}, base {r['base_exit'] if r['base_present'] else 'absent'}"
+
+
+def refused_rows(cmds, has_base):
+    """No sandbox: PR code never runs unconfined, so each check is a row marked not run; the gate calls it incomplete."""
+    return [{"id": f"k{i + 1}", "file": f, "command": c, "exit_code": None, "base_exit": None, "base_present": b,
+             "output_tail": "", "refused": True} for i, ((f, c), b) in enumerate(zip(cmds, has_base))]
 
 
 def check_rows(cmds, ran, has_base):
     """[(file, cmd)], the head runs followed by the base runs, and which had a base -> checks.json rows."""
     base_codes = iter(code for code, _ in ran[len(cmds):])
     return [{"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code,
-             "base_exit": next(base_codes) if b else None, "base_present": b, "output_tail": out[-OUTPUT_TAIL_CHARS:]}
+             "base_exit": next(base_codes) if b else None, "base_present": b, "output_tail": tail(out)}
             for i, ((file, cmd), (code, out), b) in enumerate(zip(cmds, ran, has_base))]
 
 
 def check_kind(r):
-    """A check row -> 'blocking' (fails on the head, passes on the base or the base has no such file), 'both' (fails
-    on both: older than this PR, or the sandbox), 'pass'."""
+    """A check row -> 'unrun' (refused: no sandbox), 'blocking' (fails on the head, passes on the base or the base
+    has no such file), 'both' (fails on both: older than this PR, or the sandbox), 'pass'."""
+    if r.get("refused"):
+        return "unrun"
     if r["exit_code"] == 0:
         return "pass"
     return "both" if r["base_present"] and r["base_exit"] != 0 else "blocking"
@@ -373,8 +414,9 @@ def read_copy(path):
 
 
 def load_findings(run):
-    """(every finding, Claude's and GPT's, the vantages found.json lists as missing, whether gpt.json exists)."""
-    found = read_copy(run / EVID / "found.json") or {"findings": [], "missing": []}
+    """(every finding, Claude's and GPT's, the vantages found.json lists as missing, whether gpt.json exists). No
+    found.json means no Claude finder finished: correctness is missing."""
+    found = read_copy(run / EVID / "found.json") or {"findings": [], "missing": ["correctness"]}
     gpt = read_copy(run / EVID / "gpt.json")
     return found["findings"] + (gpt["findings"] if gpt else []), found.get("missing", []), gpt is not None
 
@@ -391,16 +433,63 @@ def inside(path, root):
 
 
 INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
+NO_SANDBOX = "not run: no sandbox-exec on this machine, and PR code never runs unconfined"
+# where a user's own files live: a check or repro reads none of them, so a key or token cannot reach its output
+READ_DENY = ("/Users", "/Volumes", "/private/tmp", "/private/var/folders")
+# shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind READ_DENY)
+SECRET_SHAPES = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
+    r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
+    r"|xox[abposr]-[\w-]{10,})|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)
+
+
+def scrub(text):
+    return SECRET_SHAPES.sub("[redacted: key or token shape]", text)
+
+
+def tail(out):
+    """A command's output -> the scrubbed tail the report shows (scrubbed whole first, so a cut never splits a key)."""
+    return scrub(out)[-OUTPUT_TAIL_CHARS:]
+
+
+def confined():
+    """Whether a check or repro can run here: inside this review's sandbox already, or with sandbox-exec to start one."""
+    return bool(os.environ.get(INSIDE)) or bool(shutil.which("sandbox-exec"))
+
+
+def sbpl(path):
+    return '"' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def toolchains(roots):
+    """PATH folders under a READ_DENY root (node under ~/.nvm, ~/.local/bin) -> each one and its lib and libexec
+    siblings, so a check still finds its interpreter; never the home folder itself."""
+    home, out = os.path.realpath(Path.home()), []
+    for entry in filter(None, os.environ.get("PATH", "").split(os.pathsep)):
+        real = Path(os.path.realpath(entry))
+        if not any(inside(real, Path(r)) for r in roots):
+            continue
+        out.append(real)
+        if real.name == "bin" and str(real.parent) != home:
+            out += [real.parent / "lib", real.parent / "libexec"]
+    return out
 
 
 def sandbox(cmd, folder):
-    """bash -c cmd, wrapped by macOS sandbox-exec where it exists: no network, writes only inside folder. A command
-    already inside this review's sandbox (a test of this file, run as a cheap check) runs as plain bash, since
-    sandbox-exec exits 71 when nested and the outer sandbox still holds: its folder contains this one."""
-    if not shutil.which("sandbox-exec") or os.environ.get(INSIDE):
+    """bash -c cmd under macOS sandbox-exec: no network, writes only inside folder, no reads in READ_DENY beyond
+    folder and the PATH's toolchains. A command already inside this review's sandbox (a test of this file, run as a
+    cheap check) runs as plain bash, since sandbox-exec exits 71 when nested and the outer sandbox still holds: its
+    folder contains this one. Without sandbox-exec it refuses: PR code and repros never run unconfined."""
+    if os.environ.get(INSIDE):
         return ["bash", "-c", cmd]
+    if not shutil.which("sandbox-exec"):
+        raise SystemExit(NO_SANDBOX)
+    roots = sorted({*READ_DENY, os.path.realpath(Path.home())})
+    readable = " ".join(f"(subpath {sbpl(p)})" for p in [folder, *toolchains(roots)])
     profile = ("(version 1)(allow default)(deny network*)(deny file-write*)"
-               f'(allow file-write* (subpath "{folder}") (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
+               f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))'
+               f"(deny file-read* {' '.join(f'(subpath {sbpl(r)})' for r in roots)})(allow file-read-metadata)"
+               f'(allow file-read* {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))')
     return ["sandbox-exec", "-p", profile, "bash", "-c", cmd]
 
 
@@ -435,12 +524,15 @@ def on_copy(cmd, tree, forbidden, timeout_s):
 
 
 def reproduce(f, head, forbidden, timeout_s):
-    """One finding's repro on a fresh copy of head -> its verify record."""
-    code, out = on_copy(f["repro"]["command"], head, forbidden, timeout_s)
+    """One finding's repro on a fresh copy of head -> its verify record, bound to the command and expect it ran."""
+    command, expect = f["repro"]["command"], f["repro"]["expect"]
+    record = {"id": f["id"], "command": command, "expect": expect}
+    if not confined():
+        return dict(record, exit_code=None, output_tail="", ran=False, reproduced=False, refused=True)
+    code, out = on_copy(command, head, forbidden, timeout_s)
     ran = code is not None and code not in (126, 127)  # 126/127: bash could not find or start the command
-    expect = f["repro"]["expect"]
-    return {"id": f["id"], "command": f["repro"]["command"], "exit_code": code,
-            "output_tail": out[-OUTPUT_TAIL_CHARS:], "ran": ran, "reproduced": ran and bool(expect) and expect in out}
+    return dict(record, exit_code=code, output_tail=tail(out), ran=ran,
+                reproduced=ran and bool(expect) and expect in out)
 
 
 def runnable(findings):
@@ -467,6 +559,8 @@ def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
     todo, prior = runnable(load_findings(run)[0]), {}
     if only_blocking:
         todo, prior = blockers_only(run, todo)
+    else:
+        (run / EVID / "verify.json").unlink(missing_ok=True)  # a crash below must not leave the last round standing
     forbidden = off_limits(run, head)
     with ThreadPoolExecutor(REPRO_WORKERS) as pool:
         done = list(pool.map(lambda f: reproduce(f, head, forbidden, timeout_s), todo))
@@ -483,8 +577,8 @@ def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
 
 CLAIM_WHY = {"none": "no repro", "unrun": "not run", "timeout": "could not run: timed out",
              "missing": "could not run: exit {code}", "absent": "ran; expect not in its output",
-             "blank": "ran; its repro has no expect string"}
-FOR_PERSON = {"none", "unrun", "timeout", "missing"}  # a safety claim nobody could run goes to the person
+             "blank": "ran; its repro has no expect string", "refused": NO_SANDBOX}
+FOR_PERSON = {"none", "unrun", "timeout", "missing", "refused"}  # a safety claim nobody could run goes to the person
 MISSING_WHY = {"correctness": "the Claude correctness finder died (GPT's read, if any, is in evidence/gpt.json)"}
 MISSING_DEFAULT = "its finder died"
 
@@ -495,6 +589,8 @@ def judge(f, r):
         return "claims", "none"
     if r is None:
         return "claims", "unrun"
+    if r.get("refused"):
+        return "claims", "refused"
     if not r["ran"]:
         return "claims", "timeout" if r["exit_code"] is None else "missing"
     if r["reproduced"]:
@@ -533,6 +629,14 @@ def missing_rows(missing):
     return [{"vantage": v, "why": MISSING_WHY.get(v, MISSING_DEFAULT)} for v in missing]
 
 
+def record_for(f, results):
+    """A finding's verify record, only if it ran this finding's command and expect: an id reused by another finding
+    (a regenerated found.json) points at a different repro's record, so this one did not run."""
+    r = results.get(f["id"])
+    same = r is not None and (r["command"], r.get("expect")) == (f["repro"]["command"], f["repro"]["expect"])
+    return r if same else None
+
+
 def gate_rows(findings, results, audit, missing, checks=()):
     """Findings, verify records by id, audit lines, missing vantages and check rows -> the gate's rows by kind."""
     kinds = [dict(r, kind=check_kind(r)) for r in checks]
@@ -541,7 +645,7 @@ def gate_rows(findings, results, audit, missing, checks=()):
     for f in findings:
         if f["severity"] != "important":
             continue
-        r = results.get(f["id"])
+        r = record_for(f, results)
         kind, why = judge(f, r)
         out[kind].append(claim_row(f, r, why) if kind == "claims" else dict(f, result=r))
     out["nits"] = merge_nits([f for f in findings if f["severity"] != "important"])
@@ -553,15 +657,23 @@ def cell(text):
 
 
 def where(f):
-    return f"`{f['file']}:{f['line']}`"
+    return f"`{f['file']}:{f['line']}`" + (" (outside the diff)" if f.get("in_diff") is False else "")
 
 
 def render_checks(checks):
+    def head(r):
+        return "not run (no sandbox)" if r["kind"] == "unrun" else f"exit {r['exit_code']}"
+
     def base(r):
-        said = f"exit {r['base_exit']}" if r["base_present"] else "absent"
+        said = f"exit {r['base_exit']}" if r["base_present"] and r["kind"] != "unrun" else (
+            "present" if r["base_present"] else "absent")
         return said + ("; fails on both, not blocking" if r["kind"] == "both" else "")
     return (["", "## Checks (run before any agent)", "", "| id | command | head | base |", "|---|---|---|---|"]
-            + [f"| {r['id']} | `{cell(r['command'])}` | exit {r['exit_code']} | {base(r)} |" for r in checks])
+            + [f"| {r['id']} | `{cell(r['command'])}` | {head(r)} | {base(r)} |" for r in checks])
+
+
+def render_incomplete(why):
+    return [f"**Incomplete, so never a pass**: {w}" for w in why] + ([""] if why else [])
 
 
 def render(rows, gpt_present):
@@ -569,7 +681,7 @@ def render(rows, gpt_present):
     out = [(f"**pr-review: {n['blocking']} blocking**: {n['claims']} claims, {n['nits']} nits, "
             f"{n['checks']} checks, {n['audit']} audit lines, {n['missing']} missing vantages. Blocking = a check "
             "that fails on the head only, or important and reproduced on a scratch copy of the head; nothing here "
-            "was decided by vote."), ""]
+            "was decided by vote."), ""] + render_incomplete(rows.get("incomplete", []))
     if not gpt_present:
         out += ["GPT left no evidence/gpt.json, so only the Claude finder read for correctness.", ""]
     out += ["## Blocking", "", "| id | vantage | where | finding |", "|---|---|---|---|"]
@@ -598,10 +710,10 @@ def handoff(run, rows):
     flat = ([dict(r, blocking=True, kind="blocking") for r in rows["blocking"]]
             + [dict(r, blocking=False, kind="claim") for r in rows["claims"]]
             + [dict(r, blocking=False, kind="nit") for r in rows["nits"]])
-    verdict = {"head_sha": pr.get("headRefOid", ""), "rows": flat,
-             "blocking": len(rows["blocking"]), "claims": len(rows["claims"]), "nits": len(rows["nits"])}
-    comments = [{"path": r["file"], "line": r["line"], "side": "RIGHT", "body": comment(r)} for r in flat
-                if r["kind"] != "nit" and r["vantage"] != "checks"]
+    verdict = {"head_sha": pr.get("headRefOid", ""), "rows": flat, "incomplete": rows.get("incomplete", []),
+               "blocking": len(rows["blocking"]), "claims": len(rows["claims"]), "nits": len(rows["nits"])}
+    comments = [{"path": r["file"], "line": r["line"], "side": "RIGHT", "body": scrub(comment(r))} for r in flat
+                if r["kind"] != "nit" and r.get("in_diff")]  # only new-side diff lines: GitHub refuses any other
     (run / "verdict.json").write_text(json.dumps(verdict, indent=1))
     (run / "comments.json").write_text(json.dumps(comments, indent=1))
 
@@ -615,21 +727,52 @@ def comment(r):
     return out
 
 
+def incomplete(run, rows, missing, gpt_present, verified_on):
+    """Why this review cannot pass, whatever it found: no correctness read finished, repros ran on a folder other
+    than the reviewed head (a local check after a fix, not a verdict on the head), or checks and repros refused."""
+    why = []
+    if "correctness" in missing and not gpt_present:
+        why.append("no correctness read finished (the Claude finder died and GPT left no evidence/gpt.json)")
+    if verified_on and Path(verified_on).resolve() != (run / "head").resolve():
+        why.append(f"repros ran on {verified_on}, not on the reviewed head: review the pushed fix instead")
+    refused = refused_count(rows)
+    if refused:
+        why.append(f"{refused} check(s) and repro(s) {NO_SANDBOX}")
+    return why
+
+
+def refused_count(rows):
+    checks = sum(r["kind"] == "unrun" for r in rows["checks"])
+    return checks + sum(bool((r.get("result") or {}).get("refused")) for r in rows["claims"])
+
+
+def mark_in_diff(rows, patch):
+    """Each finding row gets in_diff: whether its line is on the new side of the diff, where an inline comment can sit."""
+    lines = new_side_lines(patch)
+    for r in rows["blocking"] + rows["claims"]:
+        if r["vantage"] != "checks":
+            r["in_diff"] = (r["file"], r["line"]) in lines
+
+
 def gate(run):
     findings, missing, gpt_present = load_findings(run)
     vpath = run / EVID / "verify.json"
-    results = {r["id"]: r for r in json.loads(vpath.read_text())["results"]} if vpath.exists() else {}
+    verified = json.loads(vpath.read_text()) if vpath.exists() else {"results": []}
+    results = {r["id"]: r for r in verified["results"]}
     cpath = run / EVID / "checks.json"
     checks = json.loads(cpath.read_text()) if cpath.exists() else []
     rows = gate_rows(findings, results, audit_lines(run), missing, checks)
+    rows["incomplete"] = incomplete(run, rows, missing, gpt_present, verified.get("head"))
+    dpath = run / "diff.patch"
+    mark_in_diff(rows, dpath.read_text() if dpath.exists() else "")
     (run / EVID / "gate.json").write_text(json.dumps(rows, indent=1))
-    body = render(rows, gpt_present)
+    body = scrub(render(rows, gpt_present))
     (run / "review.md").write_text(body)
     if (run / "pr.json").exists():
         handoff(run, rows)
-    print(f"gate: {len(rows['blocking'])} blocking, {len(rows['claims'])} claims, {len(rows['nits'])} nits -> "
-          f"{run / 'review.md'}")
-    return 1 if rows["blocking"] else 0
+    print(f"gate: {len(rows['blocking'])} blocking, {len(rows['claims'])} claims, {len(rows['nits'])} nits"
+          + (f", incomplete: {'; '.join(rows['incomplete'])}" if rows["incomplete"] else "") + f" -> {run / 'review.md'}")
+    return 1 if rows["blocking"] or rows["incomplete"] else 0
 
 
 def main():

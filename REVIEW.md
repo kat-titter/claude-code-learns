@@ -10,9 +10,13 @@ hosted reviewer that reads this file, such as Claude Code Review. A finding is a
    on both sides is older than this change and is listed, not blocking.
 2. **An important finding whose repro reproduces.** The repro is one shell command run from the root of a fresh copy
    of the head, with its inputs inline, and an `expect` string that appears in its output only when the bug is there.
-   It runs sandboxed: no network, no writes outside its folder, HOME set to the copy.
+   It runs sandboxed: no network, no writes outside its folder, no reads of the user's files (home, mounted
+   volumes, temp folders), HOME set to the copy; key and token shapes are scrubbed from any output posted. Where no
+   sandbox exists, nothing runs: each check and repro is listed as not run.
 
-Nothing else blocks. No vote, no count of reviewers, no model's confidence.
+Nothing else blocks. No vote, no count of reviewers, no model's confidence. A review that could not finish (no
+correctness read completed, repros run on another folder than the reviewed head, or no sandbox to run them) is
+incomplete: it never passes, whatever it found.
 
 ## What never blocks
 
@@ -37,6 +41,6 @@ Nothing else blocks. No vote, no count of reviewers, no model's confidence.
 
 ## Where it is written
 
-The review posts once, as a comment review: blockers with their repro and its output, claims, nits, the checks and
+The review posts once, as a comment review (inline only on lines the diff shows; others say "outside the diff"): blockers with their repro and its output, claims, nits, the checks and
 new audit lines. Inline comments go on blockers and claims only. Reviewers never approve or request changes; the
 `pr-review` commit status on the head is the gate.

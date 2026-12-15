@@ -53,7 +53,9 @@ def selftest():
 
 def selftest_status():
     want = [({"blocking": 0, "claims": 2, "nits": 1}, ("success", "0 blocking · 2 claims · 1 nits")),
-            ({"blocking": 2, "claims": 3, "nits": 0}, ("failure", "2 blocking · 3 claims · 0 nits"))]
+            ({"blocking": 2, "claims": 3, "nits": 0}, ("failure", "2 blocking · 3 claims · 0 nits")),
+            ({"blocking": 0, "claims": 0, "nits": 0, "incomplete": ["no correctness read finished"]},
+             ("error", "incomplete · 0 blocking · 0 claims · 0 nits"))]
     return [f"final_status{t}: got {final_status(t)}, want {w}" for t, w in want if final_status(t) != w]
 
 
