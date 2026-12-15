@@ -132,7 +132,7 @@ const cases = [
     const g = gated(handed(evidence), { 'bug.txt': 'BUG\n' })
     assert.equal(g.exit, 1)
     assert.deepEqual(g.rows.blocking.map(r => r.id), ['s1'])
-    assert.deepEqual(g.rows.claims.map(r => [r.id, r.why]), [['c1', 'ran; expect not in its output']])
+    assert.deepEqual(g.rows.claims.map(r => [r.id, r.why, r.claim_why]), [['c1', 'w', 'ran; expect not in its output']])
     assert.deepEqual(g.rows.nits.map(r => r.id), ['c2'])
   }],
   ['the same findings on a head without the bug: 0 blocking, exit 0', () =>

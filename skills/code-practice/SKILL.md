@@ -226,8 +226,8 @@ gate), and `scripts/pr-review.js` is the Workflow that runs the readers apart.
   hooks, CI, install, publish, privacy, dependencies or a subprocess, network or secret line. No other roles:
   specialists added almost nothing over one correctness judge (arXiv 2511.16708); simplicity is left to the audit.
 - **A finding blocks only when its repro reproduces.** Each reader gives at most 5 findings, each with a repro (one
-  shell command and an `expect` string); `verify` runs every important one on its own sandboxed copy of the head (no
-  network, no writes outside its folder, no reads of the user's files; key and token shapes scrubbed from output;
+  shell command and an `expect` string); `verify` runs every important one on its own sandboxed copy of the head (a
+  deny-default profile: no network, no system service, no writes outside its folder, no reads of the user's files; key and token shapes scrubbed from output;
   without a sandbox nothing runs). Reproduced is blocking; anything else is a listed claim; nits once. One
   round. `pr_review_checks_test.py`, `pr_review_gpt_test.py` and `pr-review.test.mjs` pin these rules.
 - **GPT sees the code, so a private repo is its owner's call**: prep records `isPrivate` in `pr.json`, and GPT reads
