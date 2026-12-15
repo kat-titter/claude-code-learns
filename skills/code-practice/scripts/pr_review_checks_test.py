@@ -15,7 +15,8 @@ deny-default (LaunchServices and Apple events answer nothing, python3, node, git
 Gate: a claim keeps the finder's why (in gate.json; inline comments leave it out); once posted it refuses; a verify crash or a finding without a record is
 incomplete. Selector: every argv form of a self-test flag the repo uses is found; a --test behind a subcommand never shadows a
 real --self-test, and two flags both run. Round 3: a JWT after Bearer%20 is scrubbed, a sandbox that never started
-(exit 71) is no run, the host and login names are scrubbed, and git and getpwuid work in the sandbox. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
+(exit 71) is no run, the host, login and full names are scrubbed (percent-encoded too), and git and getpwuid
+work in the sandbox. Round 4: an option on a subcommand's parser is no self-test; a form-encoded header is scrubbed. Verify (on a temp RUN): `echo BUG` reproduces, a repro's writes never reach RUN/head, a repro past
 its timeout did not run, a repro already inside the sandbox skips the nested one, --only-blocking reruns only the blockers, and a fix verified in another folder never passes the head. GPT (a fake `codex`, pr_review_gpt_test.py's): a
 good answer keeps its repros, one without exits 5, no login 3, a private repo 6.
 """
@@ -673,6 +674,10 @@ SELF_TEST_FORMS = {  # each form a script in this repo reads its flag with -> th
 # a --test option read behind a subcommand, above the real self-test (round 3's x2)
 SUBCOMMAND = ('import sys\nif "--test" in sys.argv[2:]:\n    pass\nif sys.argv[1:] == ["--self-test"]:\n'
               '    raise SystemExit(1)\n')
+# options on a subcommand's parser, named and chained, beside the real top-level self-test (round 4's c1, x4)
+SUBPARSER = ("import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--self-test', action='store_true')\n"
+             "sub = ap.add_subparsers()\nrun = sub.add_parser('run')\nrun.add_argument('--test')\n"
+             "sub.add_parser('build').add_argument('--selftest')\n")
 TWO_FLAGS = "import sys\nap.add_argument('--test')\nif sys.argv[1] == '--self-test':\n    pass\n"
 SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
 
@@ -682,21 +687,28 @@ def round3_cases():
     with tempfile.TemporaryDirectory() as tmp:
         sub = picked(tmp, "cli.py", SUBCOMMAND.encode())
         two = picked(tmp, "two.py", TWO_FLAGS.encode())
+        subparser = picked(tmp, "sp.py", SUBPARSER.encode())
     return [("a --test read behind a subcommand never shadows a real --self-test", sub == ["python3 'cli.py' --self-test"]),
             ("a script that reads two self-test flags gets both run", two == ["python3 'two.py' --test",
                                                                              "python3 'two.py' --self-test"]),
+            ("an option on a subcommand's parser, named or chained, is never run alone as a self-test",
+             subparser == ["python3 'sp.py' --self-test"]),
             *encoded_secret_cases(), *launch_failed_cases(), *machine_name_cases(), *identity_case()]
 
 
 def encoded_secret_cases():
     from urllib.parse import quote
     jwt = "ey" + "JhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ." + "A" * 43  # in parts, as secret_cases does
+    from urllib.parse import urlencode
     token, opaque = "ghp_" + "b2" * 18, "opaque" + "Z" * 30
     return [("a JWT right after Bearer%20 (a URL-encoded header) is redacted",
              jwt not in ev.scrub(quote("Authorization: Bearer " + jwt))),
             ("a GitHub token after %20 and an opaque token in an encoded Authorization header are redacted",
              token not in ev.scrub("?h=Bearer%20" + token) and opaque not in ev.scrub(
-                 "Authorization%3A%20Bearer%20" + opaque))]
+                 "Authorization%3A%20Bearer%20" + opaque)),
+            ("an Authorization header form-encoded (+) or with an encoded tab (%09) is redacted",
+             opaque not in ev.scrub(urlencode({"h": "Authorization: Bearer " + opaque}))
+             and opaque not in ev.scrub(quote("Authorization:\tBearer " + opaque)))]
 
 
 def launch_failed_cases():
@@ -723,15 +735,37 @@ def launch_failed_cases():
 
 
 def machine_name_cases():
-    """This Mac's host and login names never leave in a repro's output, and the finder's free-prose why stays local."""
+    """This Mac's host, login and full names never leave in a repro's output, and the finder's free-prose why stays local."""
+    from urllib.parse import quote
     host, login = socket.gethostname(), getpass.getuser()
     said = ev.scrub(f"fatal: unable to auto-detect email address (got '{login}@{host}')\nuser {login}\n")
     body = ev.comment({"blocking": False, "claim_why": "no repro", "vantage": "correctness", "title": "t",
                        "why": "WHY_PROSE", "fix": "f"})
+    with patched_machine("demo_user", "demo-host.local", "Demo Person,Room 1"):
+        encoded = ev.scrub(quote("user=demo_user@demo-host.local"))
+        author = ev.scrub("Author: Demo Person <demo_user@demo-host.local>")
     return [("a repro's output keeps neither this machine's hostname nor its login name",
              host.split(".")[0].lower() not in said.lower() and login not in said and "[this machine]" in said),
+            ("percent-encoded, the login and host are still redacted", "demo" not in encoded),
+            ("the account's full name (git's fallback author) is redacted", "Demo Person" not in author
+             and "Room 1" not in author),
             ("an inline comment carries the title and fix, not the finder's why", "WHY_PROSE" not in body
              and "Fix: f" in body)]
+
+
+@contextlib.contextmanager
+def patched_machine(login, host, gecos):
+    """machine_names() rebuilt for a made-up login, host and passwd full name, restored after."""
+    import pwd
+    saved = ev.getpass.getuser, ev.socket.gethostname, ev.pwd.getpwuid, ev.MACHINE_NAMES
+    entry = pwd.getpwuid(os.getuid())
+    ev.getpass.getuser, ev.socket.gethostname = (lambda: login), (lambda: host)
+    ev.pwd.getpwuid = lambda uid: pwd.struct_passwd((*entry[:4], gecos, *entry[5:]))
+    ev.MACHINE_NAMES = ev.machine_names()
+    try:
+        yield
+    finally:
+        ev.getpass.getuser, ev.socket.gethostname, ev.pwd.getpwuid, ev.MACHINE_NAMES = saved
 
 
 def identity_case():

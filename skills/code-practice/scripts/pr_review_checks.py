@@ -54,6 +54,7 @@ import getpass
 import importlib.util
 import json
 import os
+import pwd
 import re
 import shutil
 import signal
@@ -229,14 +230,24 @@ def self_test_flags(source):
         tree = ast.parse(source)
     except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
         return []  # the syntax check reports it
-    return list(dict.fromkeys(filter(None, map(flag_in, ast.walk(tree)))))
+    subparsers = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and is_add_parser(n.value)
+                  for t in n.targets if isinstance(t, ast.Name)}
+    return list(dict.fromkeys(filter(None, (flag_in(n, subparsers) for n in ast.walk(tree)))))
 
 
-def flag_in(node):
+def is_add_parser(node):
+    return isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "add_parser"
+
+
+def flag_in(node, subparsers=frozenset()):
+    """One AST node -> the self-test flag it reads, or None. An add_argument on a subcommand's parser (a name bound
+    to add_parser(...), or add_parser(...).add_argument) is an option behind that subcommand: never run alone."""
     called = getattr(node, "func", None)
     if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
             and node.args:
-        return constant_flag(node.args[0])
+        receiver = getattr(called, "value", None)
+        behind = is_add_parser(receiver) or getattr(receiver, "id", None) in subparsers
+        return None if behind else constant_flag(node.args[0])
     if not isinstance(node, ast.Compare):
         return None
     sides = [node.left, *node.comparators]
@@ -522,19 +533,22 @@ SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|(?:\b|(?<=%[0-9A-Fa-f]{2}))(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
     r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{2,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
-    r"|(?i:authorization(?::|%3A)(?:\s|%20)*(?:bearer|token)(?:\s|%20)+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
+    r"|(?i:authorization(?::|%3A)(?:\s|\+|%(?:20|09))*(?:bearer|token)(?:\s|\+|%(?:20|09))+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
 
 
 
 def machine_names():
-    """This Mac's host and login names, which a repro's output can print (git's fallback identity, whoami) -> one
-    regex, the host with any domain after it."""
+    """This Mac's host name, login and the account's full name (passwd's gecos), which a repro's output can print
+    (git's fallback identity, whoami, `git log`) -> one regex, the host with any domain after it. A name may follow a
+    percent-encoded byte (user%3Dname), as a token may."""
     try:
-        login = getpass.getuser()
+        login, gecos = getpass.getuser(), pwd.getpwuid(os.getuid()).pw_gecos
     except KeyError:  # no USER in the environment and no directory service to ask
-        login = ""
-    names = sorted({socket.gethostname().split(".")[0], login} - {""}, key=len, reverse=True)
-    return re.compile(r"(?<![\w-])(?:" + "|".join(map(re.escape, names)) + r")(?:\.[\w-]+)*(?![\w-])", re.IGNORECASE)
+        login, gecos = "", ""
+    full = {part.strip() for part in gecos.split(",")}
+    names = sorted(({socket.gethostname().split(".")[0], login} | full) - {""}, key=len, reverse=True)
+    return re.compile(r"(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:" + "|".join(map(re.escape, names))
+                      + r")(?:\.[\w-]+)*(?![\w-])", re.IGNORECASE)
 
 
 MACHINE_NAMES = machine_names()
