@@ -17,26 +17,24 @@ watch it answer. These are guidelines, each with an example. Break one when the 
 
 ## 1 · Decide what the reader should do
 
-- **Let the reader push the system before you name the property.** In a three-gene ring, the reader flips an arrow
-  from amplify to brake and watches a switch become a clock. Only then does the text say "odd brakes give a clock".
-  Nicky Case's advice runs the same way: show what made you care, show, then tell.
-- **Build the prediction from the page's own parts.** When a page predicts something that does not exist yet, assemble
-  it live from pieces the reader has already pushed (the lac switch fed the running total of a pulse), with one control
-  that makes the predicted behaviour visible (pulse length; a toggle that keeps the dose and doubles the strength), and a
-  Python twin asserting the claim before the figure is drawn. Case: an essay's hypothetical element Sw∫
-  (2026-10-25: "show example of hypothetical missing element").
+- **Let the reader push the system before you name the property.** Let readers vary a delay and watch how the
+  response changes. Then introduce the term for what they saw. Nicky Case's advice runs the same way: show what made
+  you care, show, then tell.
+- **Build the prediction from the page's own parts.** When a page predicts something that does not exist yet,
+  assemble it live from pieces the reader has already pushed, with one control that makes the predicted behaviour
+  visible, and a Python twin asserting the claim before the figure is drawn.
 - **Expose the model.** Bret Victor's reactive documents let readers skim, read, or change the author's assumptions
   and see the consequence. Put the real parameters on the slider (the hill's steepness, the ruler's length). This also
   keeps the author honest.
-- **Let the reader point at the thing itself.** A table of elements works best when you point at a
-  tile to read it. An earlier version built each circuit from segmented buttons, which felt clunky, and was replaced.
+- **Let the reader point at the thing itself.** Let readers select an entry to reveal its details. Separate buttons
+  for each attribute make them reconstruct the entry by hand.
 - **Pick and select on the figure itself.** An axis's own label is its measure picker (press "danceability" to swap it),
   not a separate x-versus-y menu. To select many points, use flow cytometry's gates: a point, a lasso, a rectangle, a
   threshold line, a diagonal, with points inside in the accent and the rest quiet (a DJ tool playlist map, 2026-10-27:
   "learn from single cell flow, 'gates' ... lasso, point, linear, diagonal gate select"; "instead of x vs y drop down,
   should be able to interact with legend label").
-- **Use one representation per question, and several only when they answer different questions.** A 3D spiral shows the
-  shape of the whole; a flat grid shows which cells are full. Give both the same card, so reading one teaches the other.
+- **Use one representation per question, and several only when they answer different questions.** A map shows where
+  events happened. A timeline shows when. Give both the same card, so reading one teaches the other.
 - **Follow the information-seeking mantra (Shneiderman, cited by Distill): overview first, zoom and filter, then
   details on demand.** The tile shows a symbol and a trace; the card gives the detail.
 
@@ -46,9 +44,9 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   and an integrator marked ∫. Keep the drawing abstract, but make it recognisable.
 - **Show behaviour as a small trace.** A sine for "keeps time", two diverging lines for "holds two states",
   a step that returns for "adapts exactly". Dash the trace when it is a prediction.
-- **Give a shorthand a key, the way chemistry does.** Draw a worked tile with each part labelled (number, loops, symbol,
-  what it does, how many found). Place it in the table's empty space, as periodic tables do. Keep symbols unique and
-  clear of nearby codes (design-practice: one symbol per thing).
+- **Give a shorthand a key.** Label each part of one worked example, including its symbol, meaning and count. Place
+  the key in unused space near the entries. Keep symbols unique and clear of nearby codes (design-practice: one
+  symbol per thing).
 
 ## 3 · Make it feel smooth
 
@@ -63,13 +61,14 @@ watch it answer. These are guidelines, each with an example. Break one when the 
   under prefers-reduced-motion.
 - **Make targets generous** (app-design: 44 px). For thin marks, add an invisible wide stroke (stroke="transparent",
   stroke-width 44) on arrows and a transparent circle around small dots; make sliders 44 px tall.
-- **The control shows itself, with no instruction line.** A sentence telling the reader how to use a figure ("point at a
-  part of the cell to light the peptides", "drag the lactose up slowly") is cut: the cursor changes over a hit target,
-  the focused item outlines, and a gesture nobody would guess gets a quiet pulse in the highlight colour that stops after
-  first use (app-design). Where a control truly needs a word, the word is the control's own label. Row labels sit beside
-  what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on phones the pinned card is a
-  fixed sheet that leaves the tapped thing visible. (Loop-table audit, 2026-10-24; a peptide explainer, 2026-11-06: "we
-  discussed removed extraneous text like this, is this in a skill?" - this file and the person's style skill still asked for one.)
+- **The control shows itself, with no instruction line.** A sentence telling the reader how to use a figure ("point
+  at a part of the cell to light the peptides", "drag the lactose up slowly") is cut: the cursor changes over a hit
+  target, the focused item outlines, and a gesture nobody would guess gets a quiet pulse in the highlight colour
+  that stops after first use (app-design). Where a control truly needs a word, the word is the control's own label.
+  Row labels sit beside what they label. A hover card peeks (name, glyph, one line); a tap pins the full card; on
+  phones the pinned card is a fixed sheet that leaves the tapped thing visible. (a peptide explainer, 2026-11-06:
+  "we discussed removed extraneous text like this, is this in a skill?" - this file and the person's style skill
+  still asked for one.)
 - **Make state visible.** Pressed controls carry `aria-pressed`, the focused item has a visible outline, and the
   current selection stays highlighted in the figure while its card is open.
 
@@ -125,15 +124,14 @@ for animated pages, verify-animated-page.
 
 Validated on two pages:
 
-- **The loop-table post:** after one round of fixes it reports zero on every check; before, three sliders were 32 px
-  tall, and arrows in a loop toy were 24 px targets.
-- **Its companion essay:** chips are 32 px tall, a slider is 16 px, and three torus figures are blank without JavaScript.
+- **First page:** after one round of fixes it reports zero on every check; before, three sliders were 32 px tall,
+  and arrows in a diagram were 24 px targets.
+- **Second page:** chips are 32 px tall, a slider is 16 px, and three figures are blank without JavaScript.
 
 ## Provenance
 
-Built 2026-10-20 while retitling and rewriting an essay The author said
-"interactivity is a little clunky", asked for hover cards that show examples, behaviour and attributes ("illustrate,
-show don't tell"), for drawings that follow molecular-biology conventions, and for a periodic-table shorthand.
+Built 2026-10-20 while revising a science essay. Hover cards bring examples and definitions into view.
+Diagrams follow the conventions of the field and use a labelled key.
 
 Sources:
 

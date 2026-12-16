@@ -54,7 +54,7 @@ each control by what was in the well"; one page's separator dots become a taste 
 **Climb as high as the reason holds, and no higher.** A lesson sits on one rung of a ladder: this case, this project,
 this person, everyone. Test each rung with a sibling. Would the reason hold in another project? Then it's at least
 personal. Would it hold for another person? Then it's general. Too low, and the next project learns it again. Too
-high, and one person's taste becomes everyone's rule. A general line still carrying a name, a project or a hex code
+high, and personal taste becomes everyone's rule. A general line whose rule leans on a person's name, a private project or a hex code
 has drifted, so move the specific down a rung and keep the reason up top. (2026-11-20: 27 general skill files still
 named their author; the attributions kept their dates and quotes, the names went.)
 
@@ -71,6 +71,10 @@ named their author; the attributions kept their dates and quotes, the names went
 
 - **What to do, the example, the reason**, in one line where it fits: "Put the legend outside the plot, below it, so
   it never covers data (a chart's legend hid two points, 2026-10-02)." Positive phrasing; judgement over rules.
+- **Name the example, not a stand-in.** Give the real thing the case came from — the app, deck, post, essay or
+  dataset — whenever it is public and a reader could find it; a vague "a tool" or "a deck" drops the one detail that
+  makes the example land. Keep general only what must stay private: a person's name, an unpublished project, and
+  anything that reveals how many people use this.
 - **The reason makes it a guideline.** A line with its why lets a later reader see where it bends; a known exception
   goes in the line ("..., except on album art"). A lesson that contradicts an old line replaces it, dated, or names
   the scope where each holds, never sits beside it (judgement-calls §5).
@@ -162,7 +166,7 @@ editing and committing wait for the person's yes.
 
 ## 9. Share it so anyone can use it
 
-- **Keep the general layer free of the person**: no names, home paths or private projects in general skills and scripts.
+- **Keep the general layer free of the person**: no names, home paths, private projects or the user count in general skills and scripts; a public example may be named for its lesson (§4).
   The scripts find their config folder from where they are installed, and the style skill from `$CLAUDE_STYLE_SKILL`,
   else the name `install.sh` saved in `<config>/.style-skill`.
 - **One command to install and one to undo**, with a dry run, backups and safe re-runs.
@@ -174,4 +178,4 @@ editing and committing wait for the person's yes.
 Built 2026-06-28 as the agent's fast notebook. 2026-10-20: learn in every chat, positive guidelines with examples,
 personal taste kept separate. 2026-10-25: weekly watch, an installer, compression. 2026-10-28: one shared helper module,
 a feedback pattern measured on real prompts, the Stop hook fixed to read typed and queued prompts, and trigger checks
-in real sessions (a router hook and a miss report) after measuring that skills loaded about 1 time in 5 when they matched.
+in real sessions (a router hook and a miss report) after measuring that skills loaded about 1 time in 5 when they matched. 2026-12-01: an example names the specific public thing it came from; people's names, private projects and the user count stay out.

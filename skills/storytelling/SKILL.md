@@ -48,8 +48,7 @@ skills apply them.
   2026-10-26: "always say what you mean... maximize Truth".)
 - **One chain of because.** Each step follows from the last ("so", "but", "which means"); a step that does not
   connect moves or goes. Order every element the same way: a figure, fold or term comes after the text that explains
-  it, and each section opens on the idea the last one closed with (an essay: chapter 10 ends on time's counter,
-  11 opens on "a count that never comes back"; 2026-10-25: "i still dont understand how this connects?").
+  it, and each section opens on the idea the last one closed with.
 - **Show the reasoning with the verdict**: the evidence a reader can check, how sure you are, the strongest objection
   and why it does not hold, and what would change your mind. People judge arguments better than they produce them (Mercier & Sperber
   2017), so give them one worth judging.
@@ -86,8 +85,7 @@ Earn the second sentence with the first. Pick the opening that fits the reader:
 - **The payoff, for readers who scan** (READMEs, reports, emails): the answer in one line ("Correct it once. It
   remembers."), then the story.
 - **The why, right after the hook**: the reason the subject exists comes before its machinery, so every later
-  section answers a question the reader already holds (an essay, 2026-10-26: "why a cell carries a copy
-  of its world ... should come at beginning"; it had sat in chapter 06, after the table it explains).
+  section answers a question the reader already holds.
 Drafts often begin a paragraph late; try deleting the first one.
 
 ## 4. Hold attention
@@ -138,11 +136,8 @@ Random House. Kahneman D, Fredrickson BL, Schreiber CA & Redelmeier DA (1993) Ps
 doi:10.1111/j.1467-9280.1993.tb00589.x.
 
 
-- **Make the punchline a reveal the reader performs, and state it as the thesis.** When a piece's deepest claim is a
-  change of geometry (a periodic table is a loop, not a grid), build the figure so the familiar shape winds into the true
-  one under the reader's hand, and say in the lead that this is the point. Case: an essay's chapter 11, both tables
-  dragged from grid to spiral (2026-10-25: "this periodic table is actually loop very important reveal true geometry.
-  thats the whole punchline").
+- **Make the punchline a reveal the reader performs, and state it as the thesis.** Let the reader change a figure
+  and see the central result emerge. Say in the lead what question that interaction answers.
 
 - **A product page or tutorial tells one real case, demos the live product inline, and closes on that case.** Open on
   one moment from the user's own data with its numbers (a DJ gets one try at BABYLON into PINKY UP; the engine tried

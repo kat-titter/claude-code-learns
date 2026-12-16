@@ -87,11 +87,8 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - **Put evidence beside every claim:** a number, a figure or a citation, within a sentence or two. Say how sure you are once, at the claim, not in every sentence.
 - **Name the limits plainly,** and say what result would change your mind.
 - **Say what an empty region says about the hypothesis.** When a table or map has blank rows, state plainly what the
-  blanks mean if taken at face value, what would fill them, and what would retire the axis. Example: "Loops and brakes
-  are real axes; running totals are, so far, an axis with almost no one on it. If the band stays empty after better
-  readings and newer releases, retire the axis and each row shrinks from (loops + 1)² to loops + 1." Mendeleev's table
-  carried predictions that never came true as well; a table that can lose an axis is one that can be tested.
-  Then say what each blank would do if it existed ([references/cases.md](references/cases.md): chemistry's missing elements).
+  blanks mean if taken at face value, what would fill them, and what would retire the axis. Then say what each blank
+  would do if it existed ([references/cases.md](references/cases.md): chemistry's missing elements).
 - **Tell the honest failure** as a story beat, with a before and an after. It builds more trust than any claim.
 - **Explain the proofs you lean on.** When a result rests on a theorem, give three things in plain words: what it
   says, the idea behind it in one sentence, and what it does not say (worked example in [references/cases.md](references/cases.md)). Methods read the same way:
@@ -102,7 +99,9 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - Keep the writer's quirks. If there is a sample of their writing (a blog, posts, memory notes), match its rhythm, grammatical person and humour.
 - Earn opinions with specifics, and then state them without hedging.
 - Replace the generic with the particular: a name, a date, a number, an object the reader can picture.
-- Let real people carry the argument: a scientist, chemist, physicist or philosopher whose verified act or short line does a step's work, one per chapter at most (an essay, 2026-10-26, on "text does not feel very human ... warm, cleverness": Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi naming chapters after elements, Heraclitus's circle to close; each checked that session).
+- Let real people carry the argument: a scientist, chemist, physicist or philosopher whose verified act or short
+  line does a step's work, one per chapter at most (an essay, 2026-10-26, on "text does not feel very human ...
+  warm, cleverness": Maxwell’s study of governors helped explain feedback).
 
 ## 3 · Moves that help science writing travel
 
@@ -115,8 +114,8 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - **Let the reader push the system before you name the property.** Use a toy example (Karpathy's "hello"), a slider or a clickable figure. Ciechanowski's explainers are figure-first throughout.
 - **Use one everyday analogy per hard idea, then show the real thing.** After the toy and the analogy, name a real
   system the field knows and draw it in the field's own visual language (for cell biology: nucleus, gene, mRNA,
-  proteins, membrane, receptor). Example: the ring toy teaches "odd brakes make a clock"; the circadian clock
-  (CLOCK:BMAL1 switching Per and Cry on, PER and CRY switching them off) shows it in a cell, with a reference.
+  proteins, membrane, receptor). Example: a toy model illustrates delayed feedback; the circadian clock (CLOCK:BMAL1
+  switching Per and Cry on, PER and CRY switching them off) shows it in a cell, with a reference.
 - **Give each worked example its own chapter, told as a story.** Open on the organism's problem in plain words (a
   bacterium deciding whether to build the machinery for lactose; a cell that must be ready for dawn before dawn), show
   the mechanism, hand the reader the control, then read it three ways in one line each: shape, pattern, function.
@@ -127,9 +126,8 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
   "storytelling, key points should arise naturally and land solidly. a bit of humor even. playful, but still
   professional and technical").
 - **Say what it is for, three ways: the field, people, technology.** Borrow the analogue's track record where one
-  exists. Example: Mendeleev's eka-silicon became germanium and the first transistor; element 43 was made before it
-  was found and became medical imaging's technetium; so a loop table could give biology a shared address for every
-  circuit, a diagnosis by element, and design by position.
+  exists. Example: Mendeleev predicted the properties of an unknown element. The later discovery of germanium gave
+  chemists a way to check that prediction. Germanium also became useful in early transistors.
 - **Give each thing one name and keep it.**
 - **Show your work:** open code, one command to reproduce, and the data a click away.
 - **Set the work in its foundations,** and name and cite what it builds on.
@@ -160,21 +158,19 @@ Moves borrowed from other writing skills and explainers, worth trying once the a
 A post can pass every reviewer check and still read as shiny surface to someone outside the field, because the first
 screen asks for every term at once. The fix is structural:
 
-- **One idea per step, each by example or play before its name.** Let the reader flip the arrows of a ring and see it
-  tick, then say "odd brakes make a clock"; let them slide a hill and watch one controller recover exactly, then say
-  "running total". Name the thing after they have met it.
+- **One idea per step, each by example or play before its name.** Let readers adjust one parameter and describe what
+  changes. Name the thing after they have met it.
 - **Keep a vocabulary budget for the main read.** List every term the main read introduces; halve it. Aliases and
   formal names (integrator, H1, k and j, SBML, enumeration) go to the figures, captions or supplements.
-- **Withhold the reveal until the reader can see it.** Build the table in front of them (2 × 2, 3 × 3, 4 × 4), then
-  say "look at the figure before reading on and notice where the blanks are". A summary at the top can promise the
-  shape of the result without spelling it out.
-- **Follow the field's order.** In biology, structure before function, and a familiar example (the chemistry table)
-  before the biology. The data before the finding: what the data are, their structure, the hypothesis, the test and
-  the unexpected result, told as the scientific method, with the pipeline drawn as a flow diagram and the method as a
-  hypothesis > test > result loop (essay, 2026-11-19: "remember in biology structure > function"; "remember devil
-  is in data details! introduce data, describe structure, hypothesis, test, and any unexpected result(s)"; "add a data
+- **Withhold the reveal until the reader can see it.** Build the figure one row at a time, then say "look for the
+  pattern before reading on". A summary at the top can promise the shape of the result without spelling it out.
+- **Follow the field's order.** In biology, structure before function, and a familiar example before the biology.
+  The data before the finding: what the data are, their structure, the hypothesis, the test and the unexpected
+  result, told as the scientific method, with the pipeline drawn as a flow diagram and the method as a hypothesis >
+  test > result loop (essay, 2026-11-19: "remember in biology structure > function"; "remember devil is in data
+  details! introduce data, describe structure, hypothesis, test, and any unexpected result(s)"; "add a data
   processing figure, pipeline as flow diagram").
-- **Surprise and correction as beats**: one circuit that lands in four places; one bug found and fixed.
+- **Surprise and correction as beats**: show what surprised you, how you caught a mistake and how you fixed it.
 - **Write the post as clearly as you would say it to a friend.** If a plain spoken summary lands and the page does
   not, rewrite the page from the summary: one everyday picture per idea (a thermostat for negative feedback, cruise
   control for integral feedback, a nudge going once round the loop for loop gain), the field's name after it, one name

@@ -277,8 +277,8 @@ and the legend in its own `<g>` translated below it. Mermaid diagrams have no ax
   for B, a split outline for a blend; and box the region a close-up comes from, with its zoom.) When examples illustrate points on a line or path, set each image directly above its point and
   label once, on the line: a second row of the same labels under the images is redundant (2026-10-26: "redundant dream A,
   waypoint labels. image should be above line with points").
-- **A second accent earns its place by carrying one meaning** everywhere it appears, named once in the key (loop table:
-  lavender amplifies, amber brakes).
+- **A second accent earns its place by carrying one meaning** everywhere it appears, named once in the key (for
+  example, amber for warnings).
 ## Related
 
 science-figures (molecules, cells, micrographs, mechanisms), page-legibility-check (measure overlaps, contrast and

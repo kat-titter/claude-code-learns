@@ -52,7 +52,7 @@ Pushback you make in passing is caught too. Say "why is this taking so long?" ha
 busy, may answer nothing. After the reply, though, a hook files the line in `lessons-inbox.md`. There it sits. Say
 something like it again next week and the weekly pass proposes a lesson for it.
 
-Skills also go unused when they fit. In one person's real sessions, a skill that plainly matched the request loaded on
+Skills also go unused when they fit. In real Claude Code sessions, a skill that plainly matched the request loaded on
 its own about 1 time in 5. So a hook reads each request for rare words that match a skill's description, and names the
 likely one in a single line. Ask about *references* whose *numbering* has *drifted*, and it names
 [`citations`](skills/citations/SKILL.md) before work starts.

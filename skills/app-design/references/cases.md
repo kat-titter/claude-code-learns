@@ -35,10 +35,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P3. A control takes the shape of its job and sits on its object
 
-- **Class honesty** (§2). an essay's Figure 1, 2026-11-19: a line-to-loop slider in an essay whose point is
-  that closing is all or nothing. "line> loop is portrayed as continuous, should be discrete switch"; "class honesty.
-  use discrete where discrete, continuous where continuous". A slider over a two-state choice claims states that do
-  not exist, and a stepper over a real continuum hides them.
+- **Class honesty** (§2). A slider suggested intermediate states for a binary choice. A switch made the two options
+  clear. A stepper has the opposite problem when a value can vary continuously.
 - **An action sits on its object** (§2). a DJ studio, 2026-11-06: "this is the export of the set ... maybe in the set
   space"; "some indication it's a guide should be a little bit more obvious ... top right ... a little sparkle button".
 - **A live tool steers by choice** (§2). a DJ tool, 2026-10-27: "choice better than words? hands on UI/UX to make choices.

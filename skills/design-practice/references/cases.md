@@ -50,16 +50,12 @@ the rule and a few words of each case; read this when a rule needs its full stor
   and some dont? cosnistency".
 - **Numbers in one style** (Text). an art doc, 2026-10-26: "when to spell vs write number. follow best/standard
   practice". a DJ tool's to-buy page, 2026-11-03: "keep units on same line as digits".
-- **One symbol per thing** (Text). A periodic table of loops first used Ck (clock), Cc and Pu. Ck and Cc already meant
-  CaMKII and cell cycle in the essay's key, and Pu is plutonium, so they became Tk, Tw and Ps. check_symbols.py was
-  validated on that table and on the essay's example key, where 7 of 23 codes were chemical symbols (Ag, Al, Am, Cr,
-  Hg, Hs, Sg).
+- **One symbol per thing** (Text). Check every short code against the key and the field’s standard notation. For
+  example, Ag already stands for silver. Use `check_symbols.py` to catch collisions before publication.
 - **One outline style per role** (Text). an art piece, 2026-10-26: gold marked the new dream, and a moodboard pick wore the
   same colour: "orange outline for moodboard 01 then same orange for dream B?". The pick became a dashed bone outline.
-- **One icon per thing** (Icons). Loop essay frame figure, 2026-10-25: a node listing remember, keep time, steer
-  became a flag, a clock and a compass with the words beneath ("use symbols for each word? ... ex clock, below label
-  keep time"); the icons travelled to the chips under each circuit. an art piece's feed, 2026-10-26: "iconography should
-  be consistent, connect pieces"; one circled icon per step on the ring, the step's row and the intro, lit together.
+- **One icon per thing** (Icons). An art piece's feed, 2026-10-26: "iconography should be consistent, connect
+  pieces"; one circled icon per step on the ring, the step's row and the intro, lit together.
 - **A link shows where it goes** (Composition). 2026-10-26: "2 v[er]itas  example.github.io/still-life
   ↗", not "Still Life  open the site ↗" ("de-duplicated, link, show url. make sure using good fit url").
 - **One meaning per colour** (Colour). a pitch deck: once pink meant lab 2, a pink label read "lab 2", with the word
@@ -77,10 +73,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P3. Nothing leaves the reader asking "of what?"
 
-- **Every table says what it is** (Text). an essay, 2026-11-19: "what is this table describing? tables
-  need headers"; "table column titles should fit in 1 line, minimal". The title became "Who has tried to tabulate
-  biology, and how each attempt holds up"; headers "counts", "misses", "evidence", "disease", in place of "what it
-  says about treatment".
+- **Every table says what it is** (Text). An essay, 2026-11-19: "what is this table describing? tables need
+  headers"; "table column titles should fit in 1 line, minimal". For instance, call a table "How the methods
+  compare" and label its columns "Method", "Evidence" and "Limits".
 - **A fraction names its whole** (Numbers). an open call's about page, 2026-11-19: "3/8 of what? what makes them
   different?".
 - **Say where a derived number comes from** (Text). a pitch deck, 2026-10-25: "where do 'numbers' come from? dont assume
@@ -105,8 +100,8 @@ the rule and a few words of each case; read this when a rule needs its full stor
 - **A grid holds phrases** (Text). a peptide explainer, 2026-11-05: "redesign: too many words, colors"; "link to the vendor,
   sumamrize offerings, if itss legal. too many words in grid right now". Phrases that work in a cell: "no company name
   or address", "USPS, plain mailers", "in-house NMR and HPLC only".
-- **A count repeated as words becomes marks** (Numbers). Loop essay, 2026-11-19: "consider just '# loops' text once,
-  then bars showing 1, 2 or 3"; "show dont tell here: use axis labels".
+- **A count repeated as words becomes marks** (Numbers). Name the quantity once in the header and use one, two or
+  three bars in each row. Label the axis directly.
 - **A split names each share on its segment** (Text). an art piece, 2026-10-26: "numbers not linked to artist/an art piece clearly";
   the bar became "artist 60% $9,400 | an art piece 40% $6,266".
 - **One phrase lit per headline** (Text). The a drug-mechanism deck's habit, taken into a pitch deck on 2026-10-25: "Does my
@@ -158,7 +153,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   "fit this on one line avoid awkward overhang". CV, 2026-11-09: the web container was 6.1 in against 7 in in print,
   so "AI" fell to its own line and a heading wrapped under the date column ("avoid weird text overhang"); "Coursework"
   went over "Undergraduate and graduate: Python, ...".
-- **Type reads at a glance** (Composition). Loop essay, 2026-10-25: a dozen 11 px labels raised to 12 after "does this
+- **Type reads at a glance** (Composition). An essay, 2026-10-25: a dozen 11 px labels raised to 12 after "does this
   follow best practices about text size, variety?".
 - **Hold a distance floor** (Colour). a peptide explainer, 2026-11-21: in light mode a hot pink became raspberry, since the
   hotter pink folded into the vermillion for tritan readers; the rule came with "measure only pairs that share a

@@ -42,7 +42,7 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
   width is fixed, make it a check rather than a habit (a README file map, 2026-11-21).
 - **One fact told by a chip, a pressed button and a letter** reads as polish to the builder and clutter to the
   reader (P2): keep the one or two the reader acts on (Text).
-- **Invented symbols collide** with chemistry or a nearby key (Ck, Cc, Pu) (P2): run check_symbols.py (Text).
+- **Invented symbols collide** with chemistry or a nearby key (P2): run check_symbols.py (Text).
 - **One outline colour doing two jobs** (P2): one style per role (Text).
 - **After a deploy, a browser may show the cached page** for up to ten minutes: say so, and that Cmd+Shift+R loads it.
 
@@ -130,7 +130,7 @@ elsewhere: order follows how the reader builds understanding (storytelling); wor
   break apart: a no-break space (`123&nbsp;bpm`) or `nowrap` (an art doc, 2026-10-26; a DJ tool to-buy, 2026-11-03).
 - **One symbol per thing, checked** (P2): each invented code is unique and differs from codes standing nearby (the
   companion page's key, the field the look borrows from). Assert uniqueness where symbols are generated and run
-  `check_symbols.py` (loop table: Ck, Cc, Pu became Tk, Tw, Ps).
+  `check_symbols.py`.
 - **One outline style per role, on every image** (P2): if gold marks the new dream, a moodboard pick gets a dashed
   bone outline (an art piece, 2026-10-26).
 - **Every table says what it is** (P3): a title naming its rows, a header of one or two plain words on every column
