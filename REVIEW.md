@@ -11,9 +11,9 @@ hosted reviewer that reads this file, such as Claude Code Review. A finding is a
 2. **An important finding whose repro reproduces.** The repro is one shell command run from the root of a fresh copy
    of the head, with its inputs inline, and an `expect` string that appears in its output only when the bug is there.
    It runs in a deny-default sandbox: it reads only the system, its folder and the toolchains on PATH, writes only its
-   folder, and reaches no network and no system service (so no app is opened outside it, and preferences, clipboard
+   folder, and reaches no network and no system service but the user lookup (so no app is opened outside it, and preferences, clipboard
    and keychain answer nothing), HOME set to the copy;
-   key and token shapes are scrubbed from any output posted, and a check's output (the PR's own code) is never
+   key and token shapes and this machine's host and login names are scrubbed from any output posted, and a check's output (the PR's own code) is never
    posted. Where no sandbox exists, nothing runs: each check and repro is listed as not run. Readers try their
    repros only through `pr_review_checks.py try`, the same sandbox.
 

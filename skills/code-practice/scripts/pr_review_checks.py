@@ -50,12 +50,15 @@ import argparse
 import ast
 import contextlib
 import fcntl
+import getpass
 import importlib.util
 import json
 import os
+import pwd
 import re
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -217,25 +220,104 @@ def route_vantages(patch, files, readers=None):
 SELF_TEST_FLAGS = ("--self-test", "--selftest", "--test")
 
 
-def self_test_flag(source):
-    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> the self-test flag
-    its code reads, or None. Read from the AST, so a flag named in a
-    comment or a docstring never counts: argparse's add_argument("--test"), or a comparison with argv in any form this
-    repo uses (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv)."""
+def self_test_flags(source):
+    """A script's source (bytes, so a byte-order mark or coding line reads as Python reads it) -> each distinct
+    self-test flag its code reads, in order. Read from the AST, so a flag named in a comment or a docstring never
+    counts: argparse's add_argument("--test"), or a comparison with argv in any form this repo uses
+    (sys.argv[1:2] == ['--test'], sys.argv[1] == "--test", '--test' in sys.argv[1:], "--self-test" in argv). Every
+    one, since a script can read two (an option behind a subcommand and a real self-test): the first is not the one."""
     try:
         tree = ast.parse(source)
-    except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
-        return None  # the syntax check reports it
-    return next(filter(None, map(flag_in, ast.walk(tree))), None)
+    except (SyntaxError, ValueError, RecursionError):  # malformed or beyond the parser depth limit
+        return []  # the syntax check reports it
+    flags = {}
+    pending = [(tree, set())]
+    while pending:
+        node, subparsers = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            subparsers = nested_bindings(node, subparsers)
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+            bind_parser(node, subparsers)
+        if isinstance(node, (ast.Call, ast.Compare)):
+            flag = flag_in(node, subparsers)
+            if flag:
+                flags[flag] = None
+        pending.extend((child, subparsers) for child in reversed(list(ast.iter_child_nodes(node))))
+    return list(flags)
 
 
-def flag_in(node):
+def nested_bindings(node, outer):
+    """A helper can configure an enclosing parser unless a parameter shadows it."""
+    args = getattr(node, "args", None)
+    if args is None:
+        return outer.copy()
+    params = [*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg]
+    local = {arg.arg for arg in params if arg}
+    return {name for name in outer if name.split(".")[0] not in local}
+
+
+def bind_parser(node, subparsers):
+    targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+    behind = on_subcommand(node.value, subparsers)
+    for target in targets:
+        name = parser_name(target)
+        if name:
+            if behind:
+                subparsers.add(name)
+            else:
+                subparsers.discard(name)
+
+
+def option_value(node):
+    """Accept literal argparse settings and references to argparse constants."""
+    if isinstance(node, ast.Constant):
+        return node.value
+    return getattr(node, "attr", getattr(node, "id", None))
+
+
+def standalone_option(node):
+    """Only select argparse options that accept zero values."""
+    opts = {kw.arg: option_value(kw.value) for kw in node.keywords}
+    return (opts.get("action") in ("store_true", "store_false", "store_const", "append_const", "count",
+                                   "BooleanOptionalAction")
+            or opts.get("nargs") in ("?", "*", 0, "OPTIONAL", "ZERO_OR_MORE"))
+
+
+def parser_name(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        return ".".join([node.id, *reversed(parts)])
+    return None
+
+
+def on_subcommand(node, names):
+    """Follow parser aliases and groups back to the parser that owns their options."""
+    while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "add_parser":
+            return True
+        if node.func.attr not in ("add_argument_group", "add_mutually_exclusive_group"):
+            return False
+        node = node.func.value
+    return parser_name(node) in names
+
+
+def flag_in(node, subparsers=frozenset()):
+    """One AST node -> the self-test flag it reads, or None. An add_argument on a subcommand's parser (a name bound
+    to add_parser(...), or add_parser(...).add_argument) is an option behind that subcommand: never run alone."""
     called = getattr(node, "func", None)
     if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
             and node.args:
-        return constant_flag(node.args[0])
-    if isinstance(node, ast.Compare) and any(map(reads_argv, [node.left, *node.comparators])):
-        return next(filter(None, map(constant_flag, [node.left, *node.comparators])), None)
+        receiver = getattr(called, "value", None)
+        behind = on_subcommand(receiver, subparsers)
+        return None if behind or not standalone_option(node) else constant_flag(node.args[0])
+    if not isinstance(node, ast.Compare):
+        return None
+    sides = [node.left, *node.comparators]
+    if any(map(reads_argv, sides)) and not any(map(past_first_arg, sides)):
+        return next(filter(None, map(constant_flag, sides)), None)
     return None
 
 
@@ -248,6 +330,17 @@ def constant_flag(node):
 
 def reads_argv(node):
     return any(getattr(n, "id", None) == "argv" or getattr(n, "attr", None) == "argv" for n in ast.walk(node))
+
+
+def past_first_arg(node):
+    """Whether node reads sys.argv from position 2 on (sys.argv[2], sys.argv[2:]): `script FLAG` never fills it, so a
+    flag compared there is an option behind a subcommand, not a self-test."""
+    for n in ast.walk(node):
+        if isinstance(n, ast.Subscript) and getattr(n.value, "attr", getattr(n.value, "id", None)) == "argv":
+            start = n.slice.lower if isinstance(n.slice, ast.Slice) else n.slice
+            if isinstance(start, ast.Constant) and isinstance(start.value, int) and start.value >= 2:
+                return True
+    return False
 
 
 def check_commands(paths, head):
@@ -293,9 +386,7 @@ def own_tests(p, head):
     names = [str(folder / n) for n in (f"{stem}_test.py", f"test_{stem}.py", f"{stem}.test.mjs", f"{stem}.test.js")]
     found = [(t, runner(t)) for t in names if (head / t).is_file()]
     if p.endswith(".py"):
-        flag = self_test_flag((head / p).read_bytes())
-        if flag:
-            found.append((p, f"python3 {sh(p)} {flag}"))
+        found += [(p, f"python3 {sh(p)} {flag}") for flag in self_test_flags((head / p).read_bytes())]
     return found
 
 
@@ -342,11 +433,16 @@ def refused_rows(cmds, has_base):
 
 
 def check_rows(cmds, ran, has_base):
-    """[(file, cmd)], the head runs followed by the base runs, and which had a base -> checks.json rows."""
-    base_codes = iter(code for code, _ in ran[len(cmds):])
-    return [{"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code,
-             "base_exit": next(base_codes) if b else None, "base_present": b, "output_tail": tail(out)}
-            for i, ((file, cmd), (code, out), b) in enumerate(zip(cmds, ran, has_base))]
+    """[(file, cmd)], the head runs followed by the base runs, and which had a base -> checks.json rows. A run whose
+    sandbox never started is refused: its exit code is sandbox-exec's, not the check's."""
+    base_runs = iter(ran[len(cmds):])
+    rows = []
+    for i, ((file, cmd), (code, out), b) in enumerate(zip(cmds, ran, has_base)):
+        base_code, base_out = next(base_runs) if b else (None, "")
+        row = {"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code, "base_exit": base_code,
+               "base_present": b, "output_tail": tail(out)}
+        rows.append(dict(row, refused=True) if isinstance(out, LaunchFailure) or isinstance(base_out, LaunchFailure) else row)
+    return rows
 
 
 def check_kind(r):
@@ -490,7 +586,8 @@ def inside(path, root):
 
 
 INSIDE = "PR_REVIEW_SANDBOXED"  # set in every check and repro's environment; macOS refuses a nested sandbox-exec
-NO_SANDBOX = "not run: no sandbox-exec on this machine, and PR code never runs unconfined"
+NO_SANDBOX = ("not run: no working sandbox-exec here (missing, or it could not start its sandbox), and PR code never "
+              "runs unconfined")
 OVER_CAP = f"not run: past the {MAX_TESTS} tests one route runs"
 # what a check or repro may read besides its own folder and the PATH's toolchains: the system and its developer
 # tools, never /Users, /Volumes or another process's temp folder, so a key or token cannot reach its output
@@ -499,19 +596,62 @@ SYSTEM_READ = ("/usr", "/bin", "/sbin", "/System", "/Library/Developer", "/Libra
 # shapes a key or token takes; any output that leaves the machine is scrubbed of them (a second wall behind the deny-default sandbox)
 SECRET_SHAPES = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
-    r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
+    r"|(?:\b|(?<=%[0-9A-Fa-f]{2}))(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_\w{20,}|sk-[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16}|AIza[\w-]{35}"
     r"|xox[abposr]-[\w-]{10,}|e[wy][\w-]{8,}\.[\w-]{2,}\.[\w-]{8,})|https://hooks\.slack\.com/services/[\w/]{20,}"
-    r"|(?i:authorization:\s*(?:bearer|token)\s+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
+    r"|(?i:authorization(?::|%3A)(?:\s|\+|%(?:20|09))*(?:bearer|token)(?:\s|\+|%(?:20|09))+)\S+", re.DOTALL)  # JWT ('{' then '"' or whitespace encodes as ey or ew; claims {} as e30)
 
+
+
+def machine_names():
+    """This Mac's host name, login and the account's full name (passwd's gecos), which a repro's output can print
+    (git's fallback identity, whoami, `git log`) -> one regex, the host with any domain after it. A name may follow a
+    percent-encoded byte (user%3Dname), as a token may."""
+    from urllib.parse import quote, quote_plus
+    names = {socket.gethostname().split(".")[0]}
+    with contextlib.suppress(KeyError, OSError):
+        names.add(getpass.getuser())
+    with contextlib.suppress(KeyError, OSError):
+        account = pwd.getpwuid(os.getuid())
+        names.add(account.pw_name)
+        names.update(part.strip() for part in account.pw_gecos.split(","))
+    # Directory lookups for git also expose other local accounts to a repro.
+    with contextlib.suppress(KeyError, OSError):
+        for entry in pwd.getpwall():
+            if entry.pw_uid >= 500:
+                names.add(entry.pw_name)
+                names.update(part.strip() for part in entry.pw_gecos.split(","))
+    forms = {form for name in names if name for form in (name, quote(name, safe=""), quote_plus(name))}
+    if not forms:
+        return re.compile(r"(?!)")
+    pattern = "|".join(map(re.escape, sorted(forms, key=len, reverse=True)))
+    return re.compile(r"(?:(?<![^\W_])|(?<=%[0-9A-Fa-f]{2}))(?:" + pattern
+                      + r")(?:\.[\w-]+)*(?![^\W_])", re.IGNORECASE)
+
+
+MACHINE_NAMES = machine_names()
 
 
 def scrub(text):
-    return SECRET_SHAPES.sub("[redacted: key or token shape]", text)
+    """Text that may leave the machine -> keys, tokens and this machine's host and login names redacted."""
+    return MACHINE_NAMES.sub("[this machine]", SECRET_SHAPES.sub("[redacted: key or token shape]", text))
 
 
 def tail(out):
     """A command's output -> the scrubbed tail the report shows (scrubbed whole first, so a cut never splits a key)."""
     return scrub(out)[-OUTPUT_TAIL_CHARS:]
+
+
+class LaunchFailure(str):
+    """Diagnostic output received before the wrapper shell started."""
+
+
+STARTED = "pr-review-started\n"
+
+
+def command_result(code, out):
+    if out.startswith(STARTED):
+        return code, out[len(STARTED):]
+    return code, LaunchFailure(out)
 
 
 def confined():
@@ -539,7 +679,7 @@ def toolchains():
 
 def sandbox(cmd, folder):
     """bash -c cmd under a deny-default macOS sandbox-exec profile: reads of SYSTEM_READ, folder and the PATH's
-    toolchains, writes only inside folder, no network and no service lookups. A command already inside this review's sandbox (a test of this file, run as a
+    toolchains, writes only inside folder, no network and no service lookup but the directory service. A command already inside this review's sandbox (a test of this file, run as a
     cheap check) runs as plain bash, since sandbox-exec exits 71 when nested and the outer sandbox still holds: its
     folder contains this one. Without sandbox-exec it refuses: PR code and repros never run unconfined."""
     if os.environ.get(INSIDE):
@@ -547,11 +687,13 @@ def sandbox(cmd, folder):
     if not shutil.which("sandbox-exec"):
         raise SystemExit(NO_SANDBOX)
     readable = " ".join(f"(subpath {sbpl(p)})" for p in [*SYSTEM_READ, folder, *toolchains()])
-    # deny default: no mach-lookup is allowed, so LaunchServices, Apple events, cfprefsd, the pasteboard and the
-    # keychain answer nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and
-    # a process pool run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
+    # deny default: the one mach-lookup allowed is the directory service's libinfo (getpwuid, so git finds an
+    # identity and getpass works), so LaunchServices, Apple events, cfprefsd, the pasteboard and the keychain answer
+    # nothing (an `open x.command` would otherwise run outside); measured: python3, node, git, bash and a process pool
+    # run. POSIX semaphores are allowed for multiprocessing; shared memory is not (its names are global)
     profile = ("(version 1)(deny default)(allow process-fork)(allow process-exec)(allow signal (target same-sandbox))"
                "(allow ipc-posix-sem)"
+               '(allow mach-lookup (global-name "com.apple.system.opendirectoryd.libinfo"))'
                "(allow sysctl-read)(allow file-read-metadata)(allow file-ioctl (regex #\"^/dev/\"))"
                f'(allow file-read* (literal "/") {readable} (regex #"^/private/var/folders/[^/]+/[^/]+/T/xcrun_db"))'
                f'(allow file-write* (subpath {sbpl(folder)}) (literal "/dev/null") (regex #"^/dev/(tty|fd/)"))')
@@ -562,7 +704,10 @@ def run_repro(cmd, folder, copy, timeout_s):
     """Run one repro with cwd = copy -> (exit code, or None on a timeout, the combined output)."""
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": os.environ.get("LANG", "en_US.UTF-8"),
            "HOME": str(copy), "TMPDIR": str(folder / "tmp"), INSIDE: "1"}
-    p = subprocess.Popen(sandbox(cmd, folder), cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    # Run the user's command in a fresh shell so even syntax errors follow the marker.
+    wrapper = 'printf "%s" "$1"; exec bash -c "$2"'
+    args = sandbox(wrapper, folder) + ["pr-review", STARTED, cmd]
+    p = subprocess.Popen(args, cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, start_new_session=True)
     try:
         out, _ = p.communicate(timeout=timeout_s)
@@ -571,7 +716,7 @@ def run_repro(cmd, folder, copy, timeout_s):
         os.killpg(p.pid, signal.SIGKILL)  # the whole group: a child left holding the pipe would hang communicate
         out, _ = p.communicate()
         code = None
-    return code, out.decode("utf-8", "replace")
+    return command_result(code, out.decode("utf-8", "replace"))
 
 
 def on_copy(cmd, tree, forbidden, timeout_s):
@@ -595,6 +740,8 @@ def reproduce(f, head, forbidden, timeout_s):
     if not confined():
         return dict(record, exit_code=None, output_tail="", ran=False, reproduced=False, refused=True)
     code, out = on_copy(command, head, forbidden, timeout_s)
+    if isinstance(out, LaunchFailure):
+        return dict(record, exit_code=code, output_tail=tail(out), ran=False, reproduced=False, refused=True)
     ran = code is not None and code not in (126, 127)  # 126/127: bash could not find or start the command
     return dict(record, exit_code=code, output_tail=tail(out), ran=ran,
                 reproduced=ran and bool(expect) and expect in out)
@@ -642,7 +789,9 @@ def verify(run, head=None, only_blocking=False, timeout_s=REPRO_TIMEOUT_S):
     with ThreadPoolExecutor(REPRO_WORKERS) as pool:
         done = list(pool.map(lambda f: reproduce(f, head, forbidden, timeout_s), todo))
     results = {**prior, **{r["id"]: r for r in done}}
-    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head), "confined": confined() and prior_confined,
+    started = not any(r.get("refused") for r in done)
+    (run / EVID / "verify.json").write_text(json.dumps({"head": str(head),
+                                                        "confined": confined() and prior_confined and started,
                                                         "results": list(results.values())}, indent=1))
     for r in done:
         print(f"{r['id']}: exit {r['exit_code']}, ran {r['ran']}, reproduced {r['reproduced']}")
@@ -788,6 +937,16 @@ def render(rows, gpt_present):
     return "\n".join(out) + "\n"
 
 
+def for_post(run, text):
+    """Shorten paths before replacing their login component. Tails may already be scrubbed."""
+    for path, label in ((str(run), "RUN"), (str(Path.home()), "~")):
+        text = text.replace(path, label)
+        masked = scrub(path)
+        if "/" in masked:
+            text = text.replace(masked, label)
+    return scrub(text)
+
+
 def handoff(run, rows):
     """pr_review.py's post, ready and status read verdict.json, review.md and comments.json: write them from the
     gate, so the pr-review status, the private-word check and the merge gate stay one path."""
@@ -797,16 +956,18 @@ def handoff(run, rows):
             + [dict(r, blocking=False, kind="nit") for r in rows["nits"]])
     verdict = {"head_sha": pr.get("headRefOid", ""), "rows": flat, "incomplete": rows.get("incomplete", []),
                "blocking": len(rows["blocking"]), "claims": len(rows["claims"]), "nits": len(rows["nits"])}
-    comments = [{"path": r["file"], "line": r["line"], "side": "RIGHT", "body": scrub(comment(r))} for r in flat
+    comments = [{"path": r["file"], "line": r["line"], "side": "RIGHT", "body": for_post(run, comment(r))} for r in flat
                 if r["kind"] != "nit" and r.get("in_diff")]  # only new-side diff lines: GitHub refuses any other
     (run / "verdict.json").write_text(json.dumps(verdict, indent=1))
     (run / "comments.json").write_text(json.dumps(comments, indent=1))
 
 
 def comment(r):
-    """One inline comment: what blocks or is claimed, why, the fix, and for a blocker the repro that showed it."""
+    """One inline comment: what blocks or is claimed, the fix, and for a blocker the repro that showed it. The finder's
+    why stays in evidence/gate.json: its free prose is where a local project name or path slips in, and the privacy
+    gate then refuses the whole post."""
     head = "🔴 **Blocks merge: reproduced**" if r["blocking"] else f"🟡 **Claim, not blocking**: {r['claim_why']}"
-    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\n{r['why']}\n\nFix: {r['fix']}"
+    out = f"{head} · {r['vantage']}\n\n**{r['title']}**\n\nFix: {r['fix']}"
     if r["blocking"] and r.get("result"):
         out += f"\n\n```bash\n{r['result']['command']}\n```\n\n```text\n{r['result']['output_tail'].strip()[-400:]}\n```"
     return out
@@ -906,7 +1067,7 @@ def gate_held(run):
     rows["incomplete"] = incomplete(run, rows, missing, gpt_present, verified)
     mark_in_diff(rows, (run / "diff.patch").read_text() if (run / "diff.patch").exists() else "")
     (run / EVID / "gate.json").write_text(json.dumps(rows, indent=1))
-    body = scrub(render(rows, gpt_present))
+    body = for_post(run, render(rows, gpt_present))
     (run / "review.md").write_text(body)
     if (run / "pr.json").exists():
         handoff(run, rows)
