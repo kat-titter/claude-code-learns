@@ -8,17 +8,17 @@ From a deep audit of a long essay page (seven lenses, 92 verified findings, 2026
   hero's "drag to turn" sat at y 897.
 - **Check computed styles, not the stylesheet.** A rule on a parent selector can silently beat a label class. Case:
   `.text > p` (0,1,1) beat `.kicker` (0,1,0), so ten 12 px section labels rendered as 19 px serif second titles.
-- **Audit colour by computed paint and by meaning.** Count every element in each hue and name what each means; colour
-  that paints structure, chrome or "first of its row" is drift. Case: about 950 lavender elements against 55 amber, with
-  only 37 "+" signs meaning amplify, and braking loops drawn lavender one caption after "lavender amplifies, amber brakes".
+- **Audit colour by computed paint and by meaning.** Count every element in each hue and name what each means;
+  colour that paints structure, chrome or "first of its row" is drift. For example, check that warning marks use the
+  colour assigned to warnings in the legend.
 - **Meaning-carrying strokes and text use the contrast-safe token**; the pale token is for fills and wide shapes. Case:
   arrows in pale lavender on the plate were 2.66:1; the same arrows in the text token, 5.4:1.
 - **Figures follow figure-design**: one drawing hand per page, the reading column's left edge, captions that name.
 - **A hover card peeks, a tap card reads.** Hide the long sections unless pinned; measure the tallest card against its
   stage at both widths; on phones a pinned card is a fixed sheet (≤ 42vh, top or bottom by where the tap was) so the tapped
   thing stays visible; Escape and an outside tap dismiss. Case: 30 cards of 378 to 725 px in a 435 px stage.
-- **Every pressable thing has rest, hover and pressed states** with the same mark, about 150 ms of ease, and swaps panels
-  without changing height (stack panels in one grid cell, toggle a class). Case: funnel rows and loop nodes computed
+- **Every pressable thing has rest, hover and pressed states** with the same mark, about 150 ms of ease, and swaps
+  panels without changing height (stack panels in one grid cell, toggle a class). Case: rows and nodes computed
   identical at rest and hover; the panel jumped 43 px per click.
 - **Palette discipline includes browser controls.** Style range inputs with the page's tokens. Case: the UA slider track,
   rgb(59,59,59), was the darkest paint on the page.

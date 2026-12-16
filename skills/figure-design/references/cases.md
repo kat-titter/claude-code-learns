@@ -138,7 +138,7 @@ the rule and a few words of each case; read this when a rule needs its full stor
   with its prompt or blend, ex. how the kinds relate and how a prompt connects to its image left unclear. The marks
   carried onto every example: solid silver for A, solid gold for B, a split outline for a blend. 2026-10-26, ex.
   redundant labels cut and the image placed above the line with its points.
-- **A second accent** (§5). Loop table: lavender amplifies, amber brakes.
+- **A second accent** (§5). For example, use amber only for warnings and name it in the key.
 
 ## Reading examples well
 

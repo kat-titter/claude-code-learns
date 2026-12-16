@@ -9,7 +9,7 @@ Secondary sources, worth trying. Moved from SKILL.md §3b, 2026-10-26.
 - **Join beats with "therefore" and "but", not "and then"** (Nicky Case's talk, in a third-party summary). Causal
   links carry an argument, where a list of events only reports one.
 - **Show what made you care first** (same source). For a science post, that is the observation that surprised you.
-- **Pay attention to the negative space.** Ask what is missing and what its absence says. In the loop table, every
-  element without a running total was found and 17 of 20 with one were blank; that gap became the post's discussion.
+- **Pay attention to the negative space.** Ask what is missing and what its absence says. Compare the number of
+  missing observations across groups before interpreting a gap.
 
 For interactive figures, see the interactive-figures skill.

@@ -20,15 +20,9 @@ the rule and a few words of each case; read this when a rule needs its full stor
 
 ## P5. Evidence beside every claim
 
-- **Empty regions: what each blank would do** (§2 Paragraphs). The loop table's worked line: "Loops and brakes are real
-  axes; running totals are, so far, an axis with almost no one on it. If the band stays empty after better readings and
-  newer releases, retire the axis and each row shrinks from (loops + 1)² to loops + 1." Mendeleev's table carried
-  predictions that never came true as well; a table that can lose an axis can be tested. Then read the blanks against
-  how the analogue found its own: chemistry's missing elements were missing because they decay before they can be
-  weighed (technetium, made before it was found), do nothing the method can see (argon, found from a density
-  discrepancy), hide among look-alikes (hafnium, told from zirconium by X-rays) or are simply not found yet (gallium);
-  each reason names a cure for the new table (2026-10-25, ex. why chemistry's elements went missing and how each was
-  found, applied to the hidden cells of the new table).
+- **Empty regions: what each blank would do** (§2 Paragraphs). Say what each empty cell would represent and why it
+  might be empty. A short-lived signal calls for faster sampling. Look-alike signals call for a measurement that
+  separates them. Say what evidence would make you revise the classification.
 - **Explaining a proof you lean on** (§2 Paragraphs). "Two states need an amplifying loop (Soulé 2003). The idea,
   roughly: between two stable states lies an unstable one, and a hilltop needs a disturbance that feeds back on itself
   and grows. It is a necessary condition, not a sufficient one."
@@ -36,15 +30,13 @@ the rule and a few words of each case; read this when a rule needs its full stor
 ## P6. The particular over the generic
 
 - **Real people carry a step** (§2 Voice). An essay, 2026-10-26, ex. text that felt cold, warmed with real people:
-  Maxwell's governors for the brake, Feynman's blackboard before building the missing element, Levi naming chapters
-  after elements, Heraclitus's circle to close; each checked that session.
-- **What it is for, three ways** (§3). Mendeleev's eka-silicon became germanium and the first transistor; element 43
-  was made before it was found and became medical imaging's technetium; so a loop table could give biology a shared
-  address for every circuit, a diagnosis by element, and design by position.
+  Maxwell’s study of governors helped explain feedback.
+- **What it is for, three ways** (§3). Mendeleev predicted the properties of an unknown element. The later discovery
+  of germanium gave chemists a way to check that prediction. Germanium also became useful in early transistors.
 
 ## P7. Meet it before naming it
 
-- **One analogy, then the real system** (§3). The ring toy teaches "odd brakes make a clock"; the circadian clock
+- **One analogy, then the real system** (§3). A toy model illustrates delayed feedback; the circadian clock
   (CLOCK:BMAL1 switching Per and Cry on, PER and CRY switching them off) shows it in a cell, with a reference.
 - **A worked example as a chapter** (§3). Open on the organism's problem: a bacterium deciding whether to build the
   machinery for lactose; a cell that must be ready for dawn before dawn. One metaphor (a thermostat with a long

@@ -118,7 +118,7 @@ Reference points measured with this script (2026-10-20). They show a feel for ra
 - **Name the limits** (P5), and the result that would change your mind.
 - **Say what an empty region says** (P5): when a table or map has blanks, say what they mean at face value, what
   would fill them and what would retire the axis; a table that can lose an axis can be tested. Then say what each
-  blank would do if it existed (loop table, 2026-10-25; cases.md).
+  blank would do if it existed (see cases.md).
 - **Tell the honest failure** (P5) as a story beat with a before and an after; it builds more trust than any claim.
 - **Explain the proofs you lean on** (P7): what the theorem says, the idea in one sentence, what it does not say
   (cases.md). Methods read the same way: a plain lead sentence before each dense paragraph, the intuition beside each
@@ -130,7 +130,7 @@ Reference points measured with this script (2026-10-20). They show a feel for ra
 - **Earn opinions with specifics** (P6), then state them without hedging.
 - **The particular over the generic** (P6): a name, a date, a number, an object the reader can picture.
 - **Real people carry a step** (P6): a scientist or philosopher whose verified act or short line does a step's work,
-  one per chapter at most (an essay, 2026-10-26: Maxwell's governors for the brake).
+  one per chapter at most (for example, Maxwell's work on feedback in governors).
 
 ## 3 · Moves that help science writing travel
 
@@ -142,7 +142,8 @@ Reference points measured with this script (2026-10-20). They show a feel for ra
 - **Let the reader push the system before you name the property** (P7): a toy example (Karpathy's "hello"), a slider,
   a clickable figure; Ciechanowski's explainers are figure-first throughout.
 - **One everyday analogy per hard idea, then the real thing** (P7): after the toy, a real system the field knows,
-  drawn in the field's visual language, with a reference (the ring toy, then the circadian clock; cases.md).
+  drawn in the field's visual language, with a reference (a model of delayed feedback, then the circadian clock;
+  cases.md).
 - **Each worked example gets its own chapter, told as a story** (P7): the organism's problem in plain words, the
   mechanism, the control in the reader's hands, then three one-line readings (shape, pattern, function). One
   metaphor and at most one dry joke a chapter; a frame chapter names the three readings first (an essay,
@@ -180,16 +181,16 @@ Moves borrowed from other writing skills and explainers, worth trying once the a
 A post can pass every reviewer check and still read as shiny surface to someone outside the field, because the first
 screen asks for every term at once (an essay; cases.md). The fix is structural:
 
-- **One idea per step, each by example or play before its name** (P7): let the reader flip a ring's arrows and see it
-  tick, then say "odd brakes make a clock".
+- **One idea per step, each by example or play before its name** (P7): let the reader set a delay and see the
+  response change before introducing the term.
 - **A vocabulary budget for the main read** (P7): list every term it introduces and halve it; aliases and formal names
   (integrator, H1, SBML) go to figures, captions or supplements.
-- **Withhold the reveal until the reader can see it** (P7): build the table in front of them (2 × 2, 3 × 3, 4 × 4),
-  then ask them to look before reading on; a summary up top promises the shape without spelling it out.
+- **Withhold the reveal until the reader can see it** (P7): build the figure one row at a time, then ask them to
+  look before reading on; a summary up top promises the shape without spelling it out.
 - **The field's order** (storytelling): in biology, structure before function, a familiar example before the biology,
   the data before the finding: the data, their structure, the hypothesis, the test, the surprise, the pipeline drawn as
   a flow (an essay, 2026-11-19).
-- **Surprise and correction as beats** (P5): one circuit that lands in four places; one bug found and fixed.
+- **Surprise and correction as beats** (P5): show what surprised you, how you caught a mistake and how you fixed it.
 - **As clearly as you would say it to a friend** (P7): if a spoken summary lands and the page does not, rewrite from
   the summary: one everyday picture per idea (a thermostat for negative feedback), the field's name after it,
   formulas and side cases in folds (an essay, 2026-10-25: grade 7.6 to 6.7 at the same read time).

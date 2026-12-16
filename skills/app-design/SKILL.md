@@ -66,9 +66,9 @@ Owned elsewhere: one state, one code on every view is design-practice P2 applied
 
 ## 2. Controls
 
-- **Class honesty: a control has the shape of the quantity it sets** (P3): a switch or segmented toggle for states with
-  nothing between them, a slider for a dose, a time or a rate. Read the claim the page makes, then pick the control
-  (an essay Figure 1, 2026-11-19: a line-to-loop slider in an essay about all-or-nothing closure).
+- **Class honesty: a control has the shape of the quantity it sets** (P3): a switch or segmented toggle for states
+  with nothing between them, a slider for a dose, a time or a rate. Read the claim the page makes, then pick the
+  control.
 - **An action sits on the thing it acts on; app-wide help sits in a corner with its word** (P3): "export set" at the
   right end of the set's row; the guide as an icon plus "guide" at the header's right end, apart from the tabs (a DJ tool
   studio, 2026-11-06).

@@ -9,11 +9,9 @@ Part of design-practice: read when a page explains a process, a loop or a method
   (opening and closing marker together), or the next build swallows the fold.
 - **The hero shows the idea the summary states, and no geometry appears twice.** The top figure must read before any
   chapter: the key idea drawn plainly, with the summary under it putting the same idea in words; a punchline figure
-  that needs the essay's setup goes where that setup ends (an essay's hero wound both tables into loops before anything
-  explained them; then a reader still could not see how it connected, so the hero became the three findings on one ring
-  and the wound tables moved to the chapter that explains them, 2026-10-25). An explainer tile beside the real tiles
-  goes (the card explains the real one), and so does a hero of traces the live figures below already show (each fact
-  once, under Text; then, ex. one hook figure illustrating the key concept and punchline).
+  that needs the essay's setup goes where that setup ends. An explainer tile beside the real tiles goes (the card
+  explains the real one), and so does a hero of traces the live figures below already show (each fact once, under
+  Text; then, ex. one hook figure illustrating the key concept and punchline).
 - **Show a process's structure before its parts.** A loop gets one overview figure first (its steps as a ring, each
   with a picture and a timing, inputs from outside drawn as arrows in), then each step as an open row: title, the
   method in one line, the reason, then pictures laid out input to output. A separate in > method > out strip above
@@ -49,13 +47,12 @@ Part of design-practice: read when a page explains a process, a loop or a method
   try each interaction in the figure, with a key in the figure's own marks (same diagram, later, ex. a flat basic
   drawing with unclear interactions).
 - **A scorecard is a table you can see.** Claims scored in cards with pills, a found line and a caveat each read as
-  wordy and wobble when a page's chip style leaks in; draw them as one table instead: a short verdict word, the claim
-  in a few words, the evidence drawn (rows of dots for counts, one dot per model, points on an axis), and the caveats
-  once, in the prose around it. Case: an essay's census scorecard (2026-10-25).
+  wordy and wobble when a page's chip style leaks in; draw them as one table instead: a short verdict word, the
+  claim in a few words, the evidence drawn (rows of dots for counts, one dot per model, points on an axis), and the
+  caveats once, in the prose around it.
 - **One example in view, the rest one click away.** When a point comes with several examples or reasons, show the
-  strongest one in full and fold the others under a summary that counts them ("three more of the table's predictions");
-  an explorer opens on one worked search rather than an empty list. Case: an essay's hidden-elements chapter and its
-  model explorer, which opens on the repressilator (2026-10-25).
+  strongest one in full and fold the others under a summary that counts them ("three more examples"); an explorer
+  opens on one worked search rather than an empty list.
 - **Examples: as few as carry the point, inside the column they illustrate.** Pick the most distinct three or four,
   each next to the step it shows and aligned to that step's edges, never a loose grid after it (2026-10-26: eight
   example dreams cut to four and moved into the loop's last card). Show each image once: a second copy only to connect

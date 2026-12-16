@@ -248,8 +248,8 @@ and the legend in its own `<g>` translated below it. Mermaid diagrams have no ax
   puts every kind in sequence with a distinct mark (solid, dashed, plain), each labelled with what made it; the same
   marks then sit on every example image, and a close-up's source region is boxed with its zoom. Images that illustrate
   points on a line sit above their points, labelled once on the line (a generative pipeline, 2026-10-25 and 10-26).
-- **A second accent carries one meaning** (design-practice P2) everywhere it appears, named once in the key (loop
-  table: lavender amplifies, amber brakes).
+- **A second accent carries one meaning** (design-practice P2) everywhere it appears, named once in the key (for
+  example, amber for warnings).
 
 ## Related
 
