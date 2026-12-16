@@ -677,10 +677,33 @@ SUBCOMMAND = ('import sys\nif "--test" in sys.argv[2:]:\n    pass\nif sys.argv[1
               '    raise SystemExit(1)\n')
 # options on a subcommand's parser, named and chained, beside the real top-level self-test (round 4's c1, x4)
 SUBPARSER = ("import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--self-test', action='store_true')\n"
-             "sub = ap.add_subparsers()\nrun = sub.add_parser('run')\nrun.add_argument('--test')\n"
-             "sub.add_parser('build').add_argument('--selftest')\n")
+             "sub = ap.add_subparsers()\nrun = sub.add_parser('run')\nrun.add_argument('--test', action='store_true')\n"
+             "sub.add_parser('build').add_argument('--selftest', action='store_true')\n")
 TWO_FLAGS = "import sys\nap.add_argument('--test', action='store_true')\nif sys.argv[1] == '--self-test':\n    pass\n"
 SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
+
+
+def selector_cases():
+    group = ("run = sub.add_parser('run')\nopts = run.add_argument_group('more')\n"
+             "opts.add_mutually_exclusive_group().add_argument('--test', action='store_true')\n")
+    deep = "x = " + "+".join(["1"] * 600) + "\nif '--test' in sys.argv: pass"
+    compile(deep, "cli.py", "exec")
+    forms = ("argparse.BooleanOptionalAction", "BooleanOptionalAction")
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    other = SimpleNamespace(pw_uid=502, pw_name="example_login", pw_gecos="Example Person")
+    with patch.object(ev.pwd, "getpwall", return_value=[other]), patched_machine("demo_user", "demo-host.local", "Demo Person"):
+        redacted = ev.scrub("example_login Example%20Person Example+Person")
+        result = dict(command="pytest", output_tail=ev.tail("FAILED /tmp/pytest-of-demo_user/test"))
+        body = ev.scrub(ev.comment(dict(finding("x1"), blocking=True, result=result)))
+    return [("pytest path redacted in comments", "demo_user" not in body),
+            ("other accounts are redacted", redacted == " ".join(["[this machine]"] * 3)),
+            ("annotated subparser attribute", not ev.self_test_flags(
+                "self.run: Parser = sub.add_parser('run')\nself.run.add_argument('--test', action='store_true')")),
+            ("deep expressions do not hide checks", ev.self_test_flags(deep) == ["--test"]),
+            ("subcommand group options are excluded", not ev.self_test_flags(group)),
+            ("BooleanOptionalAction flags are runnable", all(ev.self_test_flags(
+                f"p.add_argument('--self-test', action={action})") == ["--self-test"] for action in forms))]
 
 
 def regression_cases():
@@ -853,7 +876,7 @@ def main():
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
                    + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
                    + sandbox_wall_case() + legacy_verify_case() + lock_case()
-                   + legacy_only_blocking_case() + round3_cases() + regression_cases())
+                   + legacy_only_blocking_case() + round3_cases() + regression_cases() + selector_cases())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:

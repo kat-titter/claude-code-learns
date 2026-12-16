@@ -228,56 +228,61 @@ def self_test_flags(source):
     one, since a script can read two (an option behind a subcommand and a real self-test): the first is not the one."""
     try:
         tree = ast.parse(source)
-    except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
+    except (SyntaxError, ValueError, RecursionError):  # malformed or beyond the parser depth limit
         return []  # the syntax check reports it
-    visitor = FlagVisitor()
-    visitor.visit(tree)
-    return list(dict.fromkeys(visitor.flags))
-
-
-class FlagVisitor(ast.NodeVisitor):
-    """Track simple parser assignments in source order within each scope."""
-
-    def __init__(self):
-        self.flags = []
-        self.subparsers = set()
-
-    def visit_FunctionDef(self, node):
-        outer = self.subparsers
-        self.subparsers = set()
-        self.generic_visit(node)
-        self.subparsers = outer
-
-    visit_AsyncFunctionDef = visit_ClassDef = visit_FunctionDef
-
-    def visit_Assign(self, node):
-        self.visit(node.value)
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                if is_add_parser(node.value):
-                    self.subparsers.add(target.id)
-                else:
-                    self.subparsers.discard(target.id)
-
-    def visit_Call(self, node):
-        flag = flag_in(node, self.subparsers)
-        if flag:
-            self.flags.append(flag)
-        self.generic_visit(node)
-
-    visit_Compare = visit_Call
+    flags = {}
+    pending = [(tree, set())]
+    while pending:
+        node, subparsers = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            subparsers = set()
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            behind = on_subcommand(node.value, subparsers)
+            for target in targets:
+                name = parser_name(target)
+                if name:
+                    if behind:
+                        subparsers.add(name)
+                    else:
+                        subparsers.discard(name)
+        if isinstance(node, (ast.Call, ast.Compare)):
+            flag = flag_in(node, subparsers)
+            if flag:
+                flags[flag] = None
+        pending.extend((child, subparsers) for child in reversed(list(ast.iter_child_nodes(node))))
+    return list(flags)
 
 
 def standalone_option(node):
     """Only select argparse options that accept zero values."""
-    opts = {kw.arg: getattr(kw.value, "value", None) for kw in node.keywords}
-    return (opts.get("action") in ("store_true", "store_false", "store_const", "append_const", "count",
-                                   "BooleanOptionalAction")
-            or opts.get("nargs") in ("?", "*", 0))
+    opts = {kw.arg: kw.value for kw in node.keywords}
+    action = opts.get("action")
+    if isinstance(action, (ast.Attribute, ast.Name)):
+        return getattr(action, "attr", getattr(action, "id", None)) == "BooleanOptionalAction"
+    return (getattr(action, "value", None) in ("store_true", "store_false", "store_const", "append_const", "count")
+            or getattr(opts.get("nargs"), "value", None) in ("?", "*", 0))
 
 
-def is_add_parser(node):
-    return isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "add_parser"
+def parser_name(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        return ".".join([node.id, *reversed(parts)])
+    return None
+
+
+def on_subcommand(node, names):
+    """Follow parser aliases and groups back to the parser that owns their options."""
+    while isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "add_parser":
+            return True
+        if node.func.attr not in ("add_argument_group", "add_mutually_exclusive_group"):
+            return False
+        node = node.func.value
+    return parser_name(node) in names
 
 
 def flag_in(node, subparsers=frozenset()):
@@ -287,7 +292,7 @@ def flag_in(node, subparsers=frozenset()):
     if isinstance(node, ast.Call) and "add_argument" in (getattr(called, "attr", ""), getattr(called, "id", "")) \
             and node.args:
         receiver = getattr(called, "value", None)
-        behind = is_add_parser(receiver) or getattr(receiver, "id", None) in subparsers
+        behind = on_subcommand(receiver, subparsers)
         return None if behind or not standalone_option(node) else constant_flag(node.args[0])
     if not isinstance(node, ast.Compare):
         return None
@@ -590,12 +595,18 @@ def machine_names():
         account = pwd.getpwuid(os.getuid())
         names.add(account.pw_name)
         names.update(part.strip() for part in account.pw_gecos.split(","))
+    # Directory lookups for git also expose other local accounts to a repro.
+    with contextlib.suppress(KeyError, OSError):
+        for entry in pwd.getpwall():
+            if entry.pw_uid >= 500:
+                names.add(entry.pw_name)
+                names.update(part.strip() for part in entry.pw_gecos.split(","))
     forms = {form for name in names if name for form in (name, quote(name, safe=""), quote_plus(name))}
     if not forms:
         return re.compile(r"(?!)")
     pattern = "|".join(map(re.escape, sorted(forms, key=len, reverse=True)))
-    return re.compile(r"(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:" + pattern
-                      + r")(?:\.[\w-]+)*(?![\w-])", re.IGNORECASE)
+    return re.compile(r"(?:(?<!\w)|(?<=%[0-9A-Fa-f]{2}))(?:" + pattern
+                      + r")(?:\.[\w-]+)*(?!\w)", re.IGNORECASE)
 
 
 MACHINE_NAMES = machine_names()
