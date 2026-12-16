@@ -74,7 +74,7 @@ Worked examples of the whole page, with what to take and what to leave, are in `
 Stay at the level the mechanism needs: target, pathway, tissue, measured endpoint, trial status, literature. A
 mechanism figure needs no dose, route, schedule, regimen, source or availability, and nothing about a person taking the
 compound — none of it is mechanism, and a set of figures that reads as a how-to-use guide rather than pharmacology gets
-stopped before it is drawn (a peptide explainer MoA set, 2026-11-05: "maybe avoid discussion or insinuation of
+stopped before it is drawn (Peptide Atlas MoA set, 2026-11-05: "maybe avoid discussion or insinuation of
 use/ingestion?"). Introduce each compound by its target family and its status; that is both the honest frame and the
 one that lets the work run. prompt-practice covers how to write that brief.
 

@@ -40,8 +40,8 @@ From a deep audit of a long essay page (seven lenses, 92 verified findings, 2026
 - **Labels in a set are even in length and fit on one or two lines**: column heads, legend entries, axis names and
   card titles in one group read as parallel phrases of about the same length ("measure cells", "normalise plates",
   "reference data", "every lab, over time"); rewrite any label that wraps to a third line, and keep the group on one line
-  each when it fits. (a pitch deck, 08, 2026-10-26: "pay close attention to harmony text length. try to fit all text labels on
+  each when it fits. (Datum Line, 08, 2026-10-26: "pay close attention to harmony text length. try to fit all text labels on
   1 or 2 lines".)
 - **Styling balanced and intentional, edges aligned**: count bold, italic and coloured runs per view, and keep each for
   one job (bold for titles and the key number, not labels); line up near misses (two left edges 4 px apart read as a
-  mistake); a key starts under the first column it describes, not at the row labels (a pitch deck, 05, 2026-10-26).
+  mistake); a key starts under the first column it describes, not at the row labels (Datum Line, 05, 2026-10-26).

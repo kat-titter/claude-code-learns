@@ -47,7 +47,7 @@ the words people in that field already use. A term the field doesn't use reads a
   activated" not "never recruited", "release not inhibited" not "the brake, not applied", "CB2 antagonised" not
   "CB2 blocked", "transcription upregulated" not "transcribed more", "extracellular / intracellular" not
   "outside / inside". The caption may still explain in plain prose; the labels on the drawing carry the term
-  (a peptide explainer, 2026-11-05: "always use scientific words like inhibit, activate").
+  (Peptide Atlas, 2026-11-05: "always use scientific words like inhibit, activate").
 
 ## Checker
 `python3 ${CLAUDE_SKILL_DIR}/scripts/check_vocab.py --glossary GLOSSARY.json FILE_OR_DIR ...`
@@ -61,5 +61,5 @@ the words people in that field already use. A term the field doesn't use reads a
 ## Provenance
 2026-10-20, a DJ studio: "please no emergent use of vocab like 'crate', use field-aligned vernacular 'playlist'".
 Earlier in the same project: "seam" → "transition" (a live DJ's note, 2026-10-14) and "rules" → "guidelines" (2026-10-20).
-a pitch deck, 2026-10-19: a skeptic found the deck calling DMSO wells "untreated"; JUMP's untreated wells are a different
+Datum Line, 2026-10-19: a skeptic found the deck calling DMSO wells "untreated"; JUMP's untreated wells are a different
 control. The deck now says DMSO throughout; `science_glossary.json` catches it.

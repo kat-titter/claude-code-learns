@@ -40,8 +40,8 @@ Reference points measured with this script (2026-10-20). They show a feel for ra
 | text | words | mean sentence | spread | grade | linked | evidence | hedges /100 | passives /100 | lists /100 |
 |---|---|---|---|---|---|---|---|---|---|
 | Karpathy, *Unreasonable Effectiveness of RNNs* (2015, went viral, human) | 5,902 | 19.8 | 12.3 | 10.9 | 70% | 18% | 8.7 | 10 | 1.7 |
-| an essay essay | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
-| an essay main read, before rewrite | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
+| An essay, published | 2,547 | 15.9 | 9.5 | 9.3 | 46% | 25% | 4.4 | 6 | 1.9 |
+| Main text before revision | 1,255 | 16.5 | 9.9 | 8.6 | 63% | 46% | 1.3 | 20 | 9.2 |
 | Same post after a first rewrite (author: "feels a bit boring/stale") | 1,504 | 14.3 | 7.1 | 7.1 | 56% | 41% | 1.9 | 7 | 7.6 |
 
 **Let the numbers guide, and the reader decide.** The first rewrite of an essay cut passives and grade level, and the author found it flat. Its sentence-length spread fell from 9.9 to 7.1. Clarity and flair pull against each other only when every sentence is trimmed to the same size. Keep long, rolling sentences beside the short beats, and keep a few vivid specifics and asides in each section. When the grade level and the spread both drop, read it aloud for flatness.
@@ -74,7 +74,7 @@ Human prose trips the signals too: Karpathy has a "not only ... but" and a "with
 - **Vary the structure, not only the length.** Prose reads alike when one shape repeats, most often "X: a, b and c".
   Mix the shapes instead: a question and its answer, a short beat after a long line of reasoning, a conditional, a
   turn on "but" or "so", and an ending that puts the news last. Count colons per 100 sentences as a quick signal.
-  The essay's rewrite took them from 27 to 15 and semicolons from 8 to 2. Its length spread fell at the same
+  An essay's rewrite took them from 27 to 15 and semicolons from 8 to 2. Its length spread fell at the same
   time, because the 50-word run-ons were the old spread: judge the shapes as well as the number. Case:
   2026-10-25: "more varied sentence structure, re-write for human reasoning and flow of emphasis".
 - **Vary sentence length.** A short sentence after two long ones lands like a beat. Runs of same-length sentences are the clearest mechanical tell there is.
@@ -167,7 +167,7 @@ screen asks for every term at once. The fix is structural:
 - **Follow the field's order.** In biology, structure before function, and a familiar example before the biology.
   The data before the finding: what the data are, their structure, the hypothesis, the test and the unexpected
   result, told as the scientific method, with the pipeline drawn as a flow diagram and the method as a hypothesis >
-  test > result loop (essay, 2026-11-19: "remember in biology structure > function"; "remember devil is in data
+  test > result loop (an essay, 2026-11-19: "remember in biology structure > function"; "remember devil is in data
   details! introduce data, describe structure, hypothesis, test, and any unexpected result(s)"; "add a data
   processing figure, pipeline as flow diagram").
 - **Surprise and correction as beats**: show what surprised you, how you caught a mistake and how you fixed it.
@@ -186,12 +186,12 @@ screen asks for every term at once. The fix is structural:
   And pick one spelling and keep it (DPP-4 or DPP-IV, not both) except inside a quotation, which keeps the source's.
   Use only short forms the field already uses: an acronym that is not standard costs the reader a lookup that
   fails, and may collide (PoP would sit on "proof of principle"). `scripts/review_prose.py` lists a page's short
-  forms and whether each was expanded at its first use in prose. Case: a peptide explainer, 2026-11-19, where GPCR, RCT,
+  forms and whether each was expanded at its first use in prose. Case: Peptide Atlas, 2026-11-19, where GPCR, RCT,
   DPP-4, GMP, API and CDMO were all first met inside a figure and never expanded anywhere.
 - **One governing metaphor carries the arc** (here: a map with blank regions, surveyed), with one small analogy per
   hard idea inside it.
 
-Case: an essay. Let's count them.* The manuscript-shaped version (abstract, H1 to H3, scorecard first)
+Case: a science essay. The manuscript-shaped version (abstract, H1 to H3, scorecard first)
 drew "very shiny-surface level and confusing to general human audience"; the retold version builds the three counts
 by play, moves the scorecard after the findings, and cuts the term count in half at the same length.
 
@@ -214,7 +214,7 @@ These come from Wikipedia's *Signs of AI writing* (WikiProject AI Cleanup) and c
 - negative parallelism ("not just X, but Y");
 - reflexive lists of three;
 - count-pair headlines ("One cell, nine addresses", "Two peptides, one receptor family"): say the finding in plain
-  words instead (a peptide explainer, 2026-11-05: "avoid n of this, n of that phrases");
+  words instead (Peptide Atlas, 2026-11-05: "avoid n of this, n of that phrases");
 - vague attribution ("experts say");
 - "-ing" tails ("highlighting its importance");
 - bolded inline headers and emoji as formatting;
@@ -230,7 +230,7 @@ When one of these turns up, fix what is underneath, which is usually a missing s
 
 ## Provenance
 
-Built 2026-10-20 while revising an essay (an essay repo). The author asked how to humanize scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument checks. Later that day the author said "some em dashes ok, remember no hard rules ... synthesize best human writing practices". That message led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check.
+Built 2026-10-20 while revising an essay. The author asked how to humanize scientific blog writing, wanted strategies rather than hard rules, and asked for cohesion, legibility and argument checks. Later that day the author said "some em dashes ok, remember no hard rules ... synthesize best human writing practices". That message led to section 2, a punctuation mix in place of an em-dash count, and the rhythm check.
 
 Sources:
 

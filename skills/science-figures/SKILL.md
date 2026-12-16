@@ -14,10 +14,10 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 ## Gotchas
 
 - A mechanism of action drawn as a chain of labelled boxes (Gαs → adenylyl cyclase → cAMP as rectangles): draw the machinery's shape and the drug's structure where it acts (§4).
-- An organ, body part or instrument drawn by hand when an open icon exists: take it from Health Icons (CC0), Bioicons or Servier Medical Art, note the source and licence, and draw only what no set has (§2; a peptide explainer, figure 13, 2026-11-05: "prefer to find
+- An organ, body part or instrument drawn by hand when an open icon exists: take it from Health Icons (CC0), Bioicons or Servier Medical Art, note the source and licence, and draw only what no set has (§2; Peptide Atlas, figure 13, 2026-11-05: "prefer to find
   pre-existing svg instead of making own"). Molecular machinery too: enzymes, receptors in a
   bilayer, antibodies from Bioicons or Servier, the drug as its real structure; circles and boxes read as a diagram, not
-  biology (a peptide explainer, Figure 2, 2026-11-06: "symbols more 'real' science and biology vs. simple geometric shapes,
+  biology (Peptide Atlas, Figure 2, 2026-11-06: "symbols more 'real' science and biology vs. simple geometric shapes,
   biorender style, use existing assets").
 - A hue spent on each instance when the category is what the reader needs (four compounds, four colours): a hue
   codes a class (§3).
@@ -32,12 +32,12 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
   coloured hexagon in a mechanism figure and as a skeletal structure a screen earlier are two pictures a reader does
   not join by themselves: put the figure's own glyph, same shape and colour, in a strip directly above the full
   drawing ("the rose hexagon in Figure 3 is this molecule"), and give both the same `data-k` inside one linked block
-  so pointing at either lights the other. The words alone do not do it; the mark has to appear twice (a peptide explainer,
+  so pointing at either lights the other. The words alone do not do it; the mark has to appear twice (Peptide Atlas,
   2026-11-05: "nothing connecting chem structure to pink hexagon, not clear theyre the sae hting").
 - **A thing's identity travels with its symbol.** Formula, full name, structure and provenance sit beside the glyph
   they describe, not in a column across the figure; what belongs together is read together. Where the detail is too
   big for that spot, the glyph itself becomes the control that opens it as a card, so the reader never has to find
-  the link to the mark (a peptide explainer, 2026-11-05: "this should be close to the symbol for the molecule. try to keep
+  the link to the mark (Peptide Atlas, 2026-11-05: "this should be close to the symbol for the molecule. try to keep
   similar info together. show chem structure with formula. maybe as a pop up window"). The card opens clear of the
   glyph and its link: drawn over the mark just clicked, it hides the anchor it belongs to (same page, 2026-11-05).
 - **Draw a chemical skeleton from its real geometry, not by eye.** Compute the vertices and project them; a cage like
@@ -50,23 +50,23 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
   depositor names, no ChEMBL synonym), draw nothing and say on the figure why. Name the parts a reader should
   recognise (a peptide's residues, its acyl tail) with short labels placed by measured clearance from every atom and
   atom label, stepping in small increments with a cap: uncapped, a long label walks off the drawing, and a first
-  guess landed on a carbonyl oxygen (a peptide explainer, 2026-11-05).
+  guess landed on a carbonyl oxygen (Peptide Atlas, 2026-11-05).
 
 ## 2. Drawing the biology
 
-- **One level of abstraction per figure.** Every element in a panel is drawn at the same realism: a cartoon enzyme beside a full skeletal formula and a near-realistic antibody reads as a toy. Pick the register (surface silhouettes traced from real structures, BioRender-style) and draw every protein and drug in it, with true relative size on one scale and any magnified inset labelled with its factor (a peptide explainer, Figure 2, 2026-11-20: "a bit toy, more faithful biology, more like biorender, same level of abstraction for all elements").
+- **One level of abstraction per figure.** Every element in a panel is drawn at the same realism: a cartoon enzyme beside a full skeletal formula and a near-realistic antibody reads as a toy. Pick the register (surface silhouettes traced from real structures, BioRender-style) and draw every protein and drug in it, with true relative size on one scale and any magnified inset labelled with its factor (Peptide Atlas, Figure 2, 2026-11-20: "a bit toy, more faithful biology, more like biorender, same level of abstraction for all elements").
 - **The drawing names; the legend explains.** A label in a biology figure is the thing's name ("cytoplasm"); its
   definition ("the interior of a cell") goes in the figure legend, for readers outside the field. Explanatory phrases
   inside the drawing make it read as a diagram, not a figure (a chemistry explainer, 2026-11-06: "say the thing cytoplasm and
   then define it ... in the figure legend ... not in the actual graphical section").
 - **In systems cell-biology figures the protein's label goes inside its shape.** G-protein subunits, kinases and
   enzymes carry their short name centred in the glyph, which is sized to hold it; long names stay outside and the
-  shape takes the abbreviation, which also ties an enzyme to the gene bar of the same name (a peptide explainer,
+  shape takes the abbreviation, which also ties an enzyme to the gene bar of the same name (Peptide Atlas,
   2026-11-05: "i think usually labels are applied in shape ... for systems cell bio figures"). Text that crosses a
   shape's stroke needs a paper halo (`paint-order:stroke`) or the stroke cuts through it.
 - **Use a real icon for an organ or object, not a freehand one.** A hand-drawn brain reads as a blob; take a CC0
   outline (Health Icons, healthicons.org) and fill it with a flat token colour, and record the source and licence in
-  the repo. Check what the project already has before downloading (a peptide explainer, 2026-11-05: "non-realistic brain
+  the repo. Check what the project already has before downloading (Peptide Atlas, 2026-11-05: "non-realistic brain
   self drawn. biorender: try to find open source icon" — the icon was already in the project's own icon folder).
   **Take the outline variant when the page is line art**, not the filled one: solid glyphs sit heavier than stroked
   drawings and pull the eye off the data. Define each icon once as a `<symbol>` and place it with `<use>`, so an
@@ -75,7 +75,7 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 - **Two marks drawn alike are a claim that the two things are alike.** Inside one comparison, an identical glyph says
   "same thing", so either the glyph carries the real, citable difference or you draw one thing. A panel contrasting two
   receptor subtypes drew both as the same seven-helix bundle; since only the receptor's *name* was in dispute, it became
-  one bundle labelled with a question mark and the two claims as labelled arrows (a peptide explainer, 2026-11-05: "what makes
+  one bundle labelled with a question mark and the two claims as labelled arrows (Peptide Atlas, 2026-11-05: "what makes
   these different? showing same symbol for both"). A glyph that recurs across figures for different instances is fine
   when the key names the **class** it stands for ("class A GPCR, seven helices"), not one instance.
 - **Draw in the field's own conventions, with depth**: for cell biology, DNA as a helix with the gene banded and a bent
@@ -83,29 +83,29 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
   and the math written where it belongs (2026-10-24: "rich, detailed, scientific ... not over-simplified"). A mechanism
   of action shows shape at every step: the drug as its chemical structure (or bead string) at the site it binds, the
   receptor in its bilayer, enzymes and transporters as proteins with a pocket, second messengers as small molecules,
-  vesicles fusing, DNA bound at its element; a box is only for a step nobody can draw (a peptide explainer, 2026-11-05:
+  vesicles fusing, DNA bound at its element; a box is only for a step nobody can draw (Peptide Atlas, 2026-11-05:
   "when making scientific diagrams, do deep, show shape (chem structure, cell machinery) to illustrate MoA").
 - **When the question is "how do these differ", draw the things themselves, not a scatter of regions.** A key in a
   pocket, a chain along a groove, a hand on a face says more than three labelled blobs on axes; keep the measured
-  quantity as a small bar under each drawing (a peptide explainer, 2026-11-05: "gotta show more, actually illustrate pockets
+  quantity as a small bar under each drawing (Peptide Atlas, 2026-11-05: "gotta show more, actually illustrate pockets
   small mol can bind vs peptide vs antibody" after an abstract mass-vs-contact-area plot).
 
 ## 3. Colour for compounds and classes
 
 - **The page's subject decides what a hue codes.** On a page about a cell, hues code places in it; on a page whose
   subject is a set of compounds, the compound IS the category and each one gets its own hue. Deciding this from the
-  library-wide code rather than from what the page is about gets it backwards (a peptide explainer, 2026-11-05: Claude
+  library-wide code rather than from what the page is about gets it backwards (Peptide Atlas, 2026-11-05: Claude
   argued four compounds should share one site-of-action hue; then "the n=4 small molecule page (diff color every
   molecule), and the peptide research page (peptide highlight, diff color for each peptide)"). Draw the hues from
   the existing token set so the budget holds.
 - **An entity on two pages keeps its colour and its name on both.** One compound appeared in both a small-molecule
-  set and a peptide explainer; giving it one hue across the pair is what makes two pages one body of work, and is the
-  thing a reader uses to carry an idea between them (a peptide explainer, 2026-11-05: "i think n=1 peptide in list of 4,
+  set and Peptide Atlas; giving it one hue across the pair is what makes two pages one body of work, and is the
+  thing a reader uses to carry an idea between them (Peptide Atlas, 2026-11-05: "i think n=1 peptide in list of 4,
   use it in [the other page]. same color" / "see the importance of connecting information?"). Say the link in the
   caption too, and tell whoever owns the other page which token you used.
 - **Siblings in one class share a hue family, never one hue.** Two molecules of the same class (semaglutide and
   tirzepatide) get two clearly distinct strengths of the class hue, used everywhere each appears, and a key names the
-  molecules, not the measure the axis already gives (a peptide explainer, Figure 7, 2026-11-21: "the pink here refers to
+  molecules, not the measure the axis already gives (Peptide Atlas, Figure 7, 2026-11-21: "the pink here refers to
   multiple things?" - one rose marked both drugs and was keyed "2025 sales").
 - **A subject and its endogenous counterpart share a hue at two strengths.** The drug is the saturated mark, its
   natural ligand the same hue at ~22% with a stroke, so "same binding site" survives while the subject stays the
@@ -114,13 +114,13 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
   was no: three acted at plasma-membrane receptors, so sharing one hue says "same class of target, different
   molecule", which was the point; spending hues on identity would also have collided with the page's existing
   site-of-action code. But the question caught a real error - the fourth acted in the nucleus and was wearing the
-  receptor hue, so it moved to the nucleus hue, where the colour does real work (a peptide explainer, 2026-11-05: "use
+  receptor hue, so it moved to the nucleus hue, where the colour does real work (Peptide Atlas, 2026-11-05: "use
   different colors for different molecules?"). A question about a code is worth answering with the code's own logic,
   then checking every mark against it.
 - **One thing, one colour, everywhere it appears.** A compound drawn rose at its receptor gets a rose bar in the
   results below it; splitting a thing's hue between a "what it is" code and a "how good the evidence is" code breaks
   the eye's link between the two halves of a figure. Where the two codes collide, identity wins the hue and the
-  evidence statement goes in the heading or caption (a peptide explainer, 2026-11-05: "same color for molecule should be
+  evidence statement goes in the heading or caption (Peptide Atlas, 2026-11-05: "same color for molecule should be
   used to show molecule and highlight bar effect below (both red or both green) harmony!"). A bar labelled where it
   sits needs no key row at all.
 
@@ -129,7 +129,7 @@ comparison, its controls and its scale bars are controlled-comparisons; a whole 
 - **A figure's one-line claim states the mechanism, not a verdict on it.** The bold line under a scientific figure
   is the current understanding of what the thing does, in one sentence a specialist would accept: "Aticaprant
   antagonises the kappa-opioid receptor on dopamine terminals, removing dynorphin's Gi/o-mediated inhibition of
-  dopamine release", not "Occupying the receptor is not the same as treating the illness" (a peptide explainer,
+  dopamine release", not "Occupying the receptor is not the same as treating the illness" (Peptide Atlas,
   2026-11-05: "figures: objective, not opinion ... just describe 1 line takeaway of current understanding of MoA").
   An editorialising claim is easy to write when the data surprised you - the surprise belongs in the prose, and
   evidence status ("terminated for insufficient efficacy", "the subtype is unsettled") is a fact, so it stays.
@@ -187,6 +187,6 @@ page-legibility-check (measure overlaps, contrast and size), citations (every nu
 ## Provenance
 
 Split from figure-design on 2026-11-21, when that skill passed 420 lines and was answering two questions at once: how
-a chart reads, and how the science inside it is drawn. The cases are unchanged, from a peptide explainer and a
+a chart reads, and how the science inside it is drawn. The cases are unchanged, from Peptide Atlas and a
 chemistry explainer (2026-11-05 to 2026-11-21), a Cell Painting figure (2026-11-08) and a cell-biology diagram
 (2026-10-24: "rich, detailed, scientific ... not over-simplified").

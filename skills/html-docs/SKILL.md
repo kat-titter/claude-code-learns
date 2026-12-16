@@ -38,7 +38,7 @@ deck is its sibling (html-slide-deck); this skill holds what both share. Guideli
 - **One self-contained file, no build step.** Inline CSS, figures as inline SVG, at most one font link; a library, when
   one earns its place, loads from a CDN with its version in the URL. It opens straight from disk, and a footer links
   to its source (Willison, 2025). Photographs go beside the page as compressed files rather than data URIs: a deck with 3.7 MB of embedded images
-  weighs 4.5 MB on every load and every diff (a pitch deck, 2026-10-26).
+  weighs 4.5 MB on every load and every diff (Datum Line, 2026-10-26).
 - **Masthead, then a contents rail** once the doc runs past about three screens: title, a one-line lead, date and byline;
   the rail is anchor links to each section.
 - **Every section carries an id** (`<section id="method">`). Deep links work, and an edit can name its target ("tighten
@@ -108,7 +108,7 @@ Calibrated on 11 pages, 2026-10-26:
 - **Clean**: a 40 KB policy deck, the reference for density.
 - **Section ids missing**: a white paper (9 headings), a public explainer (14 headings, and no print rules).
 - **Title-only notes**: a web essay (3 terms), with 47 KB of script.
-- **Embedded images**: a pitch deck (3.7 MB).
+- **Embedded images**: Datum Line (3.7 MB).
 - **An explorable, not a doc**: an interactive essay (653 KB of script, 47 buttons), which interactive-figures governs.
 
 ## Public examples this follows

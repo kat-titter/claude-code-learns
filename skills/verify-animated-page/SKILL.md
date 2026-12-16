@@ -10,7 +10,7 @@ when_to_use: Before trusting a screenshot of a rAF-driven page; when writing a h
 (pane hidden or unfocused, tab in the background). After you change state from JavaScript, the next screenshot
 often shows the *previous* frame, and time-based state (fades, holds, timers) does not advance in real time.
 - Run `${CLAUDE_SKILL_DIR}/scripts/raf_probe.js` in the page: `rafPerSecond` near 0 means you are looking at a stale page.
-  Measured in the Claude pane (2026-10-15, on a second page, an art piece): 7 frames/s while visible but unfocused, and 0
+  Measured in the Claude pane (2026-10-15, on a second page, Vanitas Veritas): 7 frames/s while visible but unfocused, and 0
   with `visibilityState: hidden` right after a screenshot. A healthy page reports about 60.
 - Take a tiny throwaway screenshot (scale 0.1) first, or two in a row, and trust the second: judge a change from a fresh capture.
 - Read state with JavaScript or `read_page` instead of pixels whenever the claim is about state, not looks.
@@ -44,5 +44,5 @@ synthetic-clock restart was accounted for. The previous session had already hit 
 
 - **Background tabs do not run requestAnimationFrame.** A transition that re-renders when its rAF loop ends never finishes in an unpainted test tab (or a hidden real one): end it with a `setTimeout(finish, duration + 200)` as well, `finish` idempotent, and wait past that before checking (a DJ tool playlist map, 2026-10-20).
 
-- **A page renderer can reset a canvas you sized.** A template runtime (an art piece's docs' dc/React runtime) put a canvas back to 300 x 150 after load, at device pixel ratio 2 only, while the script's cached W and H still matched, so it never resized and retina screens showed nothing; 1x tests passed. Size from the bitmap itself (`cv.width !== Math.round(rect.width * dpr)`), test at ratio 2, and keep a reduced-motion still frame alive the same way (an art piece an art piece gold bubbles, 2026-11-17).
+- **A page renderer can reset a canvas you sized.** A template runtime (Vanitas Veritas's docs' dc/React runtime) put a canvas back to 300 x 150 after load, at device pixel ratio 2 only, while the script's cached W and H still matched, so it never resized and retina screens showed nothing; 1x tests passed. Size from the bitmap itself (`cv.width !== Math.round(rect.width * dpr)`), test at ratio 2, and keep a reduced-motion still frame alive the same way (Vanitas Veritas gold bubbles, 2026-11-17).
 - **Chrome's PDF drops what lies under a transparent canvas.** Printing a page with a full-bleed canvas over a photo gave a white cover with only the canvas marks. Hide the canvas in print and show a still PNG of it (`toBlob` at the page size) instead; check by rendering page 1 of the PDF, since a screen capture never shows it (same day).

@@ -35,7 +35,7 @@ AI_WORDS = re.compile(r"\b(delve\w*|tapestry|testament|pivotal|crucial|landscape
 ART = re.compile(r"(the|a|an)\s", re.I)   # an article as the first word
 VERDICT = re.compile(r"^(that|this) is\b|^(the result|the answer|the catch|the point)\s*[?:]|^here'?s (the thing|why)|^it'?s worth noting|^in other words\b", re.I)   # verdict openers: once in a piece at most (2026-11-19)
 NEG_PARALLEL = re.compile(r"\b(not (just|only|merely) .{1,60}?\bbut\b|it'?s not .{1,40}?, it'?s|isn'?t (just|about) .{1,40}?\bit'?s)", re.I)
-# "One cell, nine addresses", "one tripeptide, two forms": a count-pair headline (a peptide explainer, 2026-11-05/06)
+# "One cell, nine addresses", "one tripeptide, two forms": a count-pair headline (Peptide Atlas, 2026-11-05/06)
 COUNT_PAIR = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|no) [\w-]+(?: [\w-]+)?, (?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|a dozen|no) [\w-]+", re.I)
 VAGUE_ATTR = re.compile(r"\b(experts (say|argue|agree|believe)|studies (show|suggest)|research (shows|suggests)|many (believe|argue)|"
                         r"some (say|argue)|it is (widely|generally) (known|accepted|believed))\b", re.I)

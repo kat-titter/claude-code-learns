@@ -23,7 +23,7 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
 - **An overlap of text boxes is not a collision.** An svg text box runs ascent to descent, so two STACKED lines
   on a tight line step overlap by a pixel or two with clear white between the glyphs. That is leading. Raising a
   figure's labels from 12 to 14 px on an unchanged 16-unit step turned 96 such pairs into "overlaps" and failed a
-  page for having ordinary line spacing (a peptide explainer, 2026-11-06; measured 0.7-3.2 px, every one under a quarter
+  page for having ordinary line spacing (Peptide Atlas, 2026-11-06; measured 0.7-3.2 px, every one under a quarter
   of the text height, while a real collision runs half to all of it). `check.js` now counts a stacked pair only
   when it bites deeper than a quarter of the smaller box; labels sharing a line are still judged on their
   horizontal overlap. Confirm any change here with a negative control: inject one real collision and watch it fail.
@@ -36,7 +36,7 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   the same run: 7 phantom entries, "outside svg" and a label on a dot, all from folded figures). A fold is
   content and its figures must be legible too, so open them rather than skip them.
 - Measure at the width the reader uses, not only 1280 and 400: the Claude app's artifact pane is narrower than a full
-  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (a peptide explainer
+  window, and a layout switched on above it (a `min-width:1440px` grid) is a fix the reader never sees (Peptide Atlas
   cell map, 2026-11-06: "what happened to arranging text alongside position in cell? this is the third time im asking").
   Prefer layouts that scale with the drawing (callouts inside the SVG) to ones gated on a breakpoint.
 
@@ -44,7 +44,7 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   keeps its hidden paths in `getBoundingClientRect` and `isPointInFill`, so labels below it read as collisions and its
   drawing as 100 px taller than it is. Drop the paths whose control-point box lies wholly outside the window at build
   time and clip the rest; then measure label-to-shape overlap on what is painted (sample each label's box with
-  `isPointInFill` / `isPointInStroke` through `getScreenCTM().inverse()`), with a negative control (a peptide explainer
+  `isPointInFill` / `isPointInStroke` through `getScreenCTM().inverse()`), with a negative control (Peptide Atlas
   Figure 2, 2026-11-20: 72 of the IgG icon's 114 paths never showed; `check.js` compares text to text and dots only).
 - **A drawing inside an overflow container passes every check while half of it is off-screen.** A
   figure authored 880 px wide in a `.scroll` box does not overflow the *page*, so `hscroll` is false,
@@ -61,8 +61,8 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   row report tops 12 px apart and a "straggling last row" appears that nobody can see. Group by a
   tolerance, or read the left edges instead, and look at the render before shortening anything.
 
-- Dark runs that report exactly the light numbers: the page's own theme script removed the `data-theme` the checker set (an "auto" mode that calls `removeAttribute` on load), so every "dark" run measured light. Let the page honour `?theme=` and an existing attribute, and compare the light and dark ratios before trusting a dark pass (a peptide explainer, 2026-11-05: identical 4.25 ratios in both themes; once fixed, dark showed one more miss).
-- **oklch text goes unmeasured.** A colour written as `color-mix(in oklch, ...)` or `oklch()` comes back from Chrome as `oklch(...)`, which `check.js` lists under `unknown` and never tests, so a run can PASS with every hued word unchecked. Resolve those colours through a 1x1 canvas (`fillStyle` then `getImageData`) and compute the ratio against the painted ground yourself (a peptide explainer mist-plate pass, 2026-11-20: 65 peptide names, lowest 4.88:1).
+- Dark runs that report exactly the light numbers: the page's own theme script removed the `data-theme` the checker set (an "auto" mode that calls `removeAttribute` on load), so every "dark" run measured light. Let the page honour `?theme=` and an existing attribute, and compare the light and dark ratios before trusting a dark pass (Peptide Atlas, 2026-11-05: identical 4.25 ratios in both themes; once fixed, dark showed one more miss).
+- **oklch text goes unmeasured.** A colour written as `color-mix(in oklch, ...)` or `oklch()` comes back from Chrome as `oklch(...)`, which `check.js` lists under `unknown` and never tests, so a run can PASS with every hued word unchecked. Resolve those colours through a 1x1 canvas (`fillStyle` then `getImageData`) and compute the ratio against the painted ground yourself (Peptide Atlas mist-plate pass, 2026-11-20: 65 peptide names, lowest 4.88:1).
 - `check.js` read only `rgb()` colours; a colour set through `color-mix()` comes back from Chrome as `color(srgb r g b)` and every run threw on its first text (a DJ studio, 2026-11-03). It now parses both and lists any other form under `unknown`.
 
 - SVG text below the fold reads as failing contrast (ratio near 1, dark ink "on" the card): `elementsFromPoint` returns nothing outside the viewport, so the checker falls back to the svg's own background and misses the bar under the label. Compute that pair's ratio by hand before changing a colour (stray_under page, 2026-11-05: "65%" in ink on a white bar flagged at 1.07; true ratio about 15:1).
@@ -71,7 +71,7 @@ ${CLAUDE_SKILL_DIR}/scripts/check-page.sh <page.html> [query] [delay-ms] [screen
   own box has transparent gaps, so Playwright retries until it times out. Dispatch the event instead
   (`page.dispatchEvent('#id','click')`) and assert the state it should have set (`aria-expanded`) rather than
   trusting the screenshot. A card that only its script hides also needs the click: setting `display` in a copy
-  of the page is undone by the script's own close-on-load (a peptide explainer structure cards, 2026-11-05).
+  of the page is undone by the script's own close-on-load (Peptide Atlas structure cards, 2026-11-05).
 - A screenshot that looks fine hides text sitting on a label: measure collisions with the checker.
 - A narrowed desktop window is not a phone: check at a true 400 px viewport.
 - Contrast computed against the CSS background misses text over images or gradients: measure against what is painted.
@@ -132,7 +132,7 @@ For a slide deck that mounts each slide in a shadow root, the checker sees nothi
 view (the slide's markup in the light DOM, scaled to the window as the deck scales it, the view's class set, the stage layer's
 hide rule), and in it finish the entry animations (`document.getAnimations()`, `finish()`) and set `display:none` on whatever
 is still at opacity 0, so the other views stacked in the same slide do not join the count. Run the check per page, four at a time.
-Case: a pitch deck, 2026-10-26: the first flat pages, every view left in place, counted 05b's map labels on 05a.
+Case: Datum Line, 2026-10-26: the first flat pages, every view left in place, counted 05b's map labels on 05a.
 
 For a PDF made with Chrome `--print-to-pdf`, look at chosen pages without installing anything: render them through PDFKit from JavaScript for Automation (`osascript -l JavaScript`, `ObjC.import('PDFKit')`, `page.thumbnailOfSizeForBox(...)`, write PNG). The Swift toolchain can lag the SDK; JXA has no compile step.
 

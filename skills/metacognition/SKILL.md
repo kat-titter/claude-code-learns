@@ -15,10 +15,10 @@ matched across projects, a match found can be echoed, an echo recorded is found 
 ## Gotchas
 
 - A lesson learned in one project gets taught again in its sibling ("always have legend, prefer position under plot"
-  for a pitch deck on 2026-10-26: "remember, legend should go below plot" for a DJ studio the next
+  for Datum Line on 2026-10-26: "remember, legend should go below plot" for a DJ studio the next
   day): when feedback lands, ask which sibling projects it also fits, and apply it there before being asked (§2).
-- The same mistake can land twice in one day from two projects (an accent worn outside its meaning: gold in an art piece's
-  basin feed, then pink in a pitch deck, 2026-10-26): before starting, read what the sibling just learned (§2).
+- The same mistake can land twice in one day from two projects (an accent worn outside its meaning: gold in Vanitas Veritas's
+  basin feed, then pink in Datum Line, 2026-10-26): before starting, read what the sibling just learned (§2).
 
 ## 1. Notice: what am I learning?
 
@@ -64,7 +64,7 @@ reader who notices finds a second layer, and a reader who does not loses nothing
 
 - **Companion documents rhyme.** Two pieces written for the same reader share a beat shape, an opening and closing
   device, one motif, one figure grammar and one colour and name per shared entity, linked across; restructure them
-  together, one outline as the reference and the other mirroring it beat by beat (a peptide explainer and a chemistry doc
+  together, one outline as the reference and the other mirroring it beat by beat (Peptide Atlas and a chemistry doc
   basket, 2026-11-06: "the two docs should rhyme. we are learning great scientific blog writing").
 
 ## 4. Keep: make the link findable

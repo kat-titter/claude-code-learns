@@ -101,7 +101,7 @@ Several sessions on one project form the same graph, with long-lived nodes, and 
 - **One hub; each spoke owns a set of files.** The hub holds the plan, the person's answers and the merge order.
   Each spoke owns one deliverable (a PR, a figure, a doc) and the files it touches, and two spokes never write the
   same file. Key choices reach the person once, through the hub, with options in the chat (work-practice §1).
-  (a peptide explainer, 2026-11-21: a design hub with palette, declutter, typography and docs spokes.)
+  (Peptide Atlas, 2026-11-21: a design hub with palette, declutter, typography and docs spokes.)
 - **Every relay is a named value.** A message between sessions says what changed, the numbers, the commit or PR,
   and what it asks for. The person's words go in quoted, never paraphrased. A file the message names is put in the
   shared notes before the message is sent. (The palette spoke got the declutter spoke's floor, 0.12 OkLab with its
@@ -122,7 +122,7 @@ Several sessions on one project form the same graph, with long-lived nodes, and 
   (prompt-practice).
 - **Hand off before the context gets heavy.** Past about 150k tokens every call rereads everything, so write the
   progress file and hand off at the next natural break. A spoke that waited until 277k had its hand-off refused by
-  the permission check and was left with nothing running (a peptide explainer's palette, 2026-11-21).
+  the permission check and was left with nothing running (Peptide Atlas's palette, 2026-11-21).
 - **The hub checks the diff, not the report.** A spoke's note is a claim. The hub reads its branch or PR before
   telling the person it is done, and spoke branches meet only when the person says merge.
 
