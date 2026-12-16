@@ -230,9 +230,50 @@ def self_test_flags(source):
         tree = ast.parse(source)
     except (SyntaxError, ValueError):  # ValueError: a NUL byte, before Python 3.12
         return []  # the syntax check reports it
-    subparsers = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign) and is_add_parser(n.value)
-                  for t in n.targets if isinstance(t, ast.Name)}
-    return list(dict.fromkeys(filter(None, (flag_in(n, subparsers) for n in ast.walk(tree)))))
+    visitor = FlagVisitor()
+    visitor.visit(tree)
+    return list(dict.fromkeys(visitor.flags))
+
+
+class FlagVisitor(ast.NodeVisitor):
+    """Track simple parser assignments in source order within each scope."""
+
+    def __init__(self):
+        self.flags = []
+        self.subparsers = set()
+
+    def visit_FunctionDef(self, node):
+        outer = self.subparsers
+        self.subparsers = set()
+        self.generic_visit(node)
+        self.subparsers = outer
+
+    visit_AsyncFunctionDef = visit_ClassDef = visit_FunctionDef
+
+    def visit_Assign(self, node):
+        self.visit(node.value)
+        for target in node.targets:
+            if isinstance(target, ast.Name):
+                if is_add_parser(node.value):
+                    self.subparsers.add(target.id)
+                else:
+                    self.subparsers.discard(target.id)
+
+    def visit_Call(self, node):
+        flag = flag_in(node, self.subparsers)
+        if flag:
+            self.flags.append(flag)
+        self.generic_visit(node)
+
+    visit_Compare = visit_Call
+
+
+def standalone_option(node):
+    """Only select argparse options that accept zero values."""
+    opts = {kw.arg: getattr(kw.value, "value", None) for kw in node.keywords}
+    return (opts.get("action") in ("store_true", "store_false", "store_const", "append_const", "count",
+                                   "BooleanOptionalAction")
+            or opts.get("nargs") in ("?", "*", 0))
 
 
 def is_add_parser(node):
@@ -247,7 +288,7 @@ def flag_in(node, subparsers=frozenset()):
             and node.args:
         receiver = getattr(called, "value", None)
         behind = is_add_parser(receiver) or getattr(receiver, "id", None) in subparsers
-        return None if behind else constant_flag(node.args[0])
+        return None if behind or not standalone_option(node) else constant_flag(node.args[0])
     if not isinstance(node, ast.Compare):
         return None
     sides = [node.left, *node.comparators]
@@ -271,7 +312,7 @@ def past_first_arg(node):
     """Whether node reads sys.argv from position 2 on (sys.argv[2], sys.argv[2:]): `script FLAG` never fills it, so a
     flag compared there is an option behind a subcommand, not a self-test."""
     for n in ast.walk(node):
-        if isinstance(n, ast.Subscript) and getattr(n.value, "attr", None) == "argv":
+        if isinstance(n, ast.Subscript) and getattr(n.value, "attr", getattr(n.value, "id", None)) == "argv":
             start = n.slice.lower if isinstance(n.slice, ast.Slice) else n.slice
             if isinstance(start, ast.Constant) and isinstance(start.value, int) and start.value >= 2:
                 return True
@@ -376,7 +417,7 @@ def check_rows(cmds, ran, has_base):
         base_code, base_out = next(base_runs) if b else (None, "")
         row = {"id": f"k{i + 1}", "file": file, "command": cmd, "exit_code": code, "base_exit": base_code,
                "base_present": b, "output_tail": tail(out)}
-        rows.append(dict(row, refused=True) if launch_failed(code, out) or launch_failed(base_code, base_out) else row)
+        rows.append(dict(row, refused=True) if isinstance(out, LaunchFailure) or isinstance(base_out, LaunchFailure) else row)
     return rows
 
 
@@ -541,13 +582,19 @@ def machine_names():
     """This Mac's host name, login and the account's full name (passwd's gecos), which a repro's output can print
     (git's fallback identity, whoami, `git log`) -> one regex, the host with any domain after it. A name may follow a
     percent-encoded byte (user%3Dname), as a token may."""
-    try:
-        login, gecos = getpass.getuser(), pwd.getpwuid(os.getuid()).pw_gecos
-    except KeyError:  # no USER in the environment and no directory service to ask
-        login, gecos = "", ""
-    full = {part.strip() for part in gecos.split(",")}
-    names = sorted(({socket.gethostname().split(".")[0], login} | full) - {""}, key=len, reverse=True)
-    return re.compile(r"(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:" + "|".join(map(re.escape, names))
+    from urllib.parse import quote, quote_plus
+    names = {socket.gethostname().split(".")[0]}
+    with contextlib.suppress(KeyError, OSError):
+        names.add(getpass.getuser())
+    with contextlib.suppress(KeyError, OSError):
+        account = pwd.getpwuid(os.getuid())
+        names.add(account.pw_name)
+        names.update(part.strip() for part in account.pw_gecos.split(","))
+    forms = {form for name in names if name for form in (name, quote(name, safe=""), quote_plus(name))}
+    if not forms:
+        return re.compile(r"(?!)")
+    pattern = "|".join(map(re.escape, sorted(forms, key=len, reverse=True)))
+    return re.compile(r"(?:(?<![\w-])|(?<=%[0-9A-Fa-f]{2}))(?:" + pattern
                       + r")(?:\.[\w-]+)*(?![\w-])", re.IGNORECASE)
 
 
@@ -564,10 +611,17 @@ def tail(out):
     return scrub(out)[-OUTPUT_TAIL_CHARS:]
 
 
-def launch_failed(code, out):
-    """Whether sandbox-exec itself failed before bash started: it prints `sandbox-exec: ...` and exits 65 (a profile
-    it cannot parse) or 71 (a sandbox it cannot apply, as when nested), so the command never ran."""
-    return code in (65, 71) and out.startswith("sandbox-exec:")
+class LaunchFailure(str):
+    """Diagnostic output received before the wrapper shell started."""
+
+
+STARTED = "pr-review-started\n"
+
+
+def command_result(code, out):
+    if out.startswith(STARTED):
+        return code, out[len(STARTED):]
+    return code, LaunchFailure(out)
 
 
 def confined():
@@ -620,7 +674,10 @@ def run_repro(cmd, folder, copy, timeout_s):
     """Run one repro with cwd = copy -> (exit code, or None on a timeout, the combined output)."""
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "LANG": os.environ.get("LANG", "en_US.UTF-8"),
            "HOME": str(copy), "TMPDIR": str(folder / "tmp"), INSIDE: "1"}
-    p = subprocess.Popen(sandbox(cmd, folder), cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+    # Run the user's command in a fresh shell so even syntax errors follow the marker.
+    wrapper = 'printf "%s" "$1"; exec bash -c "$2"'
+    args = sandbox(wrapper, folder) + ["pr-review", STARTED, cmd]
+    p = subprocess.Popen(args, cwd=copy, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, start_new_session=True)
     try:
         out, _ = p.communicate(timeout=timeout_s)
@@ -629,7 +686,7 @@ def run_repro(cmd, folder, copy, timeout_s):
         os.killpg(p.pid, signal.SIGKILL)  # the whole group: a child left holding the pipe would hang communicate
         out, _ = p.communicate()
         code = None
-    return code, out.decode("utf-8", "replace")
+    return command_result(code, out.decode("utf-8", "replace"))
 
 
 def on_copy(cmd, tree, forbidden, timeout_s):
@@ -653,7 +710,7 @@ def reproduce(f, head, forbidden, timeout_s):
     if not confined():
         return dict(record, exit_code=None, output_tail="", ran=False, reproduced=False, refused=True)
     code, out = on_copy(command, head, forbidden, timeout_s)
-    if launch_failed(code, out):
+    if isinstance(out, LaunchFailure):
         return dict(record, exit_code=code, output_tail=tail(out), ran=False, reproduced=False, refused=True)
     ran = code is not None and code not in (126, 127)  # 126/127: bash could not find or start the command
     return dict(record, exit_code=code, output_tail=tail(out), ran=ran,

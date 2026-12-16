@@ -496,7 +496,7 @@ def try_cases():
 def check_cases():
     """route's cheap checks on a temp RUN with head/ and base/, then the gate over them."""
     head_files = {"a.py": "def f(:\n", "b.py": "x = 1\n", "b_test.py": "raise SystemExit('b broken')\n",
-                  "c.py": "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--test')\n",
+                  "c.py": "import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--test', action='store_true')\n",
                   "d.py": "y = 2\n", "d_test.py": "assert False, 'd broken'\n",
                   "e.py": "z = 3\n", "e_test.py": "assert False, 'e broken'\n"}
     base_files = {"a.py": "def f():\n    pass\n", "b.py": "x = 1\n", "b_test.py": "raise SystemExit('b broken')\n",
@@ -679,8 +679,30 @@ SUBCOMMAND = ('import sys\nif "--test" in sys.argv[2:]:\n    pass\nif sys.argv[1
 SUBPARSER = ("import argparse\nap = argparse.ArgumentParser()\nap.add_argument('--self-test', action='store_true')\n"
              "sub = ap.add_subparsers()\nrun = sub.add_parser('run')\nrun.add_argument('--test')\n"
              "sub.add_parser('build').add_argument('--selftest')\n")
-TWO_FLAGS = "import sys\nap.add_argument('--test')\nif sys.argv[1] == '--self-test':\n    pass\n"
+TWO_FLAGS = "import sys\nap.add_argument('--test', action='store_true')\nif sys.argv[1] == '--self-test':\n    pass\n"
 SHADOWED = '"""We no longer check "--test" in sys.argv."""\nimport sys\nif sys.argv[1:] == ["--self-test"]:\n    pass\n'
+
+
+def regression_cases():
+    from urllib.parse import quote, quote_plus
+    shared = ("def helper(sub):\n    p = sub.add_parser('run')\n"
+              "p = argparse.ArgumentParser()\np.add_argument('--self-test', action='store_true')\n")
+    options = "p.add_argument('--test', type=str)\n"
+    imported = "from sys import argv\nif '--test' in argv[2:]: pass\nif argv[1:] == ['--self-test']: pass"
+    with patched_machine("alias_user", "testhost", "Demo Person"):
+        clean = ev.scrub(" ".join(["alias_user", "actual_login", quote("Demo Person"), quote_plus("Demo Person")]))
+    diagnostic = "sandbox-exec: sandbox_apply: Operation not permitted\n"
+    nested = ev.command_result(71, ev.STARTED + diagnostic)
+    failed = ev.command_result(65, "sandbox-exec: invalid profile")
+    rows = ev.check_rows([("a.py", "check")], [(0, ""), failed], [True])
+    return [("helper parser stays local", ev.self_test_flags(shared) == ["--self-test"]),
+            ("parser reassignment", ev.self_test_flags("p = sub.add_parser('x')\n" + shared) == ["--self-test"]),
+            ("value-taking test option", ev.self_test_flags(shared + options) == ["--self-test"]),
+            ("imported argv slice", ev.self_test_flags(imported) == ["--self-test"]),
+            ("login and encoded names", clean.split("[this machine]") == ["", " ", " ", " ", ""]),
+            ("nested diagnostic is command output", nested == (71, diagnostic)
+             and not isinstance(nested[1], ev.LaunchFailure)),
+            ("base launch failed with exit 65", rows[0].get("refused"))]
 
 
 def round3_cases():
@@ -715,7 +737,7 @@ def encoded_secret_cases():
 def launch_failed_cases():
     """sandbox-exec failing to start (exit 71, before bash runs) is no run: verify and the checks both say refused."""
     def refuse(*args):
-        return 71, "sandbox-exec: sandbox_apply: Operation not permitted\n"
+        return ev.command_result(71, "sandbox-exec: sandbox_apply: Operation not permitted\n")
     with tempfile.TemporaryDirectory() as tmp:
         run = make_run(tmp, [finding("c1")], {"a.py": "x = 1\n"})
         (run / "pr.json").write_text(json.dumps({"headRefOid": "abc1234", "repo": "o/r", "number": 1,
@@ -761,7 +783,7 @@ def patched_machine(login, host, gecos):
     saved = ev.getpass.getuser, ev.socket.gethostname, ev.pwd.getpwuid, ev.MACHINE_NAMES
     entry = pwd.getpwuid(os.getuid())
     ev.getpass.getuser, ev.socket.gethostname = (lambda: login), (lambda: host)
-    ev.pwd.getpwuid = lambda uid: pwd.struct_passwd((*entry[:4], gecos, *entry[5:]))
+    ev.pwd.getpwuid = lambda uid: pwd.struct_passwd(("actual_login", *entry[1:4], gecos, *entry[5:]))
     ev.MACHINE_NAMES = ev.machine_names()
     try:
         yield
@@ -831,7 +853,7 @@ def main():
                    + check_cases() + handoff_case() + correctness_read_cases() + secret_cases() + sandbox_read_case()
                    + cap_and_flag_cases() + posted_case() + verify_crash_cases() + self_test_form_cases()
                    + sandbox_wall_case() + legacy_verify_case() + lock_case()
-                   + legacy_only_blocking_case() + round3_cases())
+                   + legacy_only_blocking_case() + round3_cases() + regression_cases())
     results += try_cases() if ev.confined() else []  # try runs in a subprocess, which a test cannot unconfine
     results += no_sandbox_cases() + no_sandbox_nothing_to_run_case()
     for name, ok in results:

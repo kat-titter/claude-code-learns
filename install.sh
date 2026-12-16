@@ -19,6 +19,8 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# macOS Python otherwise creates a bytecode cache under HOME even during a dry run.
+if [ "$DRY" = 1 ]; then export PYTHONDONTWRITEBYTECODE=1; fi
 HERE=$(cd "$(dirname "$0")" && pwd)
 C="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 STYLE="$(printf '%s' "$NAME" | tr 'A-Z ' 'a-z-' | tr -cd 'a-z0-9-')-style"
